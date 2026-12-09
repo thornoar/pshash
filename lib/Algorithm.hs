@@ -1,6 +1,7 @@
 module Algorithm where
 
 import Data.Char (ord, chr)
+import GHC.Arr (Array, (!), listArray)
 
 -- ┌───────────────────────────┐
 -- │ GENERAL-PURPOSE FUNCTIONS │
@@ -24,31 +25,72 @@ dropElementInfo (src, m) = (length' src, m)
 shiftString :: Integer -> String -> String
 shiftString amt = map (chr . fromInteger . (`mod` 128) . (+ amt) . toInteger . ord)
 
+arrFromList :: [a] -> Array Integer a
+arrFromList lst = listArray (0, toInteger $ length lst - 1) lst
+
+firstPrimes :: [Integer]
+firstPrimes = [
+    2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41,
+    43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97,
+    101, 103, 107, 109, 113, 127, 131, 137, 139, 149,
+    151, 157, 163, 167, 173, 179, 181, 191, 193, 197,
+    199, 211, 223, 227, 229, 233, 239, 241, 251, 257,
+    263, 269, 271, 277, 281, 283, 293, 307, 311, 313,
+    317, 331, 337, 347, 349, 353, 359, 367, 373, 379,
+    383, 389, 397, 401, 409, 419, 421, 431, 433, 439,
+    443, 449, 457, 461, 463, 467, 479, 487, 491, 499
+  ]
+
+getCoprimeFactors :: Integer -> [Integer]
+getCoprimeFactors = go firstPrimes
+  where
+  go :: [Integer] -> Integer -> [Integer]
+  go [] n = [n]
+  go (p:rest) n = case getMaxPow p n of
+    (0, _) -> go rest n
+    (pow, n') -> (p ^ pow) : go rest n'
+  getMaxPow :: Integer -> Integer -> (Integer, Integer)
+  getMaxPow p n = case divMod n p of
+    (n', 0) -> let (prevPow, prevRes) = getMaxPow p n' in (1 + prevPow, prevRes)
+    _ -> (0, n)
+
+
+-- ┌──────────┐
+-- │ SHIFTING │
+-- └──────────┘
+
+randomSeqLen :: Integer
+randomSeqLen = 64
+
+randomSeq :: Array Integer Integer
+randomSeq = arrFromList [
+    26, 42, 5, 3, 10, 52, 60, 46, 0, 17, 8, 33, 51,
+    54, 35, 62, 24, 15, 6, 41, 44, 37, 20, 19, 53, 12,
+    30, 32, 47, 21, 11, 63, 45, 22, 31, 16, 48, 18,
+    50, 34, 57, 59, 9, 23, 28, 43, 25, 4, 13, 55, 49,
+    14, 36, 29, 27, 7, 2, 61, 39, 58, 38, 1, 40, 56
+  ]
+
+epsilon :: Integer -> Integer
+epsilon n = case divMod n randomSeqLen of
+  (0, m) -> randomSeq ! m
+  (d, m) -> randomSeq ! m + randomSeqLen * shift d
+
 class Shifting a where
   shift :: a -> Integer
 
 instance (Shifting a) => Shifting [a] where
   shift = sum . map shift
 
+instance Shifting Integer where
+  shift = epsilon
+
 instance Shifting Char where
-  shift = toInteger . ord
+  shift = shift . toInteger . ord
 
-combineHashing :: (a -> Integer -> b) -> (b -> Integer -> c) -> (a -> Integer -> Integer -> c)
-combineHashing f g a = g . f a
-
-mapHashing :: (Shifting b) => (a -> Integer -> b) -> (a -> Integer) -> ([a] -> Integer -> [b])
-mapHashing _ _ [] _ = []
-mapHashing f spr (a : as) key = b : mapHashing f spr as (keyDiv + shift b)
-  where
-  (keyDiv, keyMod) = divMod key (spr a)
-  b = f a keyMod
-
-composeHashing :: (Shifting b) => (a -> Integer -> b) -> (a -> Integer) -> (b -> Integer -> c) -> (a -> Integer -> c)
-composeHashing f spr g a key = (\ (kd, km) -> let b = f a km in g b (kd + shift b)) (divMod key $ spr a)
-
--- ┌────────────────────────────────────────────────────────────┐
--- │ PRE-DEFINED STRINGS FROM WHICH PSEUDO-HASHES WILL BE DRAWN │
--- └────────────────────────────────────────────────────────────┘
+-- ┌────────────────────────────────────────────────────┐
+-- │ PREDEFINED STRINGS FROM WHICH HASHES WILL BE DRAWN │
+-- └────────────────────────────────────────────────────┘
 
 type Config = [([Char], Integer)]
 
@@ -91,9 +133,39 @@ mediumPinCodeConfiguration = [(sourceNumbers, 6)]
 longPinCodeConfiguration :: Config
 longPinCodeConfiguration = [(sourceNumbers, 8)]
 
+-- ┌───────────────────┐
+-- │ NUMBER ENCRYPTION │
+-- └───────────────────┘
+
+phi :: [Integer] -> Integer -> Integer -> Integer
+phi [] _ _ = 0
+phi (b:rest) m k = ((mcp + kc) `mod` b) + b * phi rest mn (kn + shift kc)
+  where
+  (mcp, mn) = divMod m b
+  (kc, kn) = divMod k b
+
+encryptNumber :: [Integer] -> Integer -> Integer -> Integer
+encryptNumber beta m k = phi (reverse beta') (phi beta' m k1) k2
+  where
+  beta' = shuffleList beta k
+  (k1, k2) = let shm = shift m in (k + shm, k1 + shift shm)
+
 -- ┌───────────────────────────┐
 -- │ HASH GENERATING FUNCTIONS │
 -- └───────────────────────────┘
+
+combineHashing :: (a -> Integer -> b) -> (b -> Integer -> c) -> (a -> Integer -> Integer -> c)
+combineHashing f g a = g . f a
+
+mapHashing :: (Shifting b) => (a -> Integer -> b) -> (a -> Integer) -> ([a] -> Integer -> [b])
+mapHashing _ _ [] _ = []
+mapHashing f spr (a : as) key = b : mapHashing f spr as (keyDiv + shift b)
+  where
+  (keyDiv, keyMod) = divMod key (spr a)
+  b = f a keyMod
+
+composeHashing :: (Shifting b) => (a -> Integer -> b) -> (a -> Integer) -> (b -> Integer -> c) -> (a -> Integer -> c)
+composeHashing f spr g a key = (\ (kd, km) -> let b = f a km in g b (kd + shift b)) (divMod key $ spr a)
 
 chooseOrdered :: (Eq a, Shifting a) => ([a], Integer) -> Integer -> [a]
 chooseOrdered (_, 0) _ = []
