@@ -3,21 +3,26 @@ module Keys (getPublicKeyMsg, getChoiceKeyMsg, getShuffleKeyMsg, getPublicStr, g
 import Error
 import Data.List (elemIndex)
 import Data.Char (chr, ord)
+import GHC.Arr (listArray, Array)
 
 -- ┌────────────────────────┐
 -- │ READING THE PUBLIC KEY │
 -- └────────────────────────┘
 
-getPublicKey :: String -> Result Integer
-getPublicKey = getPublicKey' . reverse where
-  getPublicKey' :: String -> Result Integer
-  getPublicKey' "" = Content 0
-  getPublicKey' (c:cs) = case ord c of
-    n | n >= 128 -> Error $ [("<`" ++ [c] ++ "` is not an ASCII character, it cannot be used in the public key.>") :=> []]
-    n -> (toInteger n +) . (128 *) <$> getPublicKey' cs
+allowedChars :: Array Int Char
+allowedChars = listArray (0, length lst - 1) lst
+  where lst = '-' : '.' : ['a'..'z']
 
 getPublicKeyMsg :: String -> Result Integer
 getPublicKeyMsg = addTrace "Reading the {public} key" . getPublicKey
+  where
+  getPublicKey :: String -> Result Integer
+  getPublicKey = getPublicKey' . reverse where
+    getPublicKey' :: String -> Result Integer
+    getPublicKey' "" = Content 0
+    getPublicKey' (c:cs) = case ord c of
+      n | n >= 128 -> Error $ [("<`" ++ [c] ++ "` is not an ASCII character, it cannot be used in the public key.>") :=> []]
+      n -> (toInteger n +) . (128 *) <$> getPublicKey' cs
 
 getPublicStr :: Integer -> String
 getPublicStr = reverse . getPublicStr' where

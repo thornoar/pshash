@@ -1,3 +1,4 @@
+{-# LANGUAGE BangPatterns #-}
 module Algorithm where
 
 import Data.Char (ord, chr)
@@ -41,19 +42,26 @@ firstPrimes = [
     443, 449, 457, 461, 463, 467, 479, 487, 491, 499
   ]
 
-getCoprimeFactors :: Integer -> [Integer]
-getCoprimeFactors = go firstPrimes
-  where
-  go :: [Integer] -> Integer -> [Integer]
-  go [] n = [n]
-  go (p:rest) n = case getMaxPow p n of
-    (0, _) -> go rest n
-    (pow, n') -> (p ^ pow) : go rest n'
-  getMaxPow :: Integer -> Integer -> (Integer, Integer)
-  getMaxPow p n = case divMod n p of
-    (n', 0) -> let (prevPow, prevRes) = getMaxPow p n' in (1 + prevPow, prevRes)
-    _ -> (0, n)
+firstPrimesSq :: [(Integer, Integer)]
+firstPrimesSq = [(p, p * p) | p <- firstPrimes]
 
+getCoprimeFactors :: Integer -> [Integer]
+getCoprimeFactors = go firstPrimesSq
+  where
+  go :: [(Integer, Integer)] -> Integer -> [Integer]
+  go _ 1 = []
+  go [] n = [n]
+  go ((p,p2):rest) n
+    | p2 > n = [n]
+    | otherwise = case divideOut p n of
+        (1, _) -> go rest n
+        (pk, n') -> pk : go rest n'
+  divideOut :: Integer -> Integer -> (Integer, Integer)
+  divideOut p = loop 1
+    where
+    loop !pk !m = case quotRem m p of
+      (m', 0) -> loop (p * pk) m'
+      _ -> (pk, m)
 
 -- ┌──────────┐
 -- │ SHIFTING │
@@ -64,7 +72,7 @@ randomSeqLen = 64
 
 randomSeq :: Array Integer Integer
 randomSeq = arrFromList [
-    26, 42, 5, 3, 10, 52, 60, 46, 0, 17, 8, 33, 51,
+    26, 42, 5, 10, 3, 52, 60, 46, 0, 17, 8, 33, 51,
     54, 35, 62, 24, 15, 6, 41, 44, 37, 20, 19, 53, 12,
     30, 32, 47, 21, 11, 63, 45, 22, 31, 16, 48, 18,
     50, 34, 57, 59, 9, 23, 28, 43, 25, 4, 13, 55, 49,
@@ -141,21 +149,21 @@ phi :: [Integer] -> Integer -> Integer -> Integer
 phi [] _ _ = 0
 phi (b:rest) m k = ((mcp + kc) `mod` b) + b * phi rest mn (kn + shift kc)
   where
-  (mcp, mn) = divMod m b
-  (kc, kn) = divMod k b
+  (mn, mcp) = divMod m b
+  (kn, kc) = divMod k b
 
-encryptNumber :: [Integer] -> Integer -> Integer -> Integer
-encryptNumber beta m k = phi (reverse beta') (phi beta' m k1) k2
+encryptWithNS :: [Integer] -> Integer -> Integer -> Integer
+encryptWithNS beta m k = phi (reverse beta') (phi beta' m k1) k2
   where
   beta' = shuffleList beta k
   (k1, k2) = let shm = shift m in (k + shm, k1 + shift shm)
 
+encryptInRange :: Integer -> Integer -> Integer -> Integer
+encryptInRange = encryptWithNS . getCoprimeFactors
+
 -- ┌───────────────────────────┐
 -- │ HASH GENERATING FUNCTIONS │
 -- └───────────────────────────┘
-
-combineHashing :: (a -> Integer -> b) -> (b -> Integer -> c) -> (a -> Integer -> Integer -> c)
-combineHashing f g a = g . f a
 
 mapHashing :: (Shifting b) => (a -> Integer -> b) -> (a -> Integer) -> ([a] -> Integer -> [b])
 mapHashing _ _ [] _ = []
@@ -233,4 +241,7 @@ chooseAndMergeSpread' :: [([a], Integer)] -> Integer
 chooseAndMergeSpread' = chooseAndMergeSpread . map dropElementInfo
 
 getHash :: (Eq a, Shifting a) => [([a], Integer)] -> Integer -> Integer -> [a]
-getHash = combineHashing chooseAndMerge shuffleList
+getHash cfg p k = shuffleList (chooseAndMerge cfg k1) k2
+  where
+  k1 = encryptInRange (chooseAndMergeSpread' cfg) p k
+  k2 = encryptInRange (shuffleListSpread . sum $ map snd cfg) p k1
