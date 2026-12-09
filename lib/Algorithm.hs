@@ -145,35 +145,35 @@ longPinCodeConfiguration = [(sourceNumbers, 8)]
 -- │ NUMBER ENCRYPTION │
 -- └───────────────────┘
 
-phi :: [Integer] -> Integer -> Integer -> Integer
-phi [] _ _ = 0
-phi (b:rest) m k = ((mcp + kc) `mod` b) + b * phi rest mn (kn + shift kc)
-  where
-  (mn, mcp) = divMod m b
-  (kn, kc) = divMod k b
+phi :: [Integer] -> Integer -> Integer
+phi [] _ = 0
+phi (b:rest) m = ((mc + shift mn) `mod` b) + b * phi rest mn
+  where (mn, mc) = divMod m b
 
-encryptWithNS :: [Integer] -> Integer -> Integer -> Integer
-encryptWithNS lst m k = phi (reverse lst') (phi lst' m k1) k2
+encryptWithNS :: Int -> Integer -> [Integer] -> Integer -> Integer -> Integer
+encryptWithNS 0 _ _ m _ = m
+encryptWithNS rounds n lst m k = encryptWithNS (rounds - 1) n lst' (phi lst m) k2
   where
-  lst' = shuffleList lst k
-  (k1, k2) = let shm = shift m in (k + shm, k1 + shift shm)
+  (k2, k1) = divMod k n
+  lst' = shuffleList lst k1
 
 encryptInRange :: Integer -> Integer -> Integer -> Integer
-encryptInRange = encryptWithNS . getCoprimeFactors
+encryptInRange r = encryptWithNS 16 (shuffleListSpread' lst) lst
+  where lst = getCoprimeFactors r
 
 -- ┌───────────────────────────┐
 -- │ HASH GENERATING FUNCTIONS │
 -- └───────────────────────────┘
 
-mapHashing :: (Shifting b) => (a -> Integer -> b) -> (a -> Integer) -> ([a] -> Integer -> [b])
-mapHashing _ _ [] _ = []
-mapHashing f spr (a : as) key = b : mapHashing f spr as (keyDiv + shift b)
+mapSelection :: (Shifting b) => (a -> Integer -> b) -> (a -> Integer) -> ([a] -> Integer -> [b])
+mapSelection _ _ [] _ = []
+mapSelection f spr (a : as) key = b : mapSelection f spr as (keyDiv + shift b)
   where
   (keyDiv, keyMod) = divMod key (spr a)
   b = f a keyMod
 
-composeHashing :: (Shifting b) => (a -> Integer -> b) -> (a -> Integer) -> (b -> Integer -> c) -> (a -> Integer -> c)
-composeHashing f spr g a key = (\ (kd, km) -> let b = f a km in g b (kd + shift b)) (divMod key $ spr a)
+composeSelection :: (Shifting b) => (a -> Integer -> b) -> (a -> Integer) -> (b -> Integer -> c) -> (a -> Integer -> c)
+composeSelection f spr g a key = (\ (kd, km) -> let b = f a km in g b (kd + shift b)) (divMod key $ spr a)
 
 chooseOrdered :: (Eq a, Shifting a) => ([a], Integer) -> Integer -> [a]
 chooseOrdered (_, 0) _ = []
@@ -229,8 +229,8 @@ mergeListsSpread' :: [[a]] -> Integer
 mergeListsSpread' = mergeListsSpread . map length'
 
 chooseAndMerge :: (Eq a, Shifting a) => [([a], Integer)] -> Integer -> [a]
-chooseAndMerge = composeHashing
-  (mapHashing chooseOrdered chooseOrderedSpread')
+chooseAndMerge = composeSelection
+  (mapSelection chooseOrdered chooseOrderedSpread')
   (product . map chooseOrderedSpread')
   mergeLists
 
@@ -240,8 +240,8 @@ chooseAndMergeSpread amts = (product . map chooseOrderedSpread) amts * (mergeLis
 chooseAndMergeSpread' :: [([a], Integer)] -> Integer
 chooseAndMergeSpread' = chooseAndMergeSpread . map dropElementInfo
 
-getHash :: (Eq a, Shifting a) => [([a], Integer)] -> Integer -> Integer -> [a]
-getHash cfg p k = shuffleList (chooseAndMerge cfg k1) k2
+getPassword :: (Eq a, Shifting a) => [([a], Integer)] -> Integer -> Integer -> [a]
+getPassword cfg p k = shuffleList (chooseAndMerge cfg k1) k2
   where
   k1 = encryptInRange (chooseAndMergeSpread' cfg) p k
   k2 = encryptInRange (shuffleListSpread . sum $ map snd cfg) p k1
