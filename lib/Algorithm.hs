@@ -153,9 +153,9 @@ phi (b:rest) m k = ((mcp + kc) `mod` b) + b * phi rest mn (kn + shift kc)
   (kn, kc) = divMod k b
 
 encryptWithNS :: [Integer] -> Integer -> Integer -> Integer
-encryptWithNS beta m k = phi (reverse beta') (phi beta' m k1) k2
+encryptWithNS lst m k = phi (reverse lst') (phi lst' m k1) k2
   where
-  beta' = shuffleList beta k
+  lst' = shuffleList lst k
   (k1, k2) = let shm = shift m in (k + shm, k1 + shift shm)
 
 encryptInRange :: Integer -> Integer -> Integer -> Integer
