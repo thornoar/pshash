@@ -31,7 +31,7 @@ import Control.Monad.Trans.Class (lift)
 import Data.Maybe (fromMaybe)
 
 currentVersion :: String
-currentVersion = "0.1.23.2"
+currentVersion = "0.2.0.0"
 
 -- ┌─────────────────────┐
 -- │ FINAL HASH FUNCTION │

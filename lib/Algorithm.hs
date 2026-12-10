@@ -63,9 +63,9 @@ getCoprimeFactors = go firstPrimesSq
       (m', 0) -> loop (p * pk) m'
       _ -> (pk, m)
 
--- ┌──────────┐
--- │ SHIFTING │
--- └──────────┘
+-- ┌────────────────────┐
+-- │ SUBSTITUTION TABLE │
+-- └────────────────────┘
 
 randomSeqLen :: Integer
 randomSeqLen = 64
@@ -82,19 +82,7 @@ randomSeq = arrFromList [
 epsilon :: Integer -> Integer
 epsilon n = case divMod n randomSeqLen of
   (0, m) -> randomSeq ! m
-  (d, m) -> randomSeq ! m + randomSeqLen * shift d
-
-class Shifting a where
-  shift :: a -> Integer
-
-instance (Shifting a) => Shifting [a] where
-  shift = sum . map shift
-
-instance Shifting Integer where
-  shift = epsilon
-
-instance Shifting Char where
-  shift = shift . toInteger . ord
+  (d, m) -> randomSeq ! m + randomSeqLen * epsilon d
 
 -- ┌────────────────────────────────────────────────────┐
 -- │ PREDEFINED STRINGS FROM WHICH HASHES WILL BE DRAWN │
@@ -145,45 +133,45 @@ longPinCodeConfiguration = [(sourceNumbers, 8)]
 -- │ NUMBER ENCRYPTION │
 -- └───────────────────┘
 
-phi :: [Integer] -> Integer -> Integer
-phi [] _ = 0
-phi (b:rest) m = ((mc + shift mn) `mod` b) + b * phi rest mn
-  where (mn, mc) = divMod m b
-
-encryptWithNS :: Int -> Integer -> [Integer] -> Integer -> Integer -> Integer
-encryptWithNS 0 _ _ m _ = m
-encryptWithNS rounds n lst m k = encryptWithNS (rounds - 1) n lst' (phi lst m) k2
-  where
-  (k2, k1) = divMod k n
-  lst' = shuffleList lst k1
+-- phi :: [Integer] -> Integer -> Integer
+-- phi [] _ = 0
+-- phi (b:rest) m = ((mc + epsilon mn) `mod` b) + b * phi rest mn
+--   where (mn, mc) = divMod m b
+--
+-- encryptWithNS :: Int -> Integer -> [Integer] -> Integer -> Integer -> Integer
+-- encryptWithNS 0 _ _ m _ = m
+-- encryptWithNS rounds n lst m k = encryptWithNS (rounds - 1) n lst' (phi lst m) k2
+--   where
+--   (k2, k1) = divMod k n
+--   lst' = shuffleList lst k1
 
 encryptInRange :: Integer -> Integer -> Integer -> Integer
-encryptInRange r = encryptWithNS 16 (shuffleListSpread' lst) lst
-  where lst = getCoprimeFactors r
+encryptInRange = undefined
 
 -- ┌───────────────────────────┐
 -- │ HASH GENERATING FUNCTIONS │
 -- └───────────────────────────┘
 
-mapSelection :: (Shifting b) => (a -> Integer -> b) -> (a -> Integer) -> ([a] -> Integer -> [b])
+mapSelection :: (a -> Integer -> b) -> (a -> Integer) -> ([a] -> Integer -> [b])
 mapSelection _ _ [] _ = []
-mapSelection f spr (a : as) key = b : mapSelection f spr as (keyDiv + shift b)
-  where
-  (keyDiv, keyMod) = divMod key (spr a)
-  b = f a keyMod
+mapSelection f spr (a : as) key =
+  (\ (kd, km) -> (f a km) : mapSelection f spr as kd)
+  (divMod key $ spr a)
 
-composeSelection :: (Shifting b) => (a -> Integer -> b) -> (a -> Integer) -> (b -> Integer -> c) -> (a -> Integer -> c)
-composeSelection f spr g a key = (\ (kd, km) -> let b = f a km in g b (kd + shift b)) (divMod key $ spr a)
+composeSelection :: (a -> Integer -> b) -> (a -> Integer) -> (b -> Integer -> c) -> (a -> Integer -> c)
+composeSelection f spr g a key =
+  (\ (kd, km) -> let b = f a km in g b kd)
+  (divMod key $ spr a)
 
-chooseOrdered :: (Eq a, Shifting a) => ([a], Integer) -> Integer -> [a]
+chooseOrdered :: (Eq a) => ([a], Integer) -> Integer -> [a]
 chooseOrdered (_, 0) _ = []
 chooseOrdered ([], _) _ = []
-chooseOrdered (src, m) key = curElt : chooseOrdered (filter (/= curElt) src, m - 1) (keyDiv + shift curElt)
+chooseOrdered (src, m) key = curElt : chooseOrdered (filter (/= curElt) src, m - 1) keyDiv
   where
   (keyDiv, keyMod) = divMod key $ length' src
   curElt = src !! fromIntegral keyMod
 
-shuffleList :: (Eq a, Shifting a) => [a] -> Integer -> [a]
+shuffleList :: (Eq a) => [a] -> Integer -> [a]
 shuffleList src = chooseOrdered (src, length' src)
 
 shuffleListSpread :: Integer -> Integer
@@ -198,12 +186,12 @@ chooseOrderedSpread (n, m) = factorial' n m
 chooseOrderedSpread' :: ([a], Integer) -> Integer
 chooseOrderedSpread' = chooseOrderedSpread . dropElementInfo
 
-mergeTwoLists :: (Shifting a) => ([a], [a]) -> Integer -> [a]
+mergeTwoLists :: ([a], [a]) -> Integer -> [a]
 mergeTwoLists ([], lst2) _ = lst2
 mergeTwoLists (lst1, []) _ = lst1
 mergeTwoLists (elt1:rest1, elt2:rest2) key
-  | curKey < spr1 = elt1 : mergeTwoLists (rest1, elt2:rest2) (curKey + shift elt1)
-  | otherwise = elt2 : mergeTwoLists (elt1:rest1, rest2) (curKey - spr1 + shift elt2)
+  | curKey < spr1 = elt1 : mergeTwoLists (rest1, elt2:rest2) curKey
+  | otherwise = elt2 : mergeTwoLists (elt1:rest1, rest2) (curKey - spr1)
   where
   spr1 = mergeTwoListsSpread (length' rest1, length' rest2 + 1)
   spr2 = mergeTwoListsSpread (length' rest1 + 1, length' rest2)
@@ -215,12 +203,13 @@ mergeTwoListsSpread (m1, m2) = div (factorial (m1 + m2)) (factorial m1 * factori
 mergeTwoListsSpread' :: ([a], [a]) -> Integer
 mergeTwoListsSpread' (lst1, lst2) = mergeTwoListsSpread (length' lst1, length' lst2)
 
-mergeLists :: (Shifting a) => [[a]] -> Integer -> [a]
+mergeLists :: [[a]] -> Integer -> [a]
 mergeLists [] _ = []
 mergeLists [l] _ = l
 mergeLists [l1, l2] key = mergeTwoLists (l1, l2) key
-mergeLists (l:ls) key = mergeTwoLists (l, mergeLists ls keyMod) (keyDiv + shift l)
-  where (keyDiv, keyMod) = divMod key $ mergeListsSpread $ map length' ls
+mergeLists (l:ls) key =
+  (\ (kd,km) -> mergeTwoLists (l, mergeLists ls km) kd)
+  (divMod key $ mergeListsSpread $ map length' ls)
 
 mergeListsSpread :: [Integer] -> Integer
 mergeListsSpread amts = div (factorial $ sum amts) (product $ map factorial amts)
@@ -228,7 +217,7 @@ mergeListsSpread amts = div (factorial $ sum amts) (product $ map factorial amts
 mergeListsSpread' :: [[a]] -> Integer
 mergeListsSpread' = mergeListsSpread . map length'
 
-chooseAndMerge :: (Eq a, Shifting a) => [([a], Integer)] -> Integer -> [a]
+chooseAndMerge :: (Eq a) => [([a], Integer)] -> Integer -> [a]
 chooseAndMerge = composeSelection
   (mapSelection chooseOrdered chooseOrderedSpread')
   (product . map chooseOrderedSpread')
@@ -240,8 +229,6 @@ chooseAndMergeSpread amts = (product . map chooseOrderedSpread) amts * (mergeLis
 chooseAndMergeSpread' :: [([a], Integer)] -> Integer
 chooseAndMergeSpread' = chooseAndMergeSpread . map dropElementInfo
 
-getPassword :: (Eq a, Shifting a) => [([a], Integer)] -> Integer -> Integer -> [a]
-getPassword cfg p k = shuffleList (chooseAndMerge cfg k1) k2
-  where
-  k1 = encryptInRange (chooseAndMergeSpread' cfg) p k
-  k2 = encryptInRange (shuffleListSpread . sum $ map snd cfg) p k1
+getPassword :: (Eq a) => [([a], Integer)] -> Integer -> Integer -> [a]
+getPassword cfg p k = chooseAndMerge cfg k1
+  where k1 = encryptInRange (chooseAndMergeSpread' cfg) p k
