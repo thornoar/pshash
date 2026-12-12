@@ -6,10 +6,6 @@
 #ifndef _HMAC_SHA256_H_
 #define _HMAC_SHA256_H_
 
-#ifdef __cplusplus
-extern "C" {
-#endif  // __cplusplus
-
 #include <stddef.h>
 
 size_t  // Returns the number of bytes written to `out`
@@ -28,9 +24,5 @@ hmac_sha256(
     //      the resulting hash will be truncated to the specified length.
     void* out,
     const size_t outlen);
-
-#ifdef __cplusplus
-}
-#endif  // __cplusplus
 
 #endif  // _HMAC_SHA256_H_
