@@ -11,3 +11,8 @@
 /test.enc
 /pshash.eventlog*
 /pshash.hp
+
+
+# Added by cargo
+
+/target

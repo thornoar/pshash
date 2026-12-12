@@ -26,13 +26,13 @@
           shellHook = ''
             export ZDOTDIR="$XDG_CONFIG_HOME/nix-develop"
           '';
-          nativeBuildInputs = with pkgs; [
-            zlib
-            (haskellPackages.ghcWithPackages (p: with p; [
-              directory
-              containers
-            ]))
-          ];
+          # nativeBuildInputs = with pkgs; [
+          #   zlib
+          #   (haskellPackages.ghcWithPackages (p: with p; [
+          #     directory
+          #     containers
+          #   ]))
+          # ];
         };
       };
     };
