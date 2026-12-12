@@ -1,7 +1,0 @@
-[package]
-name = "pshash"
-version = "0.1.0"
-edition = "2024"
-
-[dependencies]
-rug = "1.30.0"
