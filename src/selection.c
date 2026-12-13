@@ -74,15 +74,25 @@ static void merge_two_lists (char* to, const char* lst1, const char* lst2, mpz_t
 
 // spread of `merge_lists`
 static void merge_lists_spr (mpz_t to, char** lsts, const num_t size) {
-    num_t arr[MAXSIZE_SMALL] = {};
-    for (num_t i = 0; i < size; i++) { arr[i] = strlen(lsts[i]); }
-    num_t cursum = sum(arr, size);
-    mpz_new(a);
-    mpz_fac_ui(a, cursum);
-    mpz_new(b);
-    mpz_fac_prod(b, arr, size);
-    mpz_divexact(to, a, b);
-    mpz_clear(a); mpz_clear(b);
+    // multinomial = prod_{i=1..size-1} C(len_0 + ... + len_i, len_i)
+    // C(s, n) = C(s, s-n) keeps the smaller of n and the prefix length.
+    mpz_set_ui(to, 1);
+    mpz_new(num); mpz_new(den);
+    unsigned long s = 0;
+    for (num_t i = 0; i < size; i++) {
+        unsigned long n = strlen(lsts[i]);
+        s += n;
+        if (i == 0 || n == 0) { continue; }
+        unsigned long k = (n <= s - n) ? n : s - n;
+        if (k == 0) { continue; }
+        if (k == 1) { mpz_mul_ui(to, to, s); continue; }
+        mpz_set_ui(num, 1);
+        for (unsigned long j = 0; j < k; j++) { mpz_mul_ui(num, num, s - j); }
+        mpz_fac_ui(den, k);
+        mpz_divexact(num, num, den);
+        mpz_mul(to, to, num);
+    }
+    mpz_clear(num); mpz_clear(den);
 }
 
 // merge multiple lists into one, preserving order
