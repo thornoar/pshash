@@ -15,7 +15,7 @@
           inherit pkgs;
           pname = "pshash";
         };
-        default = pshash-dynamic;
+        default = pshash-static;
       };
       apps.${system}.default = {
         type = "app";
@@ -26,13 +26,6 @@
           shellHook = ''
             export ZDOTDIR="$XDG_CONFIG_HOME/nix-develop"
           '';
-          # nativeBuildInputs = with pkgs; [
-          #   zlib
-          #   (haskellPackages.ghcWithPackages (p: with p; [
-          #     directory
-          #     containers
-          #   ]))
-          # ];
         };
       };
     };
