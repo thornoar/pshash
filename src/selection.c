@@ -13,43 +13,35 @@ void choose_ordered_spr (mpz_t to, const source* src) {
 
 // make an ordered selection from a source, and place it in `to`
 void choose_ordered (char* to, const source* src, mpz_t key) {
-    int i = 0;
+    // int i = 0;
     char elts_mut[MAXSIZE_SMALL] = {};
     strcpy(elts_mut, src->elts);
-    unsigned int amount_mut = src->amount;
+    num_t amount_mut = src->amount;
     num_t rem = 0;
     num_t len = strlen(elts_mut);
     while (amount_mut > 0) {
         rem = mpz_fdiv_q_ui(key, key, len);
-        mpz_add_ui(key, key, elts_mut[rem]);
-        to[i] = elts_mut[rem];
+        *to = elts_mut[rem];
         exclude(elts_mut + rem);
         len -= 1;
         amount_mut -= 1;
-        i++;
+        to++;
     }
-    to[i] = '\0';
+    *to = '\0';
 }
 
 // make selections from multiple sources and store them in `to`
 void multi_choose_ordered (char** to, const source* srcs, num_t size, mpz_t key) {
-    if (size == 0) { return; }
-    mpz_new(key_mod);
-    mpz_new(spr);
-    choose_ordered_spr(spr, srcs);
-    mpz_fdiv_qr(key, key_mod, key, spr);
-    choose_ordered(to[0], srcs, key_mod);
+    mpz_new(key_mod); mpz_new(spr);
+    for (int i = 0; i < size; i++) {
+        choose_ordered_spr(spr, srcs+i);
+        mpz_fdiv_qr(key, key_mod, key, spr);
+        choose_ordered(to[i], srcs+i, key_mod);
+    }
     mpz_clear(key_mod); mpz_clear(spr);
-    multi_choose_ordered(to+1, srcs+1, size-1, key);
 }
 
-// // Tested
-// void shuffle_list (char* to, char* lst, mpz_t key) {
-//     source src = { lst, strlen(lst) };
-//     choose_ordered(to, &src, key);
-// }
-
-// Tested
+// the spread of `merge_two_lists`
 void merge_two_lists_spr (mpz_t to, num_t n, num_t m) {
     mpz_new(a); mpz_new(b); mpz_new(c);
     mpz_fac_ui(a, n + m);
@@ -60,45 +52,41 @@ void merge_two_lists_spr (mpz_t to, num_t n, num_t m) {
     mpz_clear(a); mpz_clear(b); mpz_clear(c);
 }
 
-// // Tested
-// void merge_two_lists_spr_p (mpz_t to, const char* lst1, const char* lst2) {
-//     merge_two_lists_spr(to, strlen(lst1), strlen(lst2));
-// }
-
-// Tested
+// merge two lists, preseving order, and put the result in `to`
 void merge_two_lists (char* to, const char* lst1, const char* lst2, mpz_t key) {
     num_t len1 = strlen(lst1), len2 = strlen(lst2);
-    int i = 0;
     mpz_new(spr1);
     mpz_new(spr2);
     mpz_new(sum);
     while (len1 + len2 > 0) {
-        if (len1 == 0) { strcpy(to+i, lst2); return; }
-        if (len2 == 0) { strcpy(to+i, lst1); return; }
+        if (len1 == 0) { strcpy(to, lst2); return; }
+        if (len2 == 0) { strcpy(to, lst1); return; }
         merge_two_lists_spr(spr1, len1 - 1, len2);
         merge_two_lists_spr(spr2, len1, len2 - 1);
         mpz_add(sum, spr1, spr2);
         mpz_mod(key, key, sum);
         if (mpz_cmp(key, spr1) < 0) {
             mpz_add_ui(key, key, *lst1);
-            to[i] = *lst1;
+            *to = *lst1;
             lst1 += 1;
             len1 -= 1;
         } else {
             mpz_sub(key, key, spr1);
             mpz_add_ui(key, key, *lst2);
-            to[i] = *lst2;
+            *to = *lst2;
             lst2 += 1;
             len2 -= 1;
         }
-        i += 1;
+        to++;
     }
-    to[i] = '\0';
     mpz_clear(spr1); mpz_clear(spr2); mpz_clear(sum);
+    *to = '\0';
 }
 
-// Tested
-void merge_lists_spr (mpz_t to, num_t arr[], num_t size) {
+// spread of `merge_lists`
+void merge_lists_spr (mpz_t to, char** lsts, const num_t size) {
+    num_t arr[MAXSIZE_SMALL] = {};
+    for (num_t i = 0; i < size; i++) { arr[i] = strlen(lsts[i]); }
     num_t cursum = sum(arr, size);
     mpz_new(a);
     mpz_fac_ui(a, cursum);
@@ -108,20 +96,13 @@ void merge_lists_spr (mpz_t to, num_t arr[], num_t size) {
     mpz_clear(a); mpz_clear(b);
 }
 
-// Tested
-void merge_lists_spr_p (mpz_t to, char** lsts, const num_t size) {
-    num_t arr[MAXSIZE_SMALL] = {};
-    for (num_t i = 0; i < size; i++) { arr[i] = strlen(lsts[i]); }
-    merge_lists_spr(to, arr, size);
-}
-
-// Tested
+// merge multiple lists into one, preserving order
 void merge_lists (char* to, char** lsts, num_t size, mpz_t key) {
     if (size == 0) { *to = '\0'; return; }
     if (size == 1) { strcpy(to, lsts[0]); return; }
     if (size == 2) { merge_two_lists(to, lsts[0], lsts[1], key); return; }
     mpz_new(spr);
-    merge_lists_spr_p(spr, lsts+1, size-1);
+    merge_lists_spr(spr, lsts+1, size-1);
     mpz_new(key_mod);
     mpz_fdiv_qr(key, key_mod, key, spr);
     char to2[MAXSIZE_SMALL];

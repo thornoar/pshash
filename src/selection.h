@@ -7,6 +7,7 @@
 
 typedef struct source {
     char* elts;
+    num_t len;
     num_t amount;
 } source;
 
