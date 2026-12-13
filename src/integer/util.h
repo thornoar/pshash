@@ -5,7 +5,7 @@
 
 #define MAXSIZE_SMALL 128
 #define MAXSIZE_BIG 2048
-#define num_t unsigned char
+#define num_t unsigned short int
 
 #define mpz_new(name) mpz_t name; mpz_init(name)
 

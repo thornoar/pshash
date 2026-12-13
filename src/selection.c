@@ -78,16 +78,16 @@ static void merge_lists_spr (mpz_t to, char** lsts, const num_t size) {
     // C(s, n) = C(s, s-n) keeps the smaller of n and the prefix length.
     mpz_set_ui(to, 1);
     mpz_new(num); mpz_new(den);
-    unsigned long s = 0;
+    num_t s = 0;
     for (num_t i = 0; i < size; i++) {
-        unsigned long n = strlen(lsts[i]);
+        num_t n = strlen(lsts[i]);
         s += n;
         if (i == 0 || n == 0) { continue; }
-        unsigned long k = (n <= s - n) ? n : s - n;
+        num_t k = (n <= s - n) ? n : s - n;
         if (k == 0) { continue; }
         if (k == 1) { mpz_mul_ui(to, to, s); continue; }
         mpz_set_ui(num, 1);
-        for (unsigned long j = 0; j < k; j++) { mpz_mul_ui(num, num, s - j); }
+        for (num_t j = 0; j < k; j++) { mpz_mul_ui(num, num, s - j); }
         mpz_fac_ui(den, k);
         mpz_divexact(num, num, den);
         mpz_mul(to, to, num);
