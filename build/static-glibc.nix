@@ -6,6 +6,10 @@ in stdenv.mkDerivation {
   pname = "pshash";
   inherit version;
 
+  buildInputs = with pkgs; [
+    glibc.static
+  ];
+
   src = ../src;
 
   # Build a fully static executable against the musl libc provided by `pkgs`.
