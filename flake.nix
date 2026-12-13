@@ -9,7 +9,7 @@
     in {
       packages.${system} = rec {
         static = import ./build/static.nix {
-          pkgs = pkgs;
+          pkgs = pkgs.pkgsMusl;
           inherit version;
         };
         dynamic = import ./build/dynamic.nix {
