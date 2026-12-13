@@ -4,29 +4,23 @@
   outputs = { self, nixpkgs }:
     let
       system = "x86_64-linux";
+      version = "1.0.0";
       pkgs = nixpkgs.legacyPackages.${system};
     in {
       packages.${system} = rec {
         pshash-static = import ./build/pshash-static.nix {
           pkgs = pkgs.pkgsMusl;
-          pname = "pshash";
+          inherit version;
         };
         pshash-dynamic = import ./build/pshash-dynamic.nix {
           inherit pkgs;
-          pname = "pshash";
+          inherit version;
         };
         default = pshash-static;
       };
       apps.${system}.default = {
         type = "app";
         program = "${self.packages.${system}.default}/bin/pshash";
-      };
-      devShells.${system} = {
-        pshash = pkgs.mkShell {
-          shellHook = ''
-            export ZDOTDIR="$XDG_CONFIG_HOME/nix-develop"
-          '';
-        };
       };
     };
 }
