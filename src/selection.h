@@ -1,5 +1,5 @@
-#ifndef SELECTION
-#define SELECTION
+#ifndef _SELECTION_H
+#define _SELECTION_H
 
 #include "integer/util.h"
 #include <string.h>
