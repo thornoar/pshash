@@ -8,15 +8,19 @@
       pkgs = nixpkgs.legacyPackages.${system};
     in {
       packages.${system} = rec {
-        static = import ./build/static.nix {
-          pkgs = pkgs.pkgsMusl;
+        static-musl = import ./build/static-musl.nix {
+          inherit pkgs;
+          inherit version;
+        };
+        static-glibc = import ./build/static-glibc.nix {
+          inherit pkgs;
           inherit version;
         };
         dynamic = import ./build/dynamic.nix {
           inherit pkgs;
           inherit version;
         };
-        default = static;
+        default = static-musl;
       };
       apps.${system}.default = {
         type = "app";
