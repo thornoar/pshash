@@ -16,7 +16,7 @@ in stdenv.mkDerivation {
   buildPhase = ''
     runHook preBuild
 
-    $CC -O2 -std=c11 -Wall -Wextra -static \
+    $CC -O2 -std=c11 -static \
       -I. -Iinteger -Icryptography \
       -o pshash \
       ./*.c ./integer/*.c ./cryptography/*.c

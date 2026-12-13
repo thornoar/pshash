@@ -8,15 +8,15 @@
       pkgs = nixpkgs.legacyPackages.${system};
     in {
       packages.${system} = rec {
-        pshash-static = import ./build/pshash-static.nix {
-          pkgs = pkgs.pkgsMusl;
+        static = import ./build/static.nix {
+          pkgs = pkgs;
           inherit version;
         };
-        pshash-dynamic = import ./build/pshash-dynamic.nix {
+        dynamic = import ./build/dynamic.nix {
           inherit pkgs;
           inherit version;
         };
-        default = pshash-static;
+        default = static;
       };
       apps.${system}.default = {
         type = "app";
