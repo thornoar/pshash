@@ -1,7 +1,7 @@
 #include "bignum-util.h"
 #include <stdio.h>
 
-void debug_print (const char* name, const mpz_t op) {
+void print (const char* name, const mpz_t op) {
     printf("%s = ", name);
     char buf[BIGNUM_MAX_CHARS];
     mpz_get_str(buf, 10, op);

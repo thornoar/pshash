@@ -23,8 +23,9 @@ typedef struct configuration {
 // void shuffleList (char*, const char*, mpz_t);
 // void merge_two_lists (char*, const char*, const char*, mpz_t);
 // void merge_lists (char*, char**, num_t, mpz_t);
-void select_password (char*, const struct configuration*, mpz_t);
-void parse_private_key (mpz_t, const char*);
-void parse_public_key (mpz_t, const char*);
+void select_password (char* to, const configuration* config, mpz_t key);
+void random_key (mpz_t to, const configuration* config);
+// void parse_private_key (mpz_t, const char*);
+// void parse_public_key (mpz_t, const char*);
 
 #endif

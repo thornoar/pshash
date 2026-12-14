@@ -1,6 +1,7 @@
 #include "selection.h"
 #include "integer/bignum-util.h"
 #include <integer/mini-gmp.h>
+#include <stdlib.h>
 #include <string.h>
 
 // the spread of `choose_ordered`
@@ -120,7 +121,7 @@ void select_password (char* to, const configuration* config, mpz_t key) {
     for (num_t i = 0; i < config->size; i++) { selections[i] = buf[i]; }
     mpz_new(spr); mpz_set_ui(spr, 1);
     mpz_new(curfactor);
-    for (int i = 0; i < config->size; i++) {
+    for (num_t i = 0; i < config->size; i++) {
         mpz_rel_fac_ui(curfactor, config->srcs[i].len, config->srcs[i].amount);
         mpz_mul(spr, spr, curfactor);
     }
@@ -129,4 +130,30 @@ void select_password (char* to, const configuration* config, mpz_t key) {
     multi_choose_ordered(selections, config->srcs, config->size, key_mod);
     merge_lists(to, selections, config->size, key);
     mpz_clear(spr); mpz_clear(curfactor);
+}
+
+// produce a random num_t in range [0, range-1]
+static unsigned long random_in_range (num_t range) {
+    unsigned int total = (unsigned int) RAND_MAX + 1U;
+    unsigned int limit = total - (total % range);
+    unsigned int sample;
+    do {
+        sample = (unsigned int)rand();
+    } while (sample >= limit);
+    return (unsigned long)(sample % range);
+}
+
+// produce a random key in range from 0 to `range`
+// this assumes `srand()` has been called by the caller
+void random_key (mpz_t to, const configuration* config) {
+    mpz_set_ui(to, 0);
+    for (num_t i = 0; i < config->size; i++) {
+        num_t n = config->srcs[i].len;
+        for (num_t j = 0; j < config->srcs[i].amount; j++) {
+            num_t range = n - j;
+            unsigned long cur_digit = random_in_range(range);
+            mpz_mul_ui(to, to, range);
+            mpz_add_ui(to, to, cur_digit);
+        }
+    }
 }
