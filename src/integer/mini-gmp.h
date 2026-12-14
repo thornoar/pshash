@@ -41,10 +41,6 @@ see https://www.gnu.org/licenses/.  */
 /* For size_t */
 #include <stddef.h>
 
-#if defined (__cplusplus)
-extern "C" {
-#endif
-
 void mp_set_memory_functions (void *(*) (size_t),
 			      void *(*) (void *, size_t, size_t),
 			      void (*) (void *, size_t));
@@ -299,7 +295,4 @@ size_t mpz_out_str (FILE *, int, const mpz_t);
 void mpz_import (mpz_t, size_t, int, size_t, int, size_t, const void *);
 void *mpz_export (void *, size_t *, int, size_t, int, size_t, const mpz_t);
 
-#if defined (__cplusplus)
-}
-#endif
 #endif /* __MINI_GMP_H__ */

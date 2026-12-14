@@ -1,9 +1,11 @@
 #ifndef _SELECTION_H
 #define _SELECTION_H
 
-#include "integer/util.h"
+#include "integer/bignum-util.h"
 #include <string.h>
 #include <stdlib.h>
+
+#define MAX_SRC_SIZE 128
 
 typedef struct source {
     char* elts;

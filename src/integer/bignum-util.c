@@ -1,4 +1,4 @@
-#include "util.h"
+#include "bignum-util.h"
 // #include "mini-gmp.h"
 // #include <stdio.h>
 
@@ -37,4 +37,3 @@ void mpz_cnk_ui (mpz_t to, num_t n, num_t k) {
     mpz_divexact(to, a, b);
     mpz_clear(a); mpz_clear(b);
 }
-

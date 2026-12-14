@@ -1,5 +1,6 @@
 #include "selection.h"
-#include <integer/util.h>
+#include "integer/bignum-util.h"
+#include <integer/mini-gmp.h>
 #include <string.h>
 
 // the spread of `choose_ordered`
@@ -10,7 +11,7 @@ static void choose_ordered_spr (mpz_t to, const source* src) {
 // make an ordered selection from a source, and place it in `to`
 static void choose_ordered (char* to, const source* src, mpz_t key) {
     // int i = 0;
-    char elts_mut[MAXSIZE_SMALL] = {};
+    char elts_mut[MAX_SRC_SIZE] = {};
     strcpy(elts_mut, src->elts);
     num_t amount_mut = src->amount;
     num_t rem = 0;
@@ -27,6 +28,7 @@ static void choose_ordered (char* to, const source* src, mpz_t key) {
 }
 
 // make selections from multiple sources and store them in `to`
+// `key` is consumed
 static void multi_choose_ordered (char** to, const source* srcs, num_t size, mpz_t key) {
     mpz_new(key_mod); mpz_new(spr);
     for (int i = 0; i < size; i++) {
@@ -34,10 +36,11 @@ static void multi_choose_ordered (char** to, const source* srcs, num_t size, mpz
         mpz_fdiv_qr(key, key_mod, key, spr);
         choose_ordered(to[i], srcs+i, key_mod);
     }
-    mpz_clear(key_mod); mpz_clear(spr);
+    mpz_clear(key_mod); mpz_clear(spr); mpz_clear(key);
 }
 
 // merge two lists, preseving order, and put the result in `to`
+// `key` is consumed
 static void merge_two_lists (char* to, const char* lst1, const char* lst2, mpz_t key) {
     num_t n = strlen(lst1), m = strlen(lst2), L = n + m;
     mpz_new(spr1);   // C(L-1, n-1)
@@ -69,13 +72,11 @@ static void merge_two_lists (char* to, const char* lst1, const char* lst2, mpz_t
     if (!early) {
         *to = '\0';
     }
-    mpz_clear(spr1); mpz_clear(sum);
+    mpz_clear(spr1); mpz_clear(sum); mpz_clear(key);
 }
 
 // spread of `merge_lists`
 static void merge_lists_spr (mpz_t to, char** lsts, const num_t size) {
-    // multinomial = prod_{i=1..size-1} C(len_0 + ... + len_i, len_i)
-    // C(s, n) = C(s, s-n) keeps the smaller of n and the prefix length.
     mpz_set_ui(to, 1);
     mpz_new(num); mpz_new(den);
     num_t s = 0;
@@ -96,34 +97,36 @@ static void merge_lists_spr (mpz_t to, char** lsts, const num_t size) {
 }
 
 // merge multiple lists into one, preserving order
-static void merge_lists (char* to, char** lsts, num_t size, mpz_t key) {
-    if (size == 0) { *to = '\0'; return; }
-    if (size == 1) { strcpy(to, lsts[0]); return; }
+// `key` is consumed
+static void merge_lists (char* to, char** lsts, const num_t size, mpz_t key) {
+    if (size == 0) { *to = '\0'; mpz_clear(key); return; }
+    if (size == 1) { strcpy(to, lsts[0]); mpz_clear(key); return; }
     if (size == 2) { merge_two_lists(to, lsts[0], lsts[1], key); return; }
     mpz_new(spr);
     merge_lists_spr(spr, lsts+1, size-1);
     mpz_new(key_mod);
     mpz_fdiv_qr(key, key_mod, key, spr);
-    char to2[MAXSIZE_SMALL];
+    char to2[MAX_SRC_SIZE];
     merge_lists(to2, lsts+1, size-1, key_mod);
     merge_two_lists(to, lsts[0], to2, key);
-    mpz_clear(spr); mpz_clear(key_mod);
+    mpz_clear(spr);
 }
 
-// Tested
+// select a password string from a given source configuration, and put it in `to`.
+// `key` is consumed
 void select_password (char* to, const configuration* config, mpz_t key) {
-    char buf[config->size][MAXSIZE_SMALL];
+    char buf[config->size][MAX_SRC_SIZE];
     char* selections[config->size];
     for (num_t i = 0; i < config->size; i++) { selections[i] = buf[i]; }
     mpz_new(spr); mpz_set_ui(spr, 1);
-    mpz_new(curprod);
+    mpz_new(curfactor);
     for (int i = 0; i < config->size; i++) {
-        mpz_rel_fac_ui(curprod, config->srcs[i].len, config->srcs[i].amount);
-        mpz_mul(spr, spr, curprod);
+        mpz_rel_fac_ui(curfactor, config->srcs[i].len, config->srcs[i].amount);
+        mpz_mul(spr, spr, curfactor);
     }
     mpz_new(key_mod);
     mpz_fdiv_qr(key, key_mod, key, spr);
     multi_choose_ordered(selections, config->srcs, config->size, key_mod);
     merge_lists(to, selections, config->size, key);
-    mpz_clear(spr); mpz_clear(curprod); mpz_clear(key_mod);
+    mpz_clear(spr); mpz_clear(curfactor);
 }
