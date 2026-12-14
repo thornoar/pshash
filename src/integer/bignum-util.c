@@ -1,26 +1,13 @@
 #include "bignum-util.h"
-// #include "mini-gmp.h"
-// #include <stdio.h>
+#include <stdio.h>
 
-// // Tested
-// num_t sum (const num_t arr[], const num_t size) {
-//     num_t sum = 0;
-//     for (int i = 0; i < size; i++) { sum += arr[i]; }
-//     return sum;
-// }
+void debug_print (const char* name, const mpz_t op) {
+    printf("%s = ", name);
+    char buf[BIGNUM_MAX_CHARS];
+    mpz_get_str(buf, 10, op);
+    printf("%s\n", buf);
+}
 
-// // Tested
-// void mpz_fac_prod (mpz_t to, const num_t arr[], const num_t size) {
-//     mpz_set_ui(to, 1);
-//     mpz_t curmul; mpz_init(curmul);
-//     for (int i = 0; i < size; i++) {
-//         mpz_fac_ui(curmul, arr[i]);
-//         mpz_mul(to, to, curmul);
-//     }
-//     mpz_clear(curmul);
-// }
-
-// Tested
 void mpz_rel_fac_ui (mpz_t to, num_t n, num_t m) {
     mpz_set_ui(to, 1);
     for (num_t i = 0; i < m; i++) {
@@ -28,7 +15,35 @@ void mpz_rel_fac_ui (mpz_t to, num_t n, num_t m) {
     }
 }
 
-// // Tested
-// void mpz_cnk_ui (mpz_t to, num_t n, num_t k) {
-//     mpz_bin_uiui(to, (unsigned long) n, (unsigned long) k);
-// }
+void mpz_cnk_ui (mpz_t to, num_t n, num_t k) {
+    mpz_bin_uiui(to, (unsigned long) n, (unsigned long) k);
+}
+
+void mpz_closest_factors (mpz_t a, mpz_t b, const mpz_t x) {
+    mpz_t r, n;
+    mpz_init(r);
+    mpz_init_set(n, x);
+
+    if (mpz_sgn(n) == 0) {
+        mpz_set_ui(a, 0);
+        mpz_set_ui(b, 0);
+        mpz_clear(r);
+        mpz_clear(n);
+        return;
+    }
+
+    // int neg = mpz_sgn(n) < 0;
+    // if (neg) mpz_neg(n, n);
+
+    mpz_sqrt(a, n);
+    for (;;) {
+        mpz_tdiv_qr(b, r, n, a);
+        if (mpz_sgn(r) == 0) break;
+        mpz_sub_ui(a, a, 1);
+    }
+
+    // if (neg) mpz_neg(a, a);
+
+    mpz_clear(r);
+    mpz_clear(n);
+}
