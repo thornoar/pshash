@@ -46,8 +46,8 @@ static void merge_two_lists (char* to, const char* lst1, const char* lst2, mpz_t
     mpz_new(spr1);   // C(L-1, n-1)
     mpz_new(sum);    // C(L,   n) = spr1 + spr2
     if (n && m) {
-        mpz_cnk_ui(spr1, L - 1, n - 1);
-        mpz_cnk_ui(sum,  L,     n);
+        mpz_bin_uiui(spr1, L - 1, n - 1);
+        mpz_bin_uiui(sum,  L,     n);
     }
     char early = 0;
     while (n + m > 0) {

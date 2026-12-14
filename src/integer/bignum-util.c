@@ -28,12 +28,7 @@ void mpz_rel_fac_ui (mpz_t to, num_t n, num_t m) {
     }
 }
 
-// Tested
-void mpz_cnk_ui (mpz_t to, num_t n, num_t k) {
-    mpz_t a, b;
-    mpz_init(a); mpz_init(b);
-    mpz_rel_fac_ui(a, n, k);
-    mpz_fac_ui(b, k);
-    mpz_divexact(to, a, b);
-    mpz_clear(a); mpz_clear(b);
-}
+// // Tested
+// void mpz_cnk_ui (mpz_t to, num_t n, num_t k) {
+//     mpz_bin_uiui(to, (unsigned long) n, (unsigned long) k);
+// }

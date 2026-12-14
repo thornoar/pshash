@@ -11,7 +11,7 @@
 
 // void print (mpz_t x);
 void mpz_rel_fac_ui (mpz_t, num_t, num_t);
-void mpz_cnk_ui (mpz_t, num_t, num_t);
+// void mpz_cnk_ui (mpz_t, num_t, num_t);
 // num_t sum (const num_t*, const num_t);
 // void mpz_fac_prod (mpz_t, const num_t*, const num_t);
 
