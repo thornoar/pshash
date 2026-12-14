@@ -1,7 +1,5 @@
-#include "blake2b.h"
+#include "lib.h"
 #include "utils.h"
-// #include <stdint.h>
-// #include <stdio.h>
 #include <string.h>
 
 /**

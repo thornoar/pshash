@@ -1,8 +1,7 @@
 #ifndef _CIPHER_H
 #define _CIPHER_H
 
-#include "integer/bignum-util.h"
-#include "blake2/blake2b.h"
+#include "integer/lib.h"
 
 #define byte unsigned char
 #define NUM_ROUNDS 16

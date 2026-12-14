@@ -1,5 +1,5 @@
 #include "cipher.h"
-#include <integer/mini-gmp.h>
+#include "blake2b/lib.h"
 
 void encipher(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k) {
     byte range_k_bytes[2 * BIGNUM_MAX_BYTES] = {};

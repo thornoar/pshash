@@ -1,5 +1,5 @@
-#ifndef BLAKE_H
-#define BLAKE_H
+#ifndef _BLAKE_H
+#define _BLAKE_H
 
 #include <stddef.h>
 #include <stdint.h>

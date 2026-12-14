@@ -1,9 +1,7 @@
 #ifndef _SELECTION_H
 #define _SELECTION_H
 
-#include "integer/bignum-util.h"
-#include <string.h>
-#include <stdlib.h>
+#include "integer/lib.h"
 
 #define MAX_SRC_SIZE 128
 
@@ -24,7 +22,6 @@ typedef struct configuration {
 // void merge_two_lists (char*, const char*, const char*, mpz_t);
 // void merge_lists (char*, char**, num_t, mpz_t);
 void select_password (char* to, const configuration* config, mpz_t key);
-void random_key (mpz_t to, const configuration* config);
 // void parse_private_key (mpz_t, const char*);
 // void parse_public_key (mpz_t, const char*);
 

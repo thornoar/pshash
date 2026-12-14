@@ -1,7 +1,7 @@
 #ifndef UTILS_H
 #define UTILS_H
 
-#include "blake2b.h"
+#include "lib.h"
 
 uint64_t rotr64(const uint64_t w, const unsigned c);
 uint64_t load64(const void* src);
