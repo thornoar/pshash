@@ -10,6 +10,9 @@ enum ERROR_CODES {
 
 extern char* errmsg;
 
+// print an error message corresponding to `errcode`
+void print_error (int errcode);
+
 // print an error message and terminate the process
 void halt (int errcode);
 

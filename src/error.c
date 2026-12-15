@@ -4,7 +4,7 @@
 
 char* errmsg = NULL;
 
-void halt (int errcode) {
+void print_error (int errcode) {
     char* msg = errmsg;
     switch (errcode) {
         case PRINT_ERROR:
@@ -18,6 +18,13 @@ void halt (int errcode) {
             break;
     }
 
-    printf("%p", (void*)errmsg);
+    if (msg != NULL) {
+        printf("ERROR: %s\n", msg);
+    }
+    exit(errcode);
+}
+
+void halt (int errcode) {
+    print_error(errcode);
     exit(errcode);
 }

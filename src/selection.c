@@ -95,7 +95,7 @@ static void choose_ordered (char* to, const source* src, mpz_t key) {
 }
 
 // make selections from multiple sources and store them in `to`
-// `key` is consumed
+// `key` is modified
 static void multi_choose_ordered (char** to, const source* srcs, num_t size, mpz_t key) {
     mpz_new(key_mod); mpz_new(spr);
     for (int i = 0; i < size; i++) {
@@ -118,7 +118,7 @@ static void multi_choose_spr (mpz_t to, const configuration* config) {
 }
 
 // merge two lists, preseving order, and put the result in `to`
-// `key` is consumed
+// `key` is modified
 static void merge_two_lists (char* to, const char* lst1, const char* lst2, mpz_t key) {
     num_t n = strlen(lst1), m = strlen(lst2), L = n + m;
     mpz_new(spr1);   // C(L-1, n-1)
@@ -175,7 +175,7 @@ static void merge_lists_spr (mpz_t to, const num_t* lstsizes, const num_t size) 
 }
 
 // merge multiple lists into one, preserving order
-// `key` is consumed
+// `key` is modified
 static void merge_lists (char* to, char** lsts, const num_t* lstsizes, const num_t size, mpz_t key) {
     if (size == 0) { *to = '\0'; mpz_clear(key); return; }
     if (size == 1) { strcpy(to, lsts[0]); mpz_clear(key); return; }
@@ -191,7 +191,7 @@ static void merge_lists (char* to, char** lsts, const num_t* lstsizes, const num
 }
 
 // select a password string from a given source configuration, and put it in `to`.
-// `key` is consumed
+// `key` is modified
 void select_password (char* to, const configuration* config, mpz_t key) {
     char buf[config->size][MAX_SRC_SIZE];
     char* selections[config->size];
