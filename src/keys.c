@@ -1,6 +1,5 @@
 #include "keys.h"
-#include <integer/lib.h>
-#include <integer/mini-gmp.h>
+#include "randombytes/lib.h"
 #include <stdlib.h>
 
 // produce a random number in range [0, range-1]
@@ -20,9 +19,10 @@ static void random_in_range (mpz_t to, const mpz_t range) {
     unsigned char top_mask = (unsigned char)((1U << ((bits - 1) % 8 + 1)) - 1);
 
     do {
-        for (size_t i = 0; i < nbytes; i++) {
-            buf[i] = (unsigned char)((unsigned)rand() ^ ((unsigned)rand() << 8));
-        }
+        randombytes(buf, nbytes);
+        // for (size_t i = 0; i < nbytes; i++) {
+        //     buf[i] = (unsigned char)((unsigned)rand() ^ ((unsigned)rand() << 8));
+        // }
         buf[nbytes - 1] &= top_mask;
         mpz_import(to, nbytes, -1, 1, 0, 0, buf);
     } while (mpz_cmp(to, range) >= 0);
