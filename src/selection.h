@@ -33,7 +33,8 @@ void key_range(mpz_t to, const configuration* config);
 
 // select a password string from a given source configuration, using the `key`.
 // this function should be periodic with respect to the key, with period
-// `key_range(config)`
+// `key_range(config)`.
+// the `key` is consumed
 void select_password (char* to, const configuration* config, mpz_t key);
 
 #endif

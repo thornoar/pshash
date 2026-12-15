@@ -1,5 +1,4 @@
 #include "selection.h"
-#include <integer/mini-gmp.h>
 #include <string.h>
 
 // Constant definitions
@@ -79,7 +78,6 @@ static void choose_ordered_spr (mpz_t to, const source* src) {
 
 // make an ordered selection from a source, and place it in `to`
 static void choose_ordered (char* to, const source* src, mpz_t key) {
-    // int i = 0;
     char elts_mut[MAX_SRC_SIZE] = {};
     strcpy(elts_mut, src->elts);
     num_t amount_mut = src->amount;
@@ -105,7 +103,7 @@ static void multi_choose_ordered (char** to, const source* srcs, num_t size, mpz
         mpz_fdiv_qr(key, key_mod, key, spr);
         choose_ordered(to[i], srcs+i, key_mod);
     }
-    mpz_clear(key_mod); mpz_clear(spr); mpz_clear(key);
+    mpz_clear(key_mod); mpz_clear(spr);
 }
 
 // compute the key range of `multi_choose_ordered` from `config`, and place it in `to`
@@ -152,7 +150,7 @@ static void merge_two_lists (char* to, const char* lst1, const char* lst2, mpz_t
     if (!early) {
         *to = '\0';
     }
-    mpz_clear(spr1); mpz_clear(sum); mpz_clear(key);
+    mpz_clear(spr1); mpz_clear(sum);
 }
 
 // spread of `merge_lists`
@@ -189,7 +187,7 @@ static void merge_lists (char* to, char** lsts, const num_t* lstsizes, const num
     char to2[MAX_SRC_SIZE];
     merge_lists(to2, lsts+1, lstsizes+1, size-1, key_mod);
     merge_two_lists(to, lsts[0], to2, key);
-    mpz_clear(spr);
+    mpz_clear(spr); mpz_clear(key_mod);
 }
 
 // select a password string from a given source configuration, and put it in `to`.
@@ -208,7 +206,7 @@ void select_password (char* to, const configuration* config, mpz_t key) {
         sel_sizes[i] = config->srcs[i].amount;
     }
     merge_lists(to, selections, sel_sizes, config->size, key);
-    mpz_clear(spr);
+    mpz_clear(spr); mpz_clear(key_mod);
 }
 
 // compute the key range of a given configuration, and place it in `to`

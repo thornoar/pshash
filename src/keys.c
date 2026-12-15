@@ -1,17 +1,17 @@
 #include "keys.h"
 #include <stdlib.h>
 
-const ulong rand_max_range = 1U + (uint) RAND_MAX;
+static const unsigned long rand_max_range = 1UL + (unsigned long)RAND_MAX;
 
 // produce a random unsigned long in range [0, range-1]
 // it is assumed that `range <= rand_max_range`
-static ulong random_in_range_small (ulong range) {
-    uint limit = rand_max_range - (rand_max_range % range);
-    uint sample;
+static unsigned long random_in_range_small (unsigned long range) {
+    unsigned long limit = rand_max_range - (rand_max_range % range);
+    unsigned int sample;
     do {
-        sample = (uint)rand();
+        sample = (unsigned int)rand();
     } while (sample >= limit);
-    return (ulong)(sample % range);
+    return (unsigned long)(sample % range);
 }
 
 // produce a random number in range [0, range-1]
