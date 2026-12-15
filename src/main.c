@@ -1,13 +1,14 @@
 #include "selection.h"
 #include "keys.h"
+#include "error.h"
 #include <cipher.h>
 #include <time.h>
 #include <stdio.h>
 #include <stdlib.h>
 
 int main (int argc, char** argv) {
-    // srand((unsigned int)time(NULL));
-    srand(1);
+    srand((unsigned int)time(NULL));
+    // srand(1);
 
     const configuration* config = long_config;
     mpz_new(range);
@@ -17,7 +18,13 @@ int main (int argc, char** argv) {
     char pwd[MAX_SRC_SIZE];
     key_range(range, config);
 
-    for (int i = 0; i < 10; i++) {
+    printf("%p", errmsg);
+
+    errmsg = "hahaha";
+
+    printf("%p", errmsg);
+
+    for (int i = 0; i < 0; i++) {
         print("range", range);
 
         random_key(key, config);

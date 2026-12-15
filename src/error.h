@@ -1,8 +1,6 @@
 #ifndef _ERROR_H
 #define _ERROR_H
 
-#include <errno.h>
-
 enum ERROR_CODES {
     PRINT_ERROR = 1,
     BLAKE2_ERROR,
@@ -11,5 +9,8 @@ enum ERROR_CODES {
 };
 
 extern char* errmsg;
+
+// print an error message and terminate the process
+void halt (int errcode);
 
 #endif
