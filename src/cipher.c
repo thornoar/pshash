@@ -2,7 +2,7 @@
 #include "error.h"
 #include "BLAKE2/blake2.h"
 
-int encipher(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k) {
+void encipher(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k) {
     byte range_k_bytes[2 * BIGNUM_MAX_BYTES] = {};
     size_t range_bytesize;
     size_t k_bytesize;
@@ -18,7 +18,7 @@ int encipher(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k) {
             round_key_bytes + cur_key_len, KEY_BYTESIZE, // place the next KEY_BYTESIZE bytes in the array
             round_key_bytes, cur_key_len, // hash input is the previous round keys
             range_k_bytes, range_k_bytesize // hash key is `range || k`
-        ) < 0) { return BLAKE2_ERROR; }
+        ) < 0) { halt(BLAKE2_ERROR); }
         cur_key_len += KEY_BYTESIZE;
     }
 
@@ -38,7 +38,7 @@ int encipher(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k) {
         for (int i = 0; i < NUM_ROUNDS; i++) {
             mpz_export(r_bytes, &r_bytesize, -1, 1, 0, 0, r);
             if (blake2b(round_prf_result, PRF_OUTLEN, r_bytes, r_bytesize, cur_key_ptr, KEY_BYTESIZE))
-            { return BLAKE2_ERROR; }
+            { halt(BLAKE2_ERROR); }
             mpz_import(to, PRF_OUTLEN, -1, 1, 0, 0, round_prf_result);
             mpz_add(to, to, l);
             mpz_mod(to, to, a);
@@ -52,5 +52,4 @@ int encipher(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k) {
     } while (mpz_cmp(to, range) >= 0);
 
     mpz_clear(a); mpz_clear(l); mpz_clear(r);
-    return 0;
 }

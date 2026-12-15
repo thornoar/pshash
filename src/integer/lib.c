@@ -2,12 +2,11 @@
 #include "../error.h"
 #include <stdio.h>
 
-int print (const char* name, const mpz_t op) {
-    if (printf("%s = ", name) < 0) { return PRINT_ERROR; }
+void print (const char* name, const mpz_t op) {
+    if (printf("%s = ", name) < 0) { halt(PRINT_ERROR); }
     char buf[BIGNUM_MAX_CHARS];
     mpz_get_str(buf, 10, op);
-    if (printf("%s\n", buf) < 0) { return PRINT_ERROR; }
-    return 0;
+    if (printf("%s\n", buf) < 0) { halt(PRINT_ERROR); }
 }
 
 void mpz_rel_fac_ui (mpz_t to, num_t n, num_t m) {

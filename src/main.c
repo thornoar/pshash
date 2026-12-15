@@ -18,13 +18,7 @@ int main (int argc, char** argv) {
     char pwd[MAX_SRC_SIZE];
     key_range(range, config);
 
-    printf("%p", errmsg);
-
-    errmsg = "hahaha";
-
-    printf("%p", errmsg);
-
-    for (int i = 0; i < 0; i++) {
+    for (int i = 0; i < 10; i++) {
         print("range", range);
 
         random_key(key, config);

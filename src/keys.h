@@ -5,6 +5,6 @@
 
 // produce a random key in range from 0 to `key_range(config)`.
 // this assumes `srand()` has been called by the caller
-int random_key (mpz_t to, const configuration* config);
+void random_key (mpz_t to, const configuration* config);
 
 #endif
