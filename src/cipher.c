@@ -1,5 +1,5 @@
 #include "cipher.h"
-#include "blake2b/lib.h"
+#include "BLAKE2/blake2.h"
 
 void encipher(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k) {
     byte range_k_bytes[2 * BIGNUM_MAX_BYTES] = {};
@@ -31,7 +31,6 @@ void encipher(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k) {
     size_t r_bytesize;
     mpz_fdiv_qr(r, l, m, a);
 
-    // mpz_new(to);
     byte round_prf_result[PRF_OUTLEN] = {};
 
     byte* cur_key_ptr = round_key_bytes;
