@@ -1,6 +1,6 @@
 CC ?= cc
 CFLAGS ?= -O2 -std=c11 -Wall -Wextra
-CPPFLAGS := -Isrc -Isrc/integer -Isrc/blake2b
+CPPFLAGS := -Isrc -Isrc/integer -Isrc/BLAKE2
 LDFLAGS ?=
 LDLIBS ?=
 

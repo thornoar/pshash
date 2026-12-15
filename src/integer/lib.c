@@ -19,26 +19,27 @@ void mpz_cnk_ui (mpz_t to, num_t n, num_t k) {
     mpz_bin_uiui(to, (unsigned long) n, (unsigned long) k);
 }
 
-void mpz_closest_factors (mpz_t a, mpz_t b, const mpz_t x) {
-    mpz_t r, n;
-    mpz_init(r);
-    mpz_init_set(n, x);
-
-    if (mpz_sgn(n) == 0) {
-        mpz_set_ui(a, 0);
-        mpz_set_ui(b, 0);
-        mpz_clear(r);
-        mpz_clear(n);
-        return;
-    }
-
-    mpz_sqrt(a, n);
-    for (;;) {
-        mpz_tdiv_qr(b, r, n, a);
-        if (mpz_sgn(r) == 0) break;
-        mpz_sub_ui(a, a, 1);
-    }
-
-    mpz_clear(r);
-    mpz_clear(n);
-}
+// void mpz_closest_factors (mpz_t a, mpz_t b, const mpz_t x) {
+//     mpz_t r, n;
+//     mpz_init(r);
+//     mpz_init_set(n, x);
+//
+//     if (mpz_sgn(n) == 0) {
+//         mpz_set_ui(a, 0);
+//         mpz_set_ui(b, 0);
+//         mpz_clear(r);
+//         mpz_clear(n);
+//         return;
+//     }
+//
+//     mpz_sqrt(a, n);
+//     for (;;) {
+//         mpz_tdiv_qr(b, r, n, a);
+//         print("a", a);
+//         if (mpz_sgn(r) == 0) break;
+//         mpz_sub_ui(a, a, 1);
+//     }
+//
+//     mpz_clear(r);
+//     mpz_clear(n);
+// }

@@ -15,8 +15,8 @@ void print(const char* name, const mpz_t op);
 // compute the relative factorial (n|m)! = n!/(n-m)!
 void mpz_rel_fac_ui (mpz_t to, num_t n, num_t m);
 
-// compute the numbers `a`, `b` that satisfy `a * b = x`,
-// such that the distance between `a` and `b` is minimal
-void mpz_closest_factors (mpz_t a, mpz_t b, const mpz_t x);
+// // compute the numbers `a`, `b` that satisfy `a * b = x`,
+// // such that the distance between `a` and `b` is minimal
+// void mpz_closest_factors (mpz_t a, mpz_t b, const mpz_t x);
 
 #endif

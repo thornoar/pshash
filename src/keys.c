@@ -1,4 +1,7 @@
 #include "keys.h"
+#include <integer/lib.h>
+#include <integer/mini-gmp.h>
+#include <stdio.h>
 #include <stdlib.h>
 
 static const unsigned long rand_max_range = 1UL + (unsigned long)RAND_MAX;
@@ -21,14 +24,16 @@ static void random_in_range (mpz_t to, const mpz_t range) {
         return;
     }
 
-    mpz_new(a); mpz_new(b);
-    mpz_closest_factors(a, b, range);
-    mpz_new(to_a); mpz_new(to_b);
-    random_in_range(to_a, a);
-    random_in_range(to_b, b);
-    mpz_mul(to, to_a, b);
-    mpz_add(to, to, to_b);
-    mpz_clear(a); mpz_clear(b); mpz_clear(to_a); mpz_clear(to_b);
+    mpz_new(a);
+    mpz_sqrt(a, range); mpz_add_ui(a, a, 1);
+    mpz_new(n1); mpz_new(n2);
+    do {
+        random_in_range(n1, a);
+        random_in_range(n2, a);
+        mpz_mul(to, n1, a);
+        mpz_add(to, to, n2);
+    } while (mpz_cmp(to, range) >= 0);
+    mpz_clear(a); mpz_clear(n1); mpz_clear(n2);
 }
 
 void random_key (mpz_t to, const configuration* config) {
