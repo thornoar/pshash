@@ -21,7 +21,7 @@ stdenv.mkDerivation {
     echo "flags: ${sources.libflags}"
     echo "srcfiles: ${sources.srcfiles}"
 
-    $CC -O2 -std=c11 -static \
+    $CC -O2 -std=c11 -Wall -Wextra -static \
       ${sources.libflags} \
       -o pshash \
       ${sources.srcfiles}
