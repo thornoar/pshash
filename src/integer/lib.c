@@ -1,4 +1,4 @@
-#include "bignum-util.h"
+#include "lib.h"
 #include <stdio.h>
 
 void print (const char* name, const mpz_t op) {

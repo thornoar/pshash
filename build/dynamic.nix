@@ -1,4 +1,4 @@
-{ pkgs, version }:
+{ pkgs, version, srcfiles, libflags }:
 
 let
   inherit (pkgs) lib stdenv;
@@ -14,9 +14,9 @@ in stdenv.mkDerivation {
     runHook preBuild
 
     $CC -O2 -std=c11 -Wall -Wextra \
-      -I. -Iinteger -Icryptography \
+      ${libflags} \
       -o pshash \
-      ./*.c ./integer/*.c ./cryptography/*.c
+      ${srcfiles}
 
     runHook postBuild
   '';

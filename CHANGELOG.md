@@ -1,5 +1,11 @@
 # Revision history for `pshash`
 
+## 1.0.0
+
+* A complete change in behavior
+* Only one private key is used now
+* A complete rewrite in C
+
 ## 0.1.23.2
 
 * Changed the behavior of `--loop` to be more general.
