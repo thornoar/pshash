@@ -1,4 +1,5 @@
 #include "selection.h"
+#include <integer/mini-gmp.h>
 #include <string.h>
 
 // Constant definitions
@@ -107,6 +108,17 @@ static void multi_choose_ordered (char** to, const source* srcs, num_t size, mpz
     mpz_clear(key_mod); mpz_clear(spr); mpz_clear(key);
 }
 
+// compute the key range of `multi_choose_ordered` from `config`, and place it in `to`
+static void multi_choose_spr (mpz_t to, const configuration* config) {
+    mpz_set_ui(to, 1);
+    mpz_new(curfactor);
+    for (num_t i = 0; i < config->size; i++) {
+        mpz_rel_fac_ui(curfactor, config->srcs[i].len, config->srcs[i].amount);
+        mpz_mul(to, to, curfactor);
+    }
+    mpz_clear(curfactor);
+}
+
 // merge two lists, preseving order, and put the result in `to`
 // `key` is consumed
 static void merge_two_lists (char* to, const char* lst1, const char* lst2, mpz_t key) {
@@ -144,12 +156,12 @@ static void merge_two_lists (char* to, const char* lst1, const char* lst2, mpz_t
 }
 
 // spread of `merge_lists`
-static void merge_lists_spr (mpz_t to, char** lsts, const num_t size) {
+static void merge_lists_spr (mpz_t to, const num_t* lstsizes, const num_t size) {
     mpz_set_ui(to, 1);
     mpz_new(num); mpz_new(den);
     num_t s = 0;
     for (num_t i = 0; i < size; i++) {
-        num_t n = strlen(lsts[i]);
+        num_t n = lstsizes[i];
         s += n;
         if (i == 0 || n == 0) { continue; }
         num_t k = (n <= s - n) ? n : s - n;
@@ -166,16 +178,16 @@ static void merge_lists_spr (mpz_t to, char** lsts, const num_t size) {
 
 // merge multiple lists into one, preserving order
 // `key` is consumed
-static void merge_lists (char* to, char** lsts, const num_t size, mpz_t key) {
+static void merge_lists (char* to, char** lsts, const num_t* lstsizes, const num_t size, mpz_t key) {
     if (size == 0) { *to = '\0'; mpz_clear(key); return; }
     if (size == 1) { strcpy(to, lsts[0]); mpz_clear(key); return; }
     if (size == 2) { merge_two_lists(to, lsts[0], lsts[1], key); return; }
     mpz_new(spr);
-    merge_lists_spr(spr, lsts+1, size-1);
+    merge_lists_spr(spr, lstsizes+1, size-1);
     mpz_new(key_mod);
     mpz_fdiv_qr(key, key_mod, key, spr);
     char to2[MAX_SRC_SIZE];
-    merge_lists(to2, lsts+1, size-1, key_mod);
+    merge_lists(to2, lsts+1, lstsizes+1, size-1, key_mod);
     merge_two_lists(to, lsts[0], to2, key);
     mpz_clear(spr);
 }
@@ -186,16 +198,28 @@ void select_password (char* to, const configuration* config, mpz_t key) {
     char buf[config->size][MAX_SRC_SIZE];
     char* selections[config->size];
     for (num_t i = 0; i < config->size; i++) { selections[i] = buf[i]; }
-    mpz_new(spr); mpz_set_ui(spr, 1);
-    mpz_new(curfactor);
-    for (num_t i = 0; i < config->size; i++) {
-        mpz_rel_fac_ui(curfactor, config->srcs[i].len, config->srcs[i].amount);
-        mpz_mul(spr, spr, curfactor);
-    }
+    mpz_new(spr);
+    multi_choose_spr(spr, config);
     mpz_new(key_mod);
     mpz_fdiv_qr(key, key_mod, key, spr);
     multi_choose_ordered(selections, config->srcs, config->size, key_mod);
-    merge_lists(to, selections, config->size, key);
-    mpz_clear(spr); mpz_clear(curfactor);
+    num_t sel_sizes[MAX_SRC_COUNT];
+    for (num_t i = 0; i < config->size; i++) {
+        sel_sizes[i] = config->srcs[i].amount;
+    }
+    merge_lists(to, selections, sel_sizes, config->size, key);
+    mpz_clear(spr);
 }
 
+// compute the key range of a given configuration, and place it in `to`
+void key_range (mpz_t to, const configuration* config) {
+    // mpz_set_ui(to, 1);
+    mpz_new(merge_range);
+    multi_choose_spr(to, config);
+    num_t sel_sizes[MAX_SRC_COUNT];
+    for (num_t i = 0; i < config->size; i++) {
+        sel_sizes[i] = config->srcs[i].amount;
+    }
+    merge_lists_spr(merge_range, sel_sizes, config->size);
+    mpz_mul(to, to, merge_range);
+}

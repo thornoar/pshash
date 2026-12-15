@@ -9,9 +9,14 @@
 
 #define mpz_new(name) mpz_t name; mpz_init(name)
 
+// print an mpz_t to the console, as `$name = $op`
 void print(const char* name, const mpz_t op);
-void mpz_rel_fac_ui (mpz_t, num_t, num_t);
-void mpz_cnk_ui (mpz_t, num_t, num_t);
-void mpz_closest_factors (mpz_t, mpz_t, const mpz_t);
+
+// compute the relative factorial (n|m)! = n!/(n-m)!
+void mpz_rel_fac_ui (mpz_t to, num_t n, num_t m);
+
+// compute the numbers `a`, `b` that satisfy `a * b = x`,
+// such that the distance between `a` and `b` is minimal
+void mpz_closest_factors (mpz_t a, mpz_t b, const mpz_t x);
 
 #endif

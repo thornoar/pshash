@@ -4,6 +4,7 @@
 #include "integer/lib.h"
 
 #define MAX_SRC_SIZE 128
+#define MAX_SRC_COUNT 4
 
 typedef struct source {
     const char* elts;
@@ -16,6 +17,7 @@ typedef struct configuration {
     const num_t size;
 } configuration;
 
+// Built-in configurations, defined in `selection.c`
 extern const configuration max_config[1];
 extern const configuration long_config[1];
 extern const configuration medium_config[1];
@@ -26,13 +28,12 @@ extern const configuration longpin_config[1];
 extern const configuration mediumpin_config[1];
 extern const configuration pin_config[1];
 
-// void choose_ordered (char*, const struct source, mpz_t);
-// void multi_choose_ordered (char**, const struct source*, num_t, mpz_t);
-// void shuffleList (char*, const char*, mpz_t);
-// void merge_two_lists (char*, const char*, const char*, mpz_t);
-// void merge_lists (char*, char**, num_t, mpz_t);
+// compute the effective key range for the given source configuration
+void key_range(mpz_t to, const configuration* config);
+
+// select a password string from a given source configuration, using the `key`.
+// this function should be periodic with respect to the key, with period
+// `key_range(config)`
 void select_password (char* to, const configuration* config, mpz_t key);
-// void parse_private_key (mpz_t, const char*);
-// void parse_public_key (mpz_t, const char*);
 
 #endif

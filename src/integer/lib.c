@@ -32,17 +32,12 @@ void mpz_closest_factors (mpz_t a, mpz_t b, const mpz_t x) {
         return;
     }
 
-    // int neg = mpz_sgn(n) < 0;
-    // if (neg) mpz_neg(n, n);
-
     mpz_sqrt(a, n);
     for (;;) {
         mpz_tdiv_qr(b, r, n, a);
         if (mpz_sgn(r) == 0) break;
         mpz_sub_ui(a, a, 1);
     }
-
-    // if (neg) mpz_neg(a, a);
 
     mpz_clear(r);
     mpz_clear(n);
