@@ -1,8 +1,10 @@
-{ pkgs, version, srcfiles, libflags }:
+{ pkgs, version }:
 
 let
   inherit (pkgs) lib stdenv;
-in stdenv.mkDerivation {
+  sources = import ./sources.nix { inherit lib; srcDir = ../src; };
+in
+stdenv.mkDerivation {
   pname = "pshash";
   inherit version;
 
@@ -12,7 +14,7 @@ in stdenv.mkDerivation {
 
   src = ../src;
 
-  # Build a fully static executable against the musl libc provided by `pkgs`.
+  # Build a fully static executable against glibc.
   hardeningDisable = [ "pie" ];
 
   enableParallelBuilding = true;
@@ -21,9 +23,9 @@ in stdenv.mkDerivation {
     runHook preBuild
 
     $CC -O2 -std=c11 -static \
-      ${libflags} \
+      ${sources.libflags} \
       -o pshash \
-      ${srcfiles}
+      ${sources.srcfiles}
 
     runHook postBuild
   '';
@@ -37,7 +39,7 @@ in stdenv.mkDerivation {
   '';
 
   meta = with lib; {
-    description = "Password generation and management utility (static build)";
+    description = "Password generation and management utility (static glibc build)";
     homepage = "https://github.com/thornoar/pshash";
     license = licenses.mit;
     mainProgram = "pshash";

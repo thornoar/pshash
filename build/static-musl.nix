@@ -1,14 +1,16 @@
-{ pkgs, version, srcfiles, libflags }:
+{ pkgs, version }:
 
 let
   inherit (pkgs.pkgsMusl) lib stdenv;
-in stdenv.mkDerivation {
+  sources = import ./sources.nix { inherit lib; srcDir = ../src; };
+in
+stdenv.mkDerivation {
   pname = "pshash";
   inherit version;
 
   src = ../src;
 
-  # Build a fully static executable against the musl libc provided by `pkgs`.
+  # Build a fully static executable against the musl libc.
   hardeningDisable = [ "pie" ];
 
   enableParallelBuilding = true;
@@ -16,10 +18,13 @@ in stdenv.mkDerivation {
   buildPhase = ''
     runHook preBuild
 
+    echo "flags: ${sources.libflags}"
+    echo "srcfiles: ${sources.srcfiles}"
+
     $CC -O2 -std=c11 -static \
-      ${libflags} \
+      ${sources.libflags} \
       -o pshash \
-      ${srcfiles}
+      ${sources.srcfiles}
 
     runHook postBuild
   '';

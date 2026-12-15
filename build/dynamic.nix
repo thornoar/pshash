@@ -1,8 +1,10 @@
-{ pkgs, version, srcfiles, libflags }:
+{ pkgs, version }:
 
 let
   inherit (pkgs) lib stdenv;
-in stdenv.mkDerivation {
+  sources = import ./sources.nix { inherit lib; srcDir = ../src; };
+in
+stdenv.mkDerivation {
   pname = "pshash";
   inherit version;
 
@@ -14,9 +16,9 @@ in stdenv.mkDerivation {
     runHook preBuild
 
     $CC -O2 -std=c11 -Wall -Wextra \
-      ${libflags} \
+      ${sources.libflags} \
       -o pshash \
-      ${srcfiles}
+      ${sources.srcfiles}
 
     runHook postBuild
   '';

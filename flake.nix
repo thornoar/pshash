@@ -4,12 +4,9 @@
   outputs = { self, nixpkgs }:
     let
       system = "x86_64-linux";
-      build-args = {
-        pkgs = nixpkgs.legacyPackages.${system};
-        version = "1.0.0";
-        srcfiles = "./*.c ./integer/*.c ./blake2b/*.c";
-        libflags = "-I. -Iinteger -Iblake2b";
-      };
+      pkgs = nixpkgs.legacyPackages.${system};
+      version = "1.0.0";
+      build-args = { inherit pkgs version; };
     in {
       packages.${system} = rec {
         static-musl = import ./build/static-musl.nix build-args;
