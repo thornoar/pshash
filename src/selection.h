@@ -16,18 +16,15 @@ typedef struct configuration {
     const num_t size;
 } configuration;
 
-static const char elts_lower[] = "ckapzfitqdxnwehrolmbyvsujg";
-static const char elts_upper[] = "RQLIANBKJYVWPTEMCZSFDOGUHX";
-static const char elts_special[] = "=!*@?$%#&-+^";
-static const char elts_digits[] = "1952074386";
-
-static const source max_srcs[] = {
-    { elts_lower, 26, 26 },
-    { elts_upper, 26, 26 },
-    { elts_special, 12, 12 },
-    { elts_digits, 10, 10 },
-};
-static const configuration max_config = { max_srcs, 4 };
+extern const configuration max_config[1];
+extern const configuration long_config[1];
+extern const configuration medium_config[1];
+extern const configuration short_config[1];
+extern const configuration anlong_config[1];
+extern const configuration anshort_config[1];
+extern const configuration longpin_config[1];
+extern const configuration mediumpin_config[1];
+extern const configuration pin_config[1];
 
 // void choose_ordered (char*, const struct source, mpz_t);
 // void multi_choose_ordered (char**, const struct source*, num_t, mpz_t);
