@@ -18,8 +18,7 @@ let
      in map rel (builtins.filter (n: entries.${n} == "regular" && lib.hasSuffix ".c" n) (builtins.attrNames entries));
 
   cFiles = builtins.concatMap cFilesIn dirs;
-in
-{
+in {
   srcfiles = builtins.concatStringsSep " " cFiles;
   libflags = builtins.concatStringsSep " " (map (d: "-I${d}") dirs);
 }
