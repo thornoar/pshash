@@ -4,9 +4,10 @@
 void encipher(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k) {
     byte range_k_bytes[2 * BIGNUM_MAX_BYTES] = {};
     size_t range_bytesize;
-    size_t range_k_bytesize;
+    size_t k_bytesize;
     mpz_export(range_k_bytes, &range_bytesize, -1, 1, 0, 0, range);
-    mpz_export(range_k_bytes + range_bytesize, &range_k_bytesize, -1, 1, 0, 0, k);
+    mpz_export(range_k_bytes + range_bytesize, &k_bytesize, -1, 1, 0, 0, k);
+    size_t range_k_bytesize = range_bytesize + k_bytesize;
 
     // Deriving round keys to be used in the Feistel network
     byte round_key_bytes[NUM_ROUNDS * KEY_BYTESIZE] = {};
@@ -17,6 +18,7 @@ void encipher(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k) {
             round_key_bytes, cur_key_len, // hash input is the previous round keys
             range_k_bytes, range_k_bytesize // hash key is `range || k`
         );
+        cur_key_len += KEY_BYTESIZE;
     }
 
     // Splitting `range` into two close factors
@@ -27,7 +29,7 @@ void encipher(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k) {
     mpz_new(l); mpz_new(r);
     byte r_bytes[BIGNUM_MAX_BYTES];
     size_t r_bytesize;
-    mpz_fdiv_qr(r, l, k, a);
+    mpz_fdiv_qr(r, l, m, a);
 
     // mpz_new(to);
     byte round_prf_result[PRF_OUTLEN] = {};
