@@ -12,6 +12,6 @@
 // Assuming that `m` and `k` are in range [0, range-1],
 // encrypt the message `m` with key `k` and place the result in `to`,
 // which will also be in range from 0 to `range-1`.
-void encipher(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k);
+int encipher(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k);
 
 #endif
