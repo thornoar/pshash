@@ -13,6 +13,8 @@ enum error_code {
     MNEMO_TOO_BIG_ERROR,
     PUBLIC_NULLPTR_ERROR,
     PUBLIC_UNREC_CHAR,
+    UNREC_LONG_OPT,
+    UNREC_SHORT_OPT,
 };
 
 // extern char* errmsg;
