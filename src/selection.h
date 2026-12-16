@@ -17,10 +17,10 @@ typedef struct configuration {
     const num_t size;
 } configuration;
 
-const char elts_lower[] = "ckapzfitqdxnwehrolmbyvsujg";
-const char elts_upper[] = "RQLIANBKJYVWPTEMCZSFDOGUHX";
-const char elts_special[] = "=!*@?$%#&-+^";
-const char elts_digits[] = "1952074386";
+extern const char elts_lower[];
+extern const char elts_upper[];
+extern const char elts_special[];
+extern const char elts_digits[];
 
 // Built-in configurations, defined in `selection.c`
 extern const configuration max_config[1];
