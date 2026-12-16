@@ -15,7 +15,7 @@ const char syllables[2 * 256 + 1] =
 	"ugakazebiaizozukaaaveheyibipuzwuypudyiayeziqucybiiivixohuhydyryt"
 	"bkcfchclcmcsctfrgrhfjrksmgmsmtpdplpmprptrdsqsttbdbkwbrcbcdcrdrfm";
 
-const char public_chars[32+1] = "abcdefghijklmnopqrstuvwxyz-.:/#@";
+const char public_chars[32+1] = "abcdefghijklmnopqrstuvwxyz%.:/#@";
 
 int read_key_mnemonic (mpz_t to, const char* mnemonic, const mpz_t range) {
     byte buf[BIGNUM_MAX_BYTES];
@@ -30,13 +30,11 @@ int read_key_mnemonic (mpz_t to, const char* mnemonic, const mpz_t range) {
             continue;
         }
         if (*(m_ptr + 1) == '\0') {
-            errmsg[0] = *m_ptr;
-            return MNEMO_UNFIN_ERROR;
+            erraux[0] = *m_ptr;
+            return MNEMO_UNFIN;
         }
         if (size >= BIGNUM_MAX_BYTES) {
-            // memcpy(errmsg, mnemonic, 16);
-            // errmsg[16] = '\0';
-            return MNEMO_TOO_BIG_ERROR;
+            return MNEMO_TOO_BIG;
         }
 
         byte found = 0;
@@ -52,9 +50,9 @@ int read_key_mnemonic (mpz_t to, const char* mnemonic, const mpz_t range) {
         if (found) {
             m_ptr += 2;
         } else {
-            errmsg[0] = *m_ptr;
-            errmsg[1] = *(m_ptr+1);
-            return MNEMO_UNREC_ERROR;
+            erraux[0] = *m_ptr;
+            erraux[1] = *(m_ptr+1);
+            return MNEMO_UNREC;
         }
     }
 
@@ -75,11 +73,11 @@ int read_private_key (mpz_t to, const char* str, const mpz_t range) {
     int code_mnem = read_key_mnemonic(to, str, range);
     if (code_mnem == 0) return 0;
 
-    if (strlen(str) < ERROR_MSG_LEN - 2) {
-        strcpy(errmsg+2, str);
+    if (strlen(str) < ERROR_MSG_LEN) {
+        strcpy(errmsg, str);
     } else {
-        memcpy(errmsg+2, str, ERROR_MSG_LEN-6);
-        memcpy(errmsg+ERROR_MSG_LEN-4, "...", 4);
+        memcpy(errmsg, str, ERROR_MSG_LEN-4);
+        strcpy(errmsg+ERROR_MSG_LEN-4, "...");
     }
 
     return code_mnem;
@@ -192,7 +190,7 @@ int random_key (mpz_t to, const mpz_t range) {
     unsigned char top_mask = (unsigned char)((1U << ((bits - 1) % 8 + 1)) - 1);
 
     do {
-        if (randombytes(buf, nbytes) != 0) { return RANDOM_ERROR; }
+        if (randombytes(buf, nbytes) != 0) { return RANDOM_FAILURE; }
         buf[nbytes - 1] &= top_mask;
         mpz_import(to, nbytes, -1, 1, 0, 0, buf);
     } while (mpz_cmp(to, range) >= 0);

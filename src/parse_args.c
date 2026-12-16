@@ -1,12 +1,26 @@
 #include "parse_args.h"
 #include "selection.h"
 #include "error.h"
+#include <errno.h>
+#include <limits.h>
+#include <stdlib.h>
 #include <string.h>
 
 const configuration* config = long_config;
 
-char* arg1 = NULL;
-char* arg2 = NULL;
+static source custom_srcs[] = {
+    { elts_lower, 26, 26 },
+    { elts_upper, 26, 26 },
+    { elts_special, 12, 12 },
+    { elts_digits, 10, 10 },
+};
+static configuration custom_config[1] = {{ custom_srcs, 4 }};
+
+char* args[ARG_COUNT] = {};
+
+char* config_filepath = NULL;
+char* encryption_path;
+unsigned long patch = 0;
 
 bool clip_opt = false;
 bool show_opt = false;
@@ -17,6 +31,7 @@ bool pure_opt = false;
 int parse_args (operation_mode* mode, int argc, char** argv) {
     *mode = GEN_PASSWORD;
 
+    num_t argidx = 0;
     for (num_t i = 1; i < argc; i++) {
         char* cur_arg = argv[i];
         if (*cur_arg == '-') {
@@ -32,6 +47,7 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
                 if (!strcmp(cur_arg, "gen-spell")) { *mode = GEN_SPELL; continue; }
                 if (!strcmp(cur_arg, "gen-num")) { *mode = GEN_NUM; continue; }
                 if (!strcmp(cur_arg, "gen-mod")) { *mode = GEN_MOD; continue; }
+                if (!strcmp(cur_arg, "stats")) { *mode = PRINT_STATS; continue; }
                 bool new_opt_val = true;
                 if (strlen(cur_arg) >= 3 && *cur_arg == 'n' && *(cur_arg+1) == 'o' && *(cur_arg+2) == '-') {
                     cur_arg += 3;
@@ -46,7 +62,120 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
                 strcpy(errmsg, cur_arg);
                 return UNREC_LONG_OPT;
             }
+
+            size_t len = strlen(cur_arg);
+            if (len == 0) { return MISSING_SHORT_OPT; }
+            if (len > 1) {
+                strcpy(errmsg, cur_arg);
+                return INVALID_SHORT_OPT;
+            }
+
+            i++;
+            if (i == argc) {
+                *errmsg = *cur_arg;
+                return MISSING_SHORT_OPT_ARG;
+            }
+            char* opt_arg = argv[i];
+
+            if (*cur_arg == 'k') {
+                if (!strcmp(opt_arg, "max")) { config = max_config; continue; }
+                if (!strcmp(opt_arg, "long")) { config = long_config; continue; }
+                if (!strcmp(opt_arg, "medium")) { config = medium_config; continue; }
+                if (!strcmp(opt_arg, "short")) { config = short_config; continue; }
+                if (!strcmp(opt_arg, "anlong")) { config = anlong_config; continue; }
+                if (!strcmp(opt_arg, "anshort")) { config = anshort_config; continue; }
+                if (!strcmp(opt_arg, "longpin")) { config = longpin_config; continue; }
+                if (!strcmp(opt_arg, "mediumpin")) { config = mediumpin_config; continue; }
+                if (!strcmp(opt_arg, "pin")) { config = pin_config; continue; }
+
+                strcpy(errmsg, opt_arg);
+                return UNKNOWN_CONFIG_KEYWORD;
+            }
+
+            if (*cur_arg == 'n') {
+                num_t spec[4];
+                num_t idx = 0;
+                char* start = opt_arg;
+                char* finish = start;
+                bool end = false;
+                for (;;) {
+                    if (idx >= 4) {
+                        strcpy(errmsg, opt_arg);
+                        return SPEC_TOO_MANY_NUMBERS;
+                    }
+                    while (*finish != ',' && *finish != '\0') finish++;
+                    if (start == finish) { strcpy(errmsg, opt_arg); return SPEC_EMPTY_NUMBER; }
+                    if (*finish == '\0') end = true;
+                    else *finish = '\0';
+
+                    char* first_invalid = NULL;
+                    long tmp = strtol(start, &first_invalid, 10);
+
+                    int err_code = 0;
+                    if (*first_invalid != '\0') { err_code = SPEC_PARSE_ERROR; }
+                    if (tmp < 0) { err_code = SPEC_NEGATIVE_NUMBER; }
+                    if (tmp > custom_config->srcs[idx].len) { err_code = SPEC_NUMBER_OVERFLOW; }
+                    if (err_code > 0) {
+                        strcpy(errmsg, opt_arg);
+                        strcpy(erraux, start);
+                        return err_code;
+                    }
+
+                    spec[idx++] = (num_t)tmp;
+                    start = finish;
+                    if (end) break;
+                    else { start++; finish++; }
+                }
+
+                if (idx < 4) {
+                    strcpy(errmsg, opt_arg);
+                    return SPEC_TOO_FEW_NUMBERS;
+                }
+
+                for (idx = 0; idx < 4; idx++) {
+                    custom_config->srcs[idx].amount = spec[idx];
+                }
+
+                config = custom_config;
+            }
+
+            if (*cur_arg == 'f') {
+                config_filepath = opt_arg;
+            }
+
+            if (*cur_arg == 'p') {
+                char* first_invalid;
+                long tmp = strtol(opt_arg, &first_invalid, 10);
+                int err_code;
+                if (*first_invalid != '\0') { err_code = PATCH_PARSE_ERROR; }
+                else if (tmp < 0) { err_code = PATCH_NEGATIVE_NUMBER; }
+                else if (tmp == LONG_MAX && errno == ERANGE) { err_code = PATCH_OVERFLOW; }
+                if (err_code > 0) {
+                    strcpy(errmsg, opt_arg);
+                    return err_code;
+                }
+
+                patch = (unsigned)tmp;
+            }
+
+            if (*cur_arg == 'e') {
+                *mode = ENCRYPT;
+                encryption_path = opt_arg;
+            }
+
+            if (*cur_arg == 'd') {
+                *mode = DECRYPT;
+                encryption_path = opt_arg;
+            }
         }
+
+        if (argidx >= ARG_COUNT) {
+            strcpy(errmsg, cur_arg);
+            return EXTRA_POS_ARG;
+        }
+
+        args[argidx] = cur_arg;
+        argidx++;
     }
 
     return 0;

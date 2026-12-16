@@ -7,6 +7,8 @@
 #define true 1
 #define false 0
 
+#define ARG_COUNT 2
+
 typedef enum operation_mode {
     GEN_PASSWORD,
     PRINT_HELP,
@@ -18,12 +20,19 @@ typedef enum operation_mode {
     GEN_SPELL,
     GEN_NUM,
     GEN_MOD,
+    ENCRYPT,
+    DECRYPT,
 } operation_mode;
 
 extern const configuration* config;
 
-extern char* arg1;
-extern char* arg2;
+extern char* args[ARG_COUNT];
+
+extern char* config_filepath;
+
+extern char* encryption_path;
+
+extern unsigned long patch;
 
 extern bool clip_opt;
 extern bool show_opt;

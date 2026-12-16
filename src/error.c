@@ -4,53 +4,59 @@
 #include <stdlib.h>
 
 char errmsg[ERROR_MSG_LEN] = {};
+char erraux[ERROR_MSG_LEN] = {};
 
 void print_error (int errcode) {
     char* msg = NULL;
     switch (errcode) {
-        case PRINT_ERROR:
+        case PRINT_FAILURE:
             msg = "`printf` returned a non-zero code";
             break;
-        case BLAKE2_ERROR:
+        case BLAKE2_FAILURE:
             msg = "BLAKE2 hash function returned a non-zero code";
             break;
-        case RANDOM_ERROR:
+        case RANDOM_FAILURE:
             msg = "random byte generation returned a non-zero code";
             break;
-        case PRIVATE_NULLPTR_ERROR:
+        case PRIVATE_NULLPTR:
             msg = "a NULL pointer was passed as a private keystring";
             break;
-        case PUBLIC_NULLPTR_ERROR:
+        case PUBLIC_NULLPTR:
             msg = "a NULL pointer was passed as a public keystring";
             break;
         char msgbuf[512];
         msg = msgbuf;
-        case MNEMO_UNREC_ERROR:
+        case MNEMO_UNREC:
             sprintf(msgbuf,
-                "could not parse the following private key:\n"
+                "could not parse the following private keystring:\n"
                 "> %s\n"
                 "| it is not a valid integer literal\n"
                 "| unrecognized mnemonic syllable `%c%c`",
-            errmsg+2, errmsg[0], errmsg[1]);
+            errmsg, erraux[0], erraux[1]);
             break;
-        case MNEMO_UNFIN_ERROR:
+        case MNEMO_UNFIN:
             sprintf(msgbuf,
-                "could not parse the following private key:\n"
+                "could not parse the following private keystring:\n"
                 "> %s\n"
                 "| it is not a valid integer literal\n"
                 "| expected a character after `%c` to complete a mnemonic incantation",
-            errmsg+2, errmsg[0]);
+            errmsg, erraux[0]);
             break;
-        case MNEMO_TOO_BIG_ERROR:
+        case MNEMO_TOO_BIG:
             sprintf(msgbuf,
-                "could not parse the following private key:\n"
+                "could not parse the following private keystring:\n"
                 "> %s\n"
                 "| it is not a valid integer literal\n"
                 "| as a mnemonic incantation it is too large",
-            errmsg+2);
+            errmsg);
             break;
         case PUBLIC_UNREC_CHAR:
-            sprintf(msgbuf, "unrecognized character in public key: %c. available characters:\n> %s", errmsg[0], public_chars);
+            sprintf(msgbuf,
+                "could not parse the following public keystring:\n"
+                "> %s\n"
+                "| unrecognized character: %c. available characters:\n"
+                "> %s",
+            errmsg, erraux[0], public_chars);
             break;
         sprintf(msgbuf, "unrecognized error code: %d", errcode);
     }

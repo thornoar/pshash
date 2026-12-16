@@ -3,10 +3,10 @@
 
 // Constant definitions
 
-static const char elts_lower[] = "ckapzfitqdxnwehrolmbyvsujg";
-static const char elts_upper[] = "RQLIANBKJYVWPTEMCZSFDOGUHX";
-static const char elts_special[] = "=!*@?$%#&-+^";
-static const char elts_digits[] = "1952074386";
+// const char elts_lower[] = "ckapzfitqdxnwehrolmbyvsujg";
+// const char elts_upper[] = "RQLIANBKJYVWPTEMCZSFDOGUHX";
+// const char elts_special[] = "=!*@?$%#&-+^";
+// const char elts_digits[] = "1952074386";
 
 static const source max_srcs[] = {
     { elts_lower, 26, 26 },

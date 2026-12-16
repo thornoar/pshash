@@ -9,13 +9,18 @@
 typedef struct source {
     const char* elts;
     const num_t len;
-    const num_t amount;
+    num_t amount;
 } source;
 
 typedef struct configuration {
-    const source* srcs;
+    source* srcs;
     const num_t size;
 } configuration;
+
+const char elts_lower[] = "ckapzfitqdxnwehrolmbyvsujg";
+const char elts_upper[] = "RQLIANBKJYVWPTEMCZSFDOGUHX";
+const char elts_special[] = "=!*@?$%#&-+^";
+const char elts_digits[] = "1952074386";
 
 // Built-in configurations, defined in `selection.c`
 extern const configuration max_config[1];
