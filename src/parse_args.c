@@ -72,7 +72,7 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
 
             i++;
             if (i == argc) {
-                *errmsg = *cur_arg;
+                erraux[0] = *cur_arg;
                 return MISSING_SHORT_OPT_ARG;
             }
             char* opt_arg = argv[i];
@@ -137,10 +137,12 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
                 }
 
                 config = custom_config;
+                continue;
             }
 
             if (*cur_arg == 'f') {
                 config_filepath = opt_arg;
+                continue;
             }
 
             if (*cur_arg == 'p') {
@@ -156,17 +158,23 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
                 }
 
                 patch = (unsigned)tmp;
+                continue;
             }
 
             if (*cur_arg == 'e') {
                 *mode = ENCRYPT;
                 encryption_path = opt_arg;
+                continue;
             }
 
             if (*cur_arg == 'd') {
                 *mode = DECRYPT;
                 encryption_path = opt_arg;
+                continue;
             }
+
+            erraux[0] = *cur_arg;
+            return UNREC_SHORT_OPT;
         }
 
         if (argidx >= ARG_COUNT) {

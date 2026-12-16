@@ -2,6 +2,7 @@
 #define _ERROR_H
 
 #define ERROR_MSG_LEN 70
+#define ERROR_AUX_LEN 10
 
 enum error_code {
     PRINT_FAILURE = 1,
@@ -34,7 +35,7 @@ enum error_code {
 
 // extern char* errmsg;
 extern char errmsg[ERROR_MSG_LEN];
-extern char erraux[ERROR_MSG_LEN];
+extern char erraux[ERROR_AUX_LEN];
 
 // print an error message corresponding to `errcode`
 void print_error (int errcode);

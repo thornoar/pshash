@@ -4,7 +4,7 @@
 #include <stdlib.h>
 
 char errmsg[ERROR_MSG_LEN] = {};
-char erraux[ERROR_MSG_LEN] = {};
+char erraux[ERROR_AUX_LEN] = {};
 
 void print_error (int errcode) {
     char* msg = NULL;
@@ -23,6 +23,9 @@ void print_error (int errcode) {
             break;
         case PUBLIC_NULLPTR:
             msg = "a NULL pointer was passed as a public keystring";
+            break;
+        case MISSING_SHORT_OPT:
+            msg = "a single dash must be followed by a character";
             break;
         char msgbuf[512];
         msg = msgbuf;
@@ -58,6 +61,17 @@ void print_error (int errcode) {
                 "> %s",
             errmsg, erraux[0], public_chars);
             break;
+        case UNREC_LONG_OPT:
+            sprintf(msgbuf, "unrecognized long option: `--%s`", errmsg);
+            break;
+        case UNREC_SHORT_OPT:
+            sprintf(msgbuf, "unrecognized short option: `-%c`", erraux[0]);
+            break;
+        case INVALID_SHORT_OPT:
+            sprintf(msgbuf, "invalid short option: `-%s`\n| all short options are single characters", errmsg);
+            break;
+        case MISSING_SHORT_OPT_ARG:
+            sprintf(msgbuf, "missing argument for the short option `-%c`", erraux[0])
         sprintf(msgbuf, "unrecognized error code: %d", errcode);
     }
 
