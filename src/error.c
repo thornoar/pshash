@@ -1,4 +1,5 @@
 #include "error.h"
+#include "keys.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -29,6 +30,9 @@ void print_error (int errcode) {
             break;
         case NUMERIC_PARSE_ERROR:
             sprintf(msgbuf, "could not parse a decimal number from the following sequence:\n> %s", errmsg);
+            break;
+        case PUBLIC_UNREC_CHAR:
+            sprintf(msgbuf, "unrecognized character in public key: %c. available characters:\n> %s", errmsg[0], public_chars);
             break;
         sprintf(msgbuf, "unrecognized error code: %d", errcode);
     }

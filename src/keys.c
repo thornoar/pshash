@@ -1,10 +1,11 @@
 #include "keys.h"
 #include "error.h"
 #include "randombytes/lib.h"
+#include <integer/mini-gmp.h>
 #include <stdlib.h>
 #include <string.h>
 
-char syllables[2 * 256 + 1] =
+const char syllables[2 * 256 + 1] =
     "lyretilileteraderilacanasetamaveinnerodisimilocenitounmetymocoge"
 	"pesapaponorygatuhecihosovifivabibecupihadabadosubohikegiluenexan"
 	"muimgofewafapuhyalfoacvodubuascyadrukaargydynykifuwijunusyabhuau"
@@ -14,6 +15,8 @@ char syllables[2 * 256 + 1] =
 	"ugakazebiaizozukaaaveheyibipuzwuypudyiayeziqucybiiivixohuhydyryt"
 	"bkcfchclcmcsctfrgrhfjrksmgmsmtpdplpmprptrdsqsttbdbkwbrcbcdcrdrfm";
 
+const char public_chars[32+1] = "abcdefghijklmnopqrstuvwxyz-.:/#@";
+
 int read_key_mnemonic (mpz_t to, const char* mnemonic, const mpz_t range) {
     byte buf[BIGNUM_MAX_BYTES];
     const char* m_ptr = mnemonic;
@@ -22,6 +25,10 @@ int read_key_mnemonic (mpz_t to, const char* mnemonic, const mpz_t range) {
     num_t lim = 2 * 256 - 1;
     for (;;) {
         if (*m_ptr == '\0') break;
+        if (*m_ptr == ' ') {
+            m_ptr++;
+            continue;
+        }
         if (*(m_ptr + 1) == '\0') {
             errmsg[0] = *m_ptr;
             return MNEMO_UNFIN_ERROR;
@@ -35,14 +42,15 @@ int read_key_mnemonic (mpz_t to, const char* mnemonic, const mpz_t range) {
         byte found = 0;
         for (num_t i = 0; i < lim; i += 2) {
             if (*m_ptr == syllables[i] && *(m_ptr+1) == syllables[i+1]) {
-                *b_ptr = (byte)(i >> 1);
+                *(b_ptr++) = (byte)(i >> 1);
+                size++;
                 found = 1;
+                break;
             }
         }
+
         if (found) {
             m_ptr += 2;
-            b_ptr++;
-            size++;
         } else {
             errmsg[0] = *m_ptr;
             errmsg[1] = *(m_ptr+1);
@@ -73,8 +81,82 @@ void show_key_mnemonic (char* to, const mpz_t key) {
     *to_ptr = '\0';
 }
 
-// produce a random number in range [0, range-1]
-static int random_in_range (mpz_t to, const mpz_t range) {
+int read_public_key (mpz_t to, const char* str, const mpz_t range) {
+    byte buf[BIGNUM_MAX_BYTES];
+    byte* buf_ptr = buf;
+    num_t size = 0;
+    const char* str_ptr = str;
+    byte acc = 0;
+    num_t bits = 0;
+
+    for (;;) {
+        if (*str_ptr == '\0') break;
+        byte found = 0;
+        for (byte i = 0; i < 32; i++) {
+            if (*str_ptr == public_chars[i]) {
+                found = 1;
+                if (bits + 5 >= 8) {
+                    *(buf_ptr++) = acc | (i << bits);
+                    size++;
+                    acc = i >> (8 - bits);
+                    bits = (bits + 5) % 8;
+                } else {
+                    acc += (i << bits);
+                    bits += 5;
+                }
+                break;
+            }
+        }
+
+        if (found) {
+            str_ptr++;
+        } else {
+            errmsg[0] = *str_ptr;
+            return PUBLIC_UNREC_CHAR;
+        }
+    }
+
+    if (bits > 0) {
+        *(buf_ptr++) = acc;
+        size++;
+    }
+
+    mpz_new(num);
+    mpz_import(num, size, -1, 1, 0, 0, buf);
+    mpz_mod(to, num, range);
+
+    return 0;
+}
+
+void show_public_key (char* to, const mpz_t key) {
+    byte buf[KEY_MAX_BYTES];
+    size_t size;
+    mpz_export(buf, &size, -1, 1, 0, 0, key);
+    char* to_ptr = to;
+    unsigned int acc = 0;
+    num_t bits = 0;
+    for (size_t i = 0; i < size; i++) {
+        acc |= (unsigned int)buf[i] << bits;
+        bits += 8;
+        while (bits >= 5) {
+            *(to_ptr++) = public_chars[acc & 0x1f];
+            acc >>= 5;
+            bits -= 5;
+        }
+    }
+    if (bits > 0) {
+        *(to_ptr++) = public_chars[acc & 0x1f];
+    }
+    *to_ptr = '\0';
+}
+
+size_t effective_pubstr_length (const mpz_t range) {
+    size_t bits = mpz_sizeinbase(range, 2);
+    return bits/5;
+}
+
+// produce a random key in range [0, range-1]
+int random_key (mpz_t to, const mpz_t range) {
     if (mpz_sgn(range) <= 0) {
         mpz_set_ui(to, 0);
         return 0;
@@ -98,10 +180,10 @@ static int random_in_range (mpz_t to, const mpz_t range) {
     return 0;
 }
 
-int random_key (mpz_t to, const configuration* config) {
-    mpz_new(range);
-    key_range(range, config);
-    int res = random_in_range(to, range);
-    mpz_clear(range);
-    return res;
-}
+// int random_key (mpz_t to, const configuration* config) {
+//     mpz_new(range);
+//     key_range(range, config);
+//     int res = random_in_range(to, range);
+//     mpz_clear(range);
+//     return res;
+// }

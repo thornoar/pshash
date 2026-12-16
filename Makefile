@@ -1,4 +1,4 @@
-CC ?= cc
+CC := gcc
 CFLAGS ?= -O2 -std=c11 -Wall -Wextra
 CPPFLAGS := -Isrc -Isrc/integer -Isrc/BLAKE2 -Isrc/randombytes
 LDFLAGS ?=

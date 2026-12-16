@@ -2,7 +2,7 @@
 #include "error.h"
 #include "BLAKE2/blake2.h"
 
-int encipher(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k) {
+int encipher(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k, int decipher) {
     byte range_k_bytes[2 * KEY_MAX_BYTES] = {};
     size_t range_bytesize;
     size_t k_bytesize;
@@ -27,24 +27,38 @@ int encipher(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k) {
 
     // Preparing for rounds
     mpz_new(l); mpz_new(r);
-    byte r_bytes[KEY_MAX_BYTES];
-    size_t r_bytesize;
+    byte half_bytes[KEY_MAX_BYTES];
+    size_t half_bytesize;
     mpz_fdiv_qr(r, l, m, a);
 
     byte round_prf_result[PRF_OUTLEN] = {};
     do {
-        byte* cur_key_ptr = round_key_bytes;
-
-        for (int i = 0; i < NUM_ROUNDS; i++) {
-            mpz_export(r_bytes, &r_bytesize, -1, 1, 0, 0, r);
-            if (blake2b(round_prf_result, PRF_OUTLEN, r_bytes, r_bytesize, cur_key_ptr, KEY_BYTESIZE))
-            { return BLAKE2_ERROR; }
-            mpz_import(to, PRF_OUTLEN, -1, 1, 0, 0, round_prf_result);
-            mpz_add(to, to, l);
-            mpz_mod(to, to, a);
-            mpz_swap(l, r);
-            mpz_swap(r, to);
-            cur_key_ptr += KEY_BYTESIZE;
+        if (decipher) {
+            byte* cur_key_ptr = round_key_bytes + (NUM_ROUNDS - 1) * KEY_BYTESIZE;
+            for (int i = NUM_ROUNDS - 1; i >= 0; i--) {
+                mpz_export(half_bytes, &half_bytesize, -1, 1, 0, 0, l);
+                if (blake2b(round_prf_result, PRF_OUTLEN, half_bytes, half_bytesize, cur_key_ptr, KEY_BYTESIZE))
+                { return BLAKE2_ERROR; }
+                mpz_import(to, PRF_OUTLEN, -1, 1, 0, 0, round_prf_result);
+                mpz_sub(to, r, to);
+                mpz_mod(to, to, a);
+                mpz_set(r, l);
+                mpz_swap(l, to);
+                cur_key_ptr -= KEY_BYTESIZE;
+            }
+        } else {
+            byte* cur_key_ptr = round_key_bytes;
+            for (int i = 0; i < NUM_ROUNDS; i++) {
+                mpz_export(half_bytes, &half_bytesize, -1, 1, 0, 0, r);
+                if (blake2b(round_prf_result, PRF_OUTLEN, half_bytes, half_bytesize, cur_key_ptr, KEY_BYTESIZE))
+                { return BLAKE2_ERROR; }
+                mpz_import(to, PRF_OUTLEN, -1, 1, 0, 0, round_prf_result);
+                mpz_add(to, to, l);
+                mpz_mod(to, to, a);
+                mpz_swap(l, r);
+                mpz_swap(r, to);
+                cur_key_ptr += KEY_BYTESIZE;
+            }
         }
 
         mpz_mul(to, r, a);

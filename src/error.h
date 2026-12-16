@@ -11,6 +11,7 @@ enum ERROR_CODES {
     MNEMO_UNFIN_ERROR,
     MNEMO_TOO_BIG_ERROR,
     NUMERIC_PARSE_ERROR,
+    PUBLIC_UNREC_CHAR,
 };
 
 // extern char* errmsg;
