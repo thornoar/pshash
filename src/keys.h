@@ -13,10 +13,9 @@ extern const char public_chars[32+1];
 // by the caller
 int random_key (mpz_t to, const mpz_t range);
 
-// read a key from a mnemonic incantation, by interpreting each pair of
-// characters in `mnemonic` as one byte of the key, and place the number
-// in `to`. the result is reduced modulo `range`.
-int read_key_mnemonic (mpz_t to, const char* mnemonic, const mpz_t range);
+// read a private key, which may be either an integer literal or
+// a mnemonic incantation
+int read_private_key (mpz_t to, const char* str, const mpz_t range);
 
 // read a public key (e.g. "google", "spotify", "telegram") into
 // the key `to`, reducing modulo `range`

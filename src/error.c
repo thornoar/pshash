@@ -20,16 +20,28 @@ void print_error (int errcode) {
         char msgbuf[ERROR_MSG_LEN];
         msg = msgbuf;
         case MNEMO_UNREC_ERROR:
-            sprintf(msgbuf, "unrecognized mnemonic syllable: `%c%c`", errmsg[0], errmsg[1]);
+            sprintf(msgbuf,
+                "could not parse the following private key:\n"
+                "> %s\n"
+                "| it is not a valid integer literal\n"
+                "| unrecognized mnemonic syllable `%c%c`",
+            errmsg+2, errmsg[0], errmsg[1]);
             break;
         case MNEMO_UNFIN_ERROR:
-            sprintf(msgbuf, "expected a character after `%c` to complete a mnemonic incantation", errmsg[0]);
+            sprintf(msgbuf,
+                "could not parse the following private key:\n"
+                "> %s\n"
+                "| it is not a valid integer literal\n"
+                "| expected a character after `%c` to complete a mnemonic incantation",
+            errmsg+2, errmsg[0]);
             break;
         case MNEMO_TOO_BIG_ERROR:
-            sprintf(msgbuf, "the following mnemonic incantation was too large:\n> %s...", errmsg);
-            break;
-        case NUMERIC_PARSE_ERROR:
-            sprintf(msgbuf, "could not parse a decimal number from the following sequence:\n> %s", errmsg);
+            sprintf(msgbuf,
+                "could not parse the following private key:\n"
+                "> %s\n"
+                "| it is not a valid integer literal\n"
+                "| as a mnemonic incantation it is too large",
+            errmsg+2);
             break;
         case PUBLIC_UNREC_CHAR:
             sprintf(msgbuf, "unrecognized character in public key: %c. available characters:\n> %s", errmsg[0], public_chars);

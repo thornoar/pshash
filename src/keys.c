@@ -34,8 +34,8 @@ int read_key_mnemonic (mpz_t to, const char* mnemonic, const mpz_t range) {
             return MNEMO_UNFIN_ERROR;
         }
         if (size >= BIGNUM_MAX_BYTES) {
-            memcpy(errmsg, mnemonic, 16);
-            errmsg[16] = '\0';
+            // memcpy(errmsg, mnemonic, 16);
+            // errmsg[16] = '\0';
             return MNEMO_TOO_BIG_ERROR;
         }
 
@@ -63,6 +63,26 @@ int read_key_mnemonic (mpz_t to, const char* mnemonic, const mpz_t range) {
     mpz_mod(to, num, range);
 
     return 0;
+}
+
+int read_private_key (mpz_t to, const char* str, const mpz_t range) {
+    int code_num = mpz_set_str(to, str, 10);
+    if (code_num == 0) {
+        mpz_mod(to, to, range);
+        return 0;
+    }
+
+    int code_mnem = read_key_mnemonic(to, str, range);
+    if (code_mnem == 0) return 0;
+
+    if (strlen(str) < ERROR_MSG_LEN - 2) {
+        strcpy(errmsg+2, str);
+    } else {
+        memcpy(errmsg+2, str, ERROR_MSG_LEN-6);
+        memcpy(errmsg+ERROR_MSG_LEN-4, "...", 4);
+    }
+
+    return code_mnem;
 }
 
 void show_key_mnemonic (char* to, const mpz_t key) {
@@ -179,11 +199,3 @@ int random_key (mpz_t to, const mpz_t range) {
 
     return 0;
 }
-
-// int random_key (mpz_t to, const configuration* config) {
-//     mpz_new(range);
-//     key_range(range, config);
-//     int res = random_in_range(to, range);
-//     mpz_clear(range);
-//     return res;
-// }
