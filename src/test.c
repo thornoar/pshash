@@ -38,7 +38,7 @@ int test () {
         show_key_mnemonic(k_mnem, key);
         printf("k_mne = %s\n", k_mnem);
 
-        read_key_mnemonic(keyn, k_mnem, range);
+        read_private_key(keyn, k_mnem, range);
         print(" keyn", keyn);
 
         printf("\n");
@@ -56,11 +56,11 @@ int test () {
 
         printf("\n");
 
-        encipher(keyp, range, msg, key, 0);
+        encrypt_number(keyp, range, msg, key, 0);
 
         print(" key'", keyp);
 
-        encipher(msgd, range, keyp, key, 1);
+        encrypt_number(msgd, range, keyp, key, 1);
 
         print(" msgd", msgd);
 

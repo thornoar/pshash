@@ -27,52 +27,94 @@ void print_error (int errcode) {
         case MISSING_SHORT_OPT:
             msg = "a single dash must be followed by a character";
             break;
-        char msgbuf[512];
-        msg = msgbuf;
-        case MNEMO_UNREC:
-            sprintf(msgbuf,
-                "could not parse the following private keystring:\n"
-                "> %s\n"
-                "| it is not a valid integer literal\n"
-                "| unrecognized mnemonic syllable `%c%c`",
-            errmsg, erraux[0], erraux[1]);
-            break;
-        case MNEMO_UNFIN:
-            sprintf(msgbuf,
-                "could not parse the following private keystring:\n"
-                "> %s\n"
-                "| it is not a valid integer literal\n"
-                "| expected a character after `%c` to complete a mnemonic incantation",
-            errmsg, erraux[0]);
-            break;
-        case MNEMO_TOO_BIG:
-            sprintf(msgbuf,
-                "could not parse the following private keystring:\n"
-                "> %s\n"
-                "| it is not a valid integer literal\n"
-                "| as a mnemonic incantation it is too large",
-            errmsg);
-            break;
-        case PUBLIC_UNREC_CHAR:
-            sprintf(msgbuf,
-                "could not parse the following public keystring:\n"
-                "> %s\n"
-                "| unrecognized character: %c. available characters:\n"
-                "> %s",
-            errmsg, erraux[0], public_chars);
-            break;
-        case UNREC_LONG_OPT:
-            sprintf(msgbuf, "unrecognized long option: `--%s`", errmsg);
-            break;
-        case UNREC_SHORT_OPT:
-            sprintf(msgbuf, "unrecognized short option: `-%c`", erraux[0]);
-            break;
-        case INVALID_SHORT_OPT:
-            sprintf(msgbuf, "invalid short option: `-%s`\n| all short options are single characters", errmsg);
-            break;
-        case MISSING_SHORT_OPT_ARG:
-            sprintf(msgbuf, "missing argument for the short option `-%c`", erraux[0])
-        sprintf(msgbuf, "unrecognized error code: %d", errcode);
+        default: {
+            char msgbuf[512];
+            msg = msgbuf;
+            switch (errcode) {
+                case MNEMO_UNREC:
+                    sprintf(msgbuf,
+                        "could not parse the following private keystring:\n"
+                        "> %s\n"
+                        "| it is not a valid integer literal\n"
+                        "| unrecognized mnemonic syllable `%c%c`",
+                    errmsg, erraux[0], erraux[1]);
+                    break;
+                case MNEMO_UNFIN:
+                    sprintf(msgbuf,
+                        "could not parse the following private keystring:\n"
+                        "> %s\n"
+                        "| it is not a valid integer literal\n"
+                        "| expected a character after `%c` to complete a mnemonic incantation",
+                    errmsg, erraux[0]);
+                    break;
+                case MNEMO_TOO_BIG:
+                    sprintf(msgbuf,
+                        "could not parse the following private keystring:\n"
+                        "> %s\n"
+                        "| it is not a valid integer literal\n"
+                        "| as a mnemonic incantation it is too large",
+                    errmsg);
+                    break;
+                case PUBLIC_UNREC_CHAR:
+                    sprintf(msgbuf,
+                        "could not parse the following public keystring:\n"
+                        "> %s\n"
+                        "| unrecognized character: %c. available characters:\n"
+                        "> %s",
+                    errmsg, erraux[0], public_chars);
+                    break;
+                case UNREC_LONG_OPT:
+                    sprintf(msgbuf, "unrecognized long option: `--%s`", errmsg);
+                    break;
+                case UNREC_SHORT_OPT:
+                    sprintf(msgbuf, "unrecognized short option: `-%c`", erraux[0]);
+                    break;
+                case INVALID_SHORT_OPT:
+                    sprintf(msgbuf, "invalid short option: `-%s`\n| all short options are single characters", errmsg);
+                    break;
+                case MISSING_SHORT_OPT_ARG:
+                    sprintf(msgbuf, "missing argument for the short option `-%c`", erraux[0]);
+                    break;
+                case UNKNOWN_CONFIG_KEYWORD:
+                    sprintf(msgbuf, "unrecognized config keyword: `%s`", errmsg);
+                    break;
+                case SPEC_TOO_MANY_NUMBERS:
+                    sprintf(msgbuf, "too many numbers in spec `%s` (expected 4)", errmsg);
+                    break;
+                case SPEC_TOO_FEW_NUMBERS:
+                    sprintf(msgbuf, "too few numbers in spec `%s` (expected 4)", errmsg);
+                    break;
+                case SPEC_PARSE_ERROR:
+                    sprintf(msgbuf, "could not parse number `%s` in spec `%s`", erraux, errmsg);
+                    break;
+                case SPEC_EMPTY_NUMBER:
+                    sprintf(msgbuf, "expected a number in spec `%s`, found an empty string", errmsg);
+                    break;
+                case SPEC_NEGATIVE_NUMBER:
+                    sprintf(msgbuf, "negative number `%s` in spec `%s`", erraux, errmsg);
+                    break;
+                case SPEC_NUMBER_OVERFLOW:
+                    sprintf(msgbuf, "number `%s` in spec `%s` exceeds source length", erraux, errmsg);
+                    break;
+                case PATCH_PARSE_ERROR:
+                    sprintf(msgbuf, "could not parse patch value: `%s`", errmsg);
+                    break;
+                case PATCH_NEGATIVE_NUMBER:
+                    sprintf(msgbuf, "patch value must not be negative: `%s`", errmsg);
+                    break;
+                case PATCH_OVERFLOW:
+                    sprintf(msgbuf, "patch value out of bounds: `%s`", errmsg);
+                    break;
+                case EXTRA_POS_ARG:
+                    sprintf(msgbuf, "unexpected positional argument: `%s`", errmsg);
+                    break;
+                default:
+                    sprintf(msgbuf, "unrecognized error code: %d", errcode);
+                    break;
+            }
+            printf("Error: %s\n", msg);
+            return;
+        }
     }
 
     printf("Error: %s\n", msg);

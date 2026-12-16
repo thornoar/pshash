@@ -2,7 +2,7 @@
 #define _ERROR_H
 
 #define ERROR_MSG_LEN 70
-#define ERROR_AUX_LEN 10
+#define ERROR_AUX_LEN 70
 
 enum error_code {
     PRINT_FAILURE = 1,
@@ -23,7 +23,6 @@ enum error_code {
     SPEC_TOO_MANY_NUMBERS,
     SPEC_TOO_FEW_NUMBERS,
     SPEC_PARSE_ERROR,
-    SPEC_ILLEGAL_FORMAT,
     SPEC_EMPTY_NUMBER,
     SPEC_NEGATIVE_NUMBER,
     SPEC_NUMBER_OVERFLOW,

@@ -2,7 +2,7 @@
 #include "error.h"
 #include "BLAKE2/blake2.h"
 
-int encipher(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k, int decipher) {
+int encrypt_number(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k, int decipher) {
     byte range_k_bytes[2 * KEY_MAX_BYTES] = {};
     size_t range_bytesize;
     size_t k_bytesize;
@@ -18,7 +18,7 @@ int encipher(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k, int deci
             round_key_bytes + cur_key_len, KEY_BYTESIZE, // place the next KEY_BYTESIZE bytes in the array
             round_key_bytes, cur_key_len, // hash input is the previous round keys
             range_k_bytes, range_k_bytesize // hash key is `range || k`
-        ) < 0) { return BLAKE2_ERROR; }
+        ) < 0) { return BLAKE2_FAILURE; }
         cur_key_len += KEY_BYTESIZE;
     }
 
@@ -38,7 +38,7 @@ int encipher(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k, int deci
             for (int i = NUM_ROUNDS - 1; i >= 0; i--) {
                 mpz_export(half_bytes, &half_bytesize, -1, 1, 0, 0, l);
                 if (blake2b(round_prf_result, PRF_OUTLEN, half_bytes, half_bytesize, cur_key_ptr, KEY_BYTESIZE))
-                { return BLAKE2_ERROR; }
+                { return BLAKE2_FAILURE; }
                 mpz_import(to, PRF_OUTLEN, -1, 1, 0, 0, round_prf_result);
                 mpz_sub(to, r, to);
                 mpz_mod(to, to, a);
@@ -51,7 +51,7 @@ int encipher(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k, int deci
             for (int i = 0; i < NUM_ROUNDS; i++) {
                 mpz_export(half_bytes, &half_bytesize, -1, 1, 0, 0, r);
                 if (blake2b(round_prf_result, PRF_OUTLEN, half_bytes, half_bytesize, cur_key_ptr, KEY_BYTESIZE))
-                { return BLAKE2_ERROR; }
+                { return BLAKE2_FAILURE; }
                 mpz_import(to, PRF_OUTLEN, -1, 1, 0, 0, round_prf_result);
                 mpz_add(to, to, l);
                 mpz_mod(to, to, a);

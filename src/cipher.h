@@ -12,6 +12,6 @@
 // encrypt the message `m` with key `k` and place the result in `to`,
 // which will also be in range from 0 to `range-1`.
 // If `decipher` is non-zero, reverse the operation (decrypt `m` into `to`).
-int encipher(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k, int decipher);
+int encrypt_number(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k, int decipher);
 
 #endif
