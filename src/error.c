@@ -17,7 +17,13 @@ void print_error (int errcode) {
         case RANDOM_ERROR:
             msg = "random byte generation returned a non-zero code";
             break;
-        char msgbuf[ERROR_MSG_LEN];
+        case PRIVATE_NULLPTR_ERROR:
+            msg = "a NULL pointer was passed as a private keystring";
+            break;
+        case PUBLIC_NULLPTR_ERROR:
+            msg = "a NULL pointer was passed as a public keystring";
+            break;
+        char msgbuf[512];
         msg = msgbuf;
         case MNEMO_UNREC_ERROR:
             sprintf(msgbuf,
