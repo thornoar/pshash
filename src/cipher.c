@@ -3,7 +3,7 @@
 #include "BLAKE2/blake2.h"
 
 int encipher(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k) {
-    byte range_k_bytes[2 * BIGNUM_MAX_BYTES] = {};
+    byte range_k_bytes[2 * KEY_MAX_BYTES] = {};
     size_t range_bytesize;
     size_t k_bytesize;
     mpz_export(range_k_bytes, &range_bytesize, -1, 1, 0, 0, range);
@@ -27,7 +27,7 @@ int encipher(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k) {
 
     // Preparing for rounds
     mpz_new(l); mpz_new(r);
-    byte r_bytes[BIGNUM_MAX_BYTES];
+    byte r_bytes[KEY_MAX_BYTES];
     size_t r_bytesize;
     mpz_fdiv_qr(r, l, m, a);
 

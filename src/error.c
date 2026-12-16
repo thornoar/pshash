@@ -2,10 +2,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-char* errmsg = NULL;
+char errmsg[ERROR_MSG_LEN] = {};
 
 void print_error (int errcode) {
-    char* msg = errmsg;
+    char* msg = NULL;
     switch (errcode) {
         case PRINT_ERROR:
             msg = "`printf` returned a non-zero code";
@@ -16,12 +16,24 @@ void print_error (int errcode) {
         case RANDOM_ERROR:
             msg = "random byte generation returned a non-zero code";
             break;
+        char msgbuf[ERROR_MSG_LEN];
+        msg = msgbuf;
+        case MNEMO_UNREC_ERROR:
+            sprintf(msgbuf, "unrecognized mnemonic syllable: `%c%c`", errmsg[0], errmsg[1]);
+            break;
+        case MNEMO_UNFIN_ERROR:
+            sprintf(msgbuf, "expected a character after `%c` to complete a mnemonic incantation", errmsg[0]);
+            break;
+        case MNEMO_TOO_BIG_ERROR:
+            sprintf(msgbuf, "the following mnemonic incantation was too large:\n> %s...", errmsg);
+            break;
+        case NUMERIC_PARSE_ERROR:
+            sprintf(msgbuf, "could not parse a decimal number from the following sequence:\n> %s", errmsg);
+            break;
+        sprintf(msgbuf, "unrecognized error code: %d", errcode);
     }
 
-    if (msg != NULL) {
-        printf("ERROR: %s\n", msg);
-    }
-    exit(errcode);
+    printf("Error: %s\n", msg);
 }
 
 void halt (int errcode) {

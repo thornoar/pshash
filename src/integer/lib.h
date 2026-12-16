@@ -3,9 +3,11 @@
 
 #include "mini-gmp.h"
 
-#define BIGNUM_MAX_BYTES 48
+#define KEY_MAX_BYTES 46
+#define BIGNUM_MAX_BYTES 2048
 #define BIGNUM_MAX_CHARS 128
 #define num_t unsigned short int
+#define byte unsigned char
 
 #define mpz_new(name) mpz_t name; mpz_init(name)
 

@@ -3,7 +3,6 @@
 
 #include "integer/lib.h"
 
-#define byte unsigned char
 #define NUM_ROUNDS 16
 #define KEY_BYTESIZE 64
 #define ANTI_BIAS_BYTES 16
