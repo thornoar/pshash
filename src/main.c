@@ -16,18 +16,22 @@ int main (int argc, char** argv) {
     mpz_new(msg);
     mpz_new(keyp);
     char pwd[MAX_SRC_SIZE];
+    char m_mnem[MNEM_MAX_LEN];
+    char k_mnem[MNEM_MAX_LEN];
     key_range(range, config);
 
     for (int i = 0; i < 10; i++) {
         print("range", range);
 
         random_key(key, config);
-
         print("  key", key);
+        show_key_mnemonic(k_mnem, key);
+        printf("k_mne = %s\n", k_mnem);
 
         random_key(msg, config);
-
         print("  msg", msg);
+        show_key_mnemonic(m_mnem, msg);
+        printf("m_mne = %s\n", m_mnem);
 
         encipher(keyp, range, msg, key);
 

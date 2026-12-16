@@ -4,7 +4,7 @@
 #include "mini-gmp.h"
 
 #define KEY_MAX_BYTES 46
-#define BIGNUM_MAX_BYTES 2048
+#define BIGNUM_MAX_BYTES 1024
 #define BIGNUM_MAX_CHARS 128
 #define num_t unsigned short int
 #define byte unsigned char

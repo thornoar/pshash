@@ -4,7 +4,15 @@
 #include <stdlib.h>
 #include <string.h>
 
-char syllables[2 * 256 + 1] = "lyretilileteraderilacanasetamaveinnerodisimilocenitounmetymocogepesapaponorygatuhecihosovifivabibecupihadabadosubohikegiluenexanmuimgofewafapuhyalfoacvodubuascyadrukaargydynykifuwijunusyabhuauguwopyobxiatbyzekyesmyapjaemfyupaforiramjowezaefzixaopkoeliloczoofeuosjexeaeagzyeaxoerisedvyeconiouretjixyigaiyovuxuyakuomulzuyuolouumogotoawyegeiepoxutyeoeawidowoooiusokquaheoqaiteeifqiaxicodugakazebiaizozukaaaveheyibipuzwuypudyiayeziqucybiiivixohuhydyrytbkcfchclcmcsctfrgrhfjrksmgmsmtpdplpmprptrdsqsttbdbkwbrcbcdcrdrfm";
+char syllables[2 * 256 + 1] =
+    "lyretilileteraderilacanasetamaveinnerodisimilocenitounmetymocoge"
+	"pesapaponorygatuhecihosovifivabibecupihadabadosubohikegiluenexan"
+	"muimgofewafapuhyalfoacvodubuascyadrukaargydynykifuwijunusyabhuau"
+	"guwopyobxiatbyzekyesmyapjaemfyupaforiramjowezaefzixaopkoeliloczo"
+	"ofeuosjexeaeagzyeaxoerisedvyeconiouretjixyigaiyovuxuyakuomulzuyu"
+	"olouumogotoawyegeiepoxutyeoeawidowoooiusokquaheoqaiteeifqiaxicod"
+	"ugakazebiaizozukaaaveheyibipuzwuypudyiayeziqucybiiivixohuhydyryt"
+	"bkcfchclcmcsctfrgrhfjrksmgmsmtpdplpmprptrdsqsttbdbkwbrcbcdcrdrfm";
 
 int read_key_mnemonic (mpz_t to, const char* mnemonic, const mpz_t range) {
     byte buf[BIGNUM_MAX_BYTES];
@@ -32,13 +40,37 @@ int read_key_mnemonic (mpz_t to, const char* mnemonic, const mpz_t range) {
             }
         }
         if (found) {
+            m_ptr += 2;
             b_ptr++;
             size++;
-
+        } else {
+            errmsg[0] = *m_ptr;
+            errmsg[1] = *(m_ptr+1);
+            return MNEMO_UNREC_ERROR;
         }
     }
 
+    mpz_new(num);
+    mpz_import(num, size, -1, 1, 0, 0, buf);
+    mpz_mod(to, num, range);
+
     return 0;
+}
+
+void show_key_mnemonic (char* to, const mpz_t key) {
+    byte buf[KEY_MAX_BYTES];
+    size_t size;
+    mpz_export(buf, &size, -1, 1, 0, 0, key);
+    char* to_ptr = to;
+    for (num_t i = 0; i < size; i++) {
+        num_t ind = 2 * (num_t)buf[i];
+        *(to_ptr++) = syllables[ind];
+        *(to_ptr++) = syllables[ind+1];
+        if (i % 3 == 2 && i < size-1) {
+            *(to_ptr++) = ' ';
+        }
+    }
+    *to_ptr = '\0';
 }
 
 // produce a random number in range [0, range-1]
