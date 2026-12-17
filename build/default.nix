@@ -7,15 +7,15 @@ in stdenv.mkDerivation (extraArgs // {
   pname = "pshash";
   inherit version;
   src = ../src;
-  nativeBuildInputs = with pkgs; [ bash ];
+  nativeBuildInputs = with pkgs; [ bash coreutils ];
   enableParallelBuilding = true;
   doCheck = true;
 
   buildPhase = ''
     runHook preBuild
 
-    echo "flags: ${sources.libflags}"
-    echo "srcfiles: ${sources.srcfiles}"
+    echo "library flags: ${sources.libflags}"
+    echo "source files: ${sources.srcfiles}"
 
     $CC -O2 -std=c11 -Wall -Wextra \
       ${ccFlags} \
@@ -29,7 +29,7 @@ in stdenv.mkDerivation (extraArgs // {
   checkPhase = ''
     runHook preCheck
 
-    cp -r ${./../test/output.sh} test.sh
+    cp -r ${./../test/main.sh} test.sh
     bash ./test.sh ./pshash
 
     runHook postCheck

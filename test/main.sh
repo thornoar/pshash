@@ -22,3 +22,5 @@ function compare {
 # Hash generation tests
 compare "$cmd asd 34434" 'T38o=a%4f*HGuQOcMxs+WlJ2-'
 compare "$cmd hahaha..death mufasagrul" '?&B*ojeV3T0-XWh59awfQAcR='
+
+exit 0

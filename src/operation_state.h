@@ -21,8 +21,16 @@ typedef enum operation_mode {
     GEN_SPELL,
     GEN_NUM,
     GEN_MOD,
+    PARSE_STRING,
+    GEN_STRING,
     ENCRYPT,
     DECRYPT,
+    GET_PUBLIC,
+    SELECT,
+    UNSELECT,
+    ENCRYPT_NUMBER,
+    DECRYPT_NUMBER,
+    BLAKE2_HASH,
 } operation_mode;
 
 // State variables

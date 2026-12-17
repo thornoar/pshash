@@ -11,7 +11,7 @@
       packages.${system} = rec {
         static-musl = import ./build (common-args // {
           pkgs = pkgs.pkgsMusl;
-          ccFlags = "-static";
+          ccFlags = " -static";
           extraArgs = {
             hardeningDisable = [ "pie" ];
           };

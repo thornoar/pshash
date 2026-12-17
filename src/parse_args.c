@@ -28,8 +28,16 @@ static num_t pos_arg_count (operation_mode mode) {
         case GEN_SPELL:
         case GEN_NUM:
         case GEN_MOD:
+        case SELECT:
+        case UNSELECT:
+        case BLAKE2_HASH:
+        case PARSE_STRING:
+        case GEN_STRING:
             return 1;
         case GEN_PASSWORD:
+        case ENCRYPT_NUMBER:
+        case DECRYPT_NUMBER:
+        case GET_PUBLIC:
             return 2;
         case ENCRYPT:
         case DECRYPT:
@@ -77,17 +85,35 @@ static void read_string (char* to, bool show) {
     fprintf(stderr, "\n");
 }
 
-void read_arg (char* to, num_t argidx, num_t mode) {
+void read_arg (char* to, num_t argidx, operation_mode mode) {
     bool secret = false;
 
     switch (mode) {
-        case ENTER_LOOP: if (argidx == 0) secret = true; break;
-        case GEN_PASSWORD: if (argidx == 1) secret = true; break;
+        case ENTER_LOOP:
+            if (argidx == 0) secret = true; break;
+        case GEN_PASSWORD:
+        case GET_PUBLIC:
+        case ENCRYPT_NUMBER:
+        case DECRYPT_NUMBER:
+            if (argidx == 1) secret = true; break;
         case ENCRYPT:
         case DECRYPT:
-            if (argidx == 2) secret = true;
+            if (argidx == 2) secret = true; break;
+        case GEN_SPELL:
+        case GEN_NUM:
+        case GEN_MOD:
+        case SELECT:
+        case UNSELECT:
+        case BLAKE2_HASH:
+        case PARSE_STRING:
+        case GEN_STRING:
+        case PRINT_HELP:
+        case PRINT_VERSION:
+        case PRINT_STATS:
+        case PRINT_CONFIG:
+        case GEN_KEY:
             break;
-        default: break;
+        // default: break;
     }
 
     char* prompt = "";
@@ -96,9 +122,35 @@ void read_arg (char* to, num_t argidx, num_t mode) {
         case GEN_SPELL: prompt = "NUMERIC KEY: "; break;
         case GEN_NUM: prompt = "MNEMONIC KEY: "; break;
         case GEN_MOD: prompt = "SECRET KEY: "; break;
+        case SELECT: prompt = "KEY: "; break;
+        case UNSELECT: prompt = "PASSWORD STRING: "; break;
+        case BLAKE2_HASH: prompt = "MESSAGE: "; break;
+        case PARSE_STRING: prompt = "PUBLIC KEYSTRING: "; break;
+        case GEN_STRING: prompt = "NUMERIC KEY: "; break;
         case GEN_PASSWORD:
             switch (argidx) {
                 case 0: prompt = "PUBLIC KEY: "; break;
+                case 1: prompt = "SECRET KEY: "; break;
+                default: break;
+            }
+            break;
+        case GET_PUBLIC:
+            switch (argidx) {
+                case 0: prompt = "PASSWORD STRING: "; break;
+                case 1: prompt = "SECRET KEY: "; break;
+                default: break;
+            }
+            break;
+        case ENCRYPT_NUMBER:
+            switch (argidx) {
+                case 0: prompt = "NUMBER: "; break;
+                case 1: prompt = "SECRET KEY: "; break;
+                default: break;
+            }
+            break;
+        case DECRYPT_NUMBER:
+            switch (argidx) {
+                case 0: prompt = "NUMBER: "; break;
                 case 1: prompt = "SECRET KEY: "; break;
                 default: break;
             }
@@ -111,13 +163,18 @@ void read_arg (char* to, num_t argidx, num_t mode) {
                 case 2: prompt = "SECRET KEY: "; break;
                 default: break;
             }
-        default: break;
+        case PRINT_HELP:
+        case PRINT_VERSION:
+        case PRINT_STATS:
+        case PRINT_CONFIG:
+        case GEN_KEY:
+            break;
     }
 
 
-    char* repeat_prompt = "          (repeat): ";
+    char* repeat_prompt = "                (repeat): ";
     if (!plain_opt) {
-        repeat_prompt += 20 - strlen(prompt);
+        repeat_prompt += 26 - strlen(prompt);
     }
 
     bool cur_show = show_opt || (!secret);
@@ -149,13 +206,25 @@ static int parse_args_internal (operation_mode* mode, int argc, char** argv) {
                 cur_arg++;
                 if (!strcmp(cur_arg, "help")) { *mode = PRINT_HELP; continue; }
                 if (!strcmp(cur_arg, "version")) { *mode = PRINT_VERSION; continue; }
-                if (!strcmp(cur_arg, "inspect")) { *mode = PRINT_CONFIG; continue; }
-                if (!strcmp(cur_arg, "loop")) { *mode = ENTER_LOOP; continue; }
                 if (!strcmp(cur_arg, "stats")) { *mode = PRINT_STATS; continue; }
+                if (!strcmp(cur_arg, "inspect")) { *mode = PRINT_CONFIG; continue; }
                 if (!strcmp(cur_arg, "gen-key")) { *mode = GEN_KEY; continue; }
+
+                if (!strcmp(cur_arg, "loop")) { *mode = ENTER_LOOP; continue; }
                 if (!strcmp(cur_arg, "gen-spell")) { *mode = GEN_SPELL; continue; }
                 if (!strcmp(cur_arg, "gen-num")) { *mode = GEN_NUM; continue; }
                 if (!strcmp(cur_arg, "gen-mod")) { *mode = GEN_MOD; continue; }
+                if (!strcmp(cur_arg, "select")) { *mode = SELECT; continue; }
+                if (!strcmp(cur_arg, "unselect")) { *mode = UNSELECT; continue; }
+                if (!strcmp(cur_arg, "blake2")) { *mode = BLAKE2_HASH; continue; }
+                if (!strcmp(cur_arg, "parse-string")) { *mode = PARSE_STRING; continue; }
+                if (!strcmp(cur_arg, "gen-string")) { *mode = GEN_STRING; continue; }
+
+                if (!strcmp(cur_arg, "gen-password")) { *mode = GEN_PASSWORD; continue; }
+                if (!strcmp(cur_arg, "enc-num")) { *mode = ENCRYPT_NUMBER; continue; }
+                if (!strcmp(cur_arg, "dec-num")) { *mode = DECRYPT_NUMBER; continue; }
+                if (!strcmp(cur_arg, "get-public")) { *mode = GET_PUBLIC; continue; }
+
                 if (!strcmp(cur_arg, "encrypt")) { *mode = ENCRYPT; continue; }
                 if (!strcmp(cur_arg, "decrypt")) { *mode = DECRYPT; continue; }
                 bool new_opt_val = true;
