@@ -41,46 +41,36 @@ static num_t pos_arg_count (operation_mode mode) {
 
 static void read_string (char* to, bool show) {
     num_t cc = 0;
-    char del = 127;
-    char esc = 27;
+    const int del = 127;
+    const int esc = 27;
 
-    if (show) for (;;) {
-        char cur = getchar();
-        while ((cc == 0 && cur == del) || cur == esc){
-            cur = getchar();
-        }
-
-        if (cur == del) {
-            fprintf(stderr, "\b \b");
-            cc--;
-            continue;
-        }
-        if (cur == '\n') {
-            break;
-        }
-
-        fprintf(stderr, "%c", cur);
-        to[cc++] = cur;
-    } else for (;;) {
+    for (;;) {
         if (cc >= MAX_ARG_LEN) break;
-        if (!plain_opt) fprintf(stderr, "[%03d]", cc);
-        char cur = getchar();
+        if (!plain_opt && !show) fprintf(stderr, "[%03d]", cc);
+        int cur = getchar();
 
         while ((cc == 0 && cur == del) || cur == esc){
             cur = getchar();
         }
 
-        if (!plain_opt) fprintf(stderr, "\b\b\b\b\b");
+        if (!plain_opt && !show) fprintf(stderr, "\b\b\b\b\b");
 
+        if (cur == EOF) {
+            break;
+        }
         if (cur == del) {
-            cc--;
+            if (cc > 0) {
+                if (show) fprintf(stderr, "\b \b");
+                cc--;
+            }
             continue;
         }
-        if (cur == '\n') {
+        if (cur == '\n' || cur == '\r') {
             break;
         }
 
-        to[cc++] = cur;
+        if (show) fprintf(stderr, "%c", cur);
+        to[cc++] = (char)cur;
     }
 
     to[cc] = '\0';
@@ -185,14 +175,14 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
                 if (!strcmp(cur_arg, "plain")) { plain_opt = new_opt_val; continue; }
                 if (!strcmp(cur_arg, "pure")) { pure_opt = new_opt_val; continue; }
 
-                strcpy(errmsg, (new_opt_val == true) ? cur_arg : (cur_arg - 3));
+                copy_errbuf(errmsg, (new_opt_val == true) ? cur_arg : (cur_arg - 3));
                 return UNREC_LONG_OPT;
             }
 
             size_t len = strlen(cur_arg);
             if (len == 0) { return MISSING_SHORT_OPT; }
             if (len > 1) {
-                strcpy(errmsg, cur_arg);
+                copy_errbuf(errmsg, cur_arg);
                 return INVALID_SHORT_OPT;
             }
 
@@ -214,7 +204,7 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
                 if (!strcmp(opt_arg, "mediumpin")) { config = mediumpin_config; continue; }
                 if (!strcmp(opt_arg, "pin")) { config = pin_config; continue; }
 
-                strcpy(errmsg, opt_arg);
+                copy_errbuf(errmsg, opt_arg);
                 return UNKNOWN_CONFIG_KEYWORD;
             }
 
@@ -226,11 +216,11 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
                 bool end = false;
                 for (;;) {
                     if (idx >= 4) {
-                        strcpy(errmsg, opt_arg);
+                        copy_errbuf(errmsg, opt_arg);
                         return SPEC_TOO_MANY_NUMBERS;
                     }
                     while (*finish != ',' && *finish != '\0') finish++;
-                    if (start == finish) { strcpy(errmsg, opt_arg); return SPEC_EMPTY_NUMBER; }
+                    if (start == finish) { copy_errbuf(errmsg, opt_arg); return SPEC_EMPTY_NUMBER; }
                     if (*finish == '\0') end = true;
                     // else *finish = '\0';
 
@@ -242,9 +232,9 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
                     if (tmp < 0) { err_code = SPEC_NEGATIVE_NUMBER; }
                     if (tmp > custom_config->srcs[idx].len) { err_code = SPEC_NUMBER_OVERFLOW; }
                     if (err_code > 0) {
-                        strcpy(errmsg, opt_arg);
+                        copy_errbuf(errmsg, opt_arg);
                         *finish = '\0';
-                        strcpy(erraux, start);
+                        copy_errbuf(erraux, start);
                         return err_code;
                     }
 
@@ -255,7 +245,7 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
                 }
 
                 if (idx < 4) {
-                    strcpy(errmsg, opt_arg);
+                    copy_errbuf(errmsg, opt_arg);
                     return SPEC_TOO_FEW_NUMBERS;
                 }
 
@@ -280,7 +270,7 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
                 else if (tmp < 0) { err_code = PATCH_NEGATIVE_NUMBER; }
                 else if (tmp == LONG_MAX && errno == ERANGE) { err_code = PATCH_OVERFLOW; }
                 if (err_code > 0) {
-                    strcpy(errmsg, opt_arg);
+                    copy_errbuf(errmsg, opt_arg);
                     return err_code;
                 }
 
@@ -293,18 +283,24 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
         }
 
         if (argidx >= MAX_ARG_COUNT) {
-            strcpy(errmsg, cur_arg);
+            copy_errbuf(errmsg, cur_arg);
             return POS_ARG_COUNT_OVERFLOW;
         }
 
         // args[argidx] = cur_arg;
-        strcpy(args[argidx], cur_arg);
+        size_t arg_len = strlen(cur_arg);
+        if (arg_len > MAX_ARG_LEN) {
+            copy_errbuf(errmsg, cur_arg);
+            return ARG_TOO_LONG;
+        }
+        memcpy(args[argidx], cur_arg, arg_len);
+        args[argidx][arg_len] = '\0';
         argidx++;
     }
 
     num_t cur_arg_count = pos_arg_count(*mode);
     if (argidx > cur_arg_count) {
-        strcpy(errmsg, args[cur_arg_count]);
+        copy_errbuf(errmsg, args[cur_arg_count]);
         erraux[0] = (char)(*mode);
         erraux[1] = (char)cur_arg_count;
         return EXTRA_POS_ARG;

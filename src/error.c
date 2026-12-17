@@ -3,9 +3,25 @@
 #include <keys.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 char errmsg[ERROR_MSG_LEN] = {};
 char erraux[ERROR_AUX_LEN] = {};
+
+void copy_errbuf(char* dst, const char* src) {
+    if (src == NULL) {
+        dst[0] = '\0';
+        return;
+    }
+
+    size_t n = strlen(src);
+    if (n < ERROR_MSG_LEN) {
+        memcpy(dst, src, n + 1);
+    } else {
+        memcpy(dst, src, ERROR_MSG_LEN - 4);
+        memcpy(dst + ERROR_MSG_LEN - 4, "...", 4);
+    }
+}
 
 static char* mode_name (operation_mode mode) {
     switch (mode) {
@@ -35,6 +51,9 @@ void print_error (int errcode) {
             break;
         case BLAKE2_FAILURE:
             msg = "BLAKE2 hash function returned a non-zero code";
+            break;
+        case RANGE_TOO_BIG:
+            msg = "key/range magnitude exceeds internal buffer capacity";
             break;
         case RANDOM_FAILURE:
             msg = "random byte generation returned a non-zero code";
@@ -79,6 +98,13 @@ void print_error (int errcode) {
                 "| unrecognized character: %c. available characters:\n"
                 "> %s",
             errmsg, erraux[0], public_chars);
+            break;
+        case PUBLIC_TOO_BIG:
+            sprintf(msgbuf,
+                "could not parse the following public keystring:\n"
+                "> %s\n"
+                "| public keystring is too large",
+            errmsg);
             break;
         case UNREC_LONG_OPT:
             sprintf(msgbuf, "unrecognized long option: `--%s`", errmsg);
@@ -133,6 +159,11 @@ void print_error (int errcode) {
                 "unexpected positional argument: `%s`\n"
                 "| %s mode requires at most %u arguments",
             errmsg, mode_name(erraux[0]), (byte)erraux[1]);
+            break;
+        case ARG_TOO_LONG:
+            sprintf(msgbuf,
+                "positional argument is too long (max %d chars): `%s`",
+            (int)MAX_ARG_LEN, errmsg);
             break;
         default:
             sprintf(msgbuf, "unrecognized error code: %d", errcode);

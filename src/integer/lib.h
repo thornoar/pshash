@@ -5,7 +5,7 @@
 
 #define KEY_MAX_BYTES 46
 #define BIGNUM_MAX_BYTES 1024
-#define BIGNUM_MAX_CHARS 128
+#define BIGNUM_MAX_CHARS 1024
 #define num_t unsigned short int
 #define byte unsigned char
 

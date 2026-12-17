@@ -5,7 +5,6 @@
 
 #define NUM_ROUNDS 32
 #define KEY_BYTESIZE 64
-#define ANTI_BIAS_BYTES 16
 #define PRF_OUTLEN 64
 
 // Assuming that `m` and `k` are in range [0, range-1],

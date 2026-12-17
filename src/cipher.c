@@ -6,6 +6,14 @@ int encrypt_number(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k, in
     byte range_k_bytes[2 * KEY_MAX_BYTES] = {};
     size_t range_bytesize;
     size_t k_bytesize;
+    size_t bytes_capacity = 2 * KEY_MAX_BYTES;
+
+    mpz_export(NULL, &range_bytesize, -1, 1, 0, 0, range);
+    mpz_export(NULL, &k_bytesize, -1, 1, 0, 0, k);
+    if (range_bytesize > KEY_MAX_BYTES || k_bytesize > KEY_MAX_BYTES ||
+        range_bytesize > bytes_capacity || k_bytesize > bytes_capacity - range_bytesize) {
+        return RANGE_TOO_BIG;
+    }
     mpz_export(range_k_bytes, &range_bytesize, -1, 1, 0, 0, range);
     mpz_export(range_k_bytes + range_bytesize, &k_bytesize, -1, 1, 0, 0, k);
     size_t range_k_bytesize = range_bytesize + k_bytesize;
@@ -30,6 +38,10 @@ int encrypt_number(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k, in
     byte half_bytes[KEY_MAX_BYTES];
     size_t half_bytesize;
     mpz_fdiv_qr(r, l, m, a);
+    if (mpz_sizeinbase(a, 2) > (size_t)(KEY_MAX_BYTES * 8) ||
+        mpz_sizeinbase(l, 2) > (size_t)(KEY_MAX_BYTES * 8)) {
+        return RANGE_TOO_BIG;
+    }
 
     byte round_prf_result[PRF_OUTLEN] = {};
     do {

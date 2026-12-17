@@ -73,12 +73,7 @@ int read_secret_key (mpz_t to, const char* str, const mpz_t range) {
     int code_mnem = read_key_mnemonic(to, str, range);
     if (code_mnem == 0) return 0;
 
-    if (strlen(str) < ERROR_MSG_LEN) {
-        strcpy(errmsg, str);
-    } else {
-        memcpy(errmsg, str, ERROR_MSG_LEN-4);
-        strcpy(errmsg+ERROR_MSG_LEN-4, "...");
-    }
+    copy_errbuf(errmsg, str);
 
     return code_mnem;
 }
@@ -86,6 +81,11 @@ int read_secret_key (mpz_t to, const char* str, const mpz_t range) {
 void show_key_mnemonic (char* to, const mpz_t key) {
     byte buf[KEY_MAX_BYTES];
     size_t size;
+    mpz_export(NULL, &size, -1, 1, 0, 0, key);
+    if (size > KEY_MAX_BYTES) {
+        *to = '\0';
+        return;
+    }
     mpz_export(buf, &size, -1, 1, 0, 0, key);
     char* to_ptr = to;
     for (num_t i = 0; i < size; i++) {
@@ -114,6 +114,10 @@ int read_public_key (mpz_t to, const char* str, const mpz_t range) {
             if (*str_ptr == public_chars[i]) {
                 found = 1;
                 if (bits + 5 >= 8) {
+                    if (size >= BIGNUM_MAX_BYTES) {
+                        copy_errbuf(errmsg, str);
+                        return PUBLIC_TOO_BIG;
+                    }
                     *(buf_ptr++) = acc | (i << bits);
                     size++;
                     acc = i >> (8 - bits);
@@ -129,13 +133,17 @@ int read_public_key (mpz_t to, const char* str, const mpz_t range) {
         if (found) {
             str_ptr++;
         } else {
-            strcpy(errmsg, str);
+            copy_errbuf(errmsg, str);
             erraux[0] = *str_ptr;
             return PUBLIC_UNREC_CHAR;
         }
     }
 
     if (bits > 0) {
+        if (size >= BIGNUM_MAX_BYTES) {
+            copy_errbuf(errmsg, str);
+            return PUBLIC_TOO_BIG;
+        }
         *(buf_ptr++) = acc;
         size++;
     }
@@ -150,6 +158,11 @@ int read_public_key (mpz_t to, const char* str, const mpz_t range) {
 void show_public_key (char* to, const mpz_t key) {
     byte buf[KEY_MAX_BYTES];
     size_t size;
+    mpz_export(NULL, &size, -1, 1, 0, 0, key);
+    if (size > KEY_MAX_BYTES) {
+        *to = '\0';
+        return;
+    }
     mpz_export(buf, &size, -1, 1, 0, 0, key);
     char* to_ptr = to;
     unsigned int acc = 0;

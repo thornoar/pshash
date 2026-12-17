@@ -7,6 +7,7 @@
 enum error_code {
     PRINT_FAILURE = 1,
     BLAKE2_FAILURE,
+    RANGE_TOO_BIG,
     RANDOM_FAILURE,
     PRIVATE_NULLPTR,
     MNEMO_UNREC,
@@ -14,6 +15,7 @@ enum error_code {
     MNEMO_TOO_BIG,
     PUBLIC_NULLPTR,
     PUBLIC_UNREC_CHAR,
+    PUBLIC_TOO_BIG,
     UNREC_LONG_OPT,
     UNREC_SHORT_OPT,
     MISSING_SHORT_OPT,
@@ -32,10 +34,15 @@ enum error_code {
     POS_ARG_COUNT_OVERFLOW,
     EXTRA_POS_ARG,
     NONEXISTENT_FILE,
+    ARG_TOO_LONG,
 };
 
 extern char errmsg[ERROR_MSG_LEN];
-extern char erraux[ERROR_AUX_LEN];
+extern char erraux[ERROR_MSG_LEN];
+
+// Copy src into a fixed error buffer (ERROR_MSG_LEN / ERROR_AUX_LEN are equal).
+// If src is too long, keep the first ERROR_MSG_LEN-4 bytes and append "...".
+void copy_errbuf(char* dst, const char* src);
 
 // Print an error message corresponding to `errcode`.
 void print_error (int errcode);
