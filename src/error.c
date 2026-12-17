@@ -110,7 +110,7 @@ void print_error (int errcode) {
             break;
     }
 
-    printf("[%d] Error: %s\n", errcode, msg);
+    printf("Error: %s\n", msg);
 }
 
 void halt (int errcode) {

@@ -106,17 +106,18 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
                     while (*finish != ',' && *finish != '\0') finish++;
                     if (start == finish) { strcpy(errmsg, opt_arg); return SPEC_EMPTY_NUMBER; }
                     if (*finish == '\0') end = true;
-                    else *finish = '\0';
+                    // else *finish = '\0';
 
                     char* first_invalid = NULL;
                     long tmp = strtol(start, &first_invalid, 10);
 
                     int err_code = 0;
-                    if (*first_invalid != '\0') { err_code = SPEC_PARSE_ERROR; }
+                    if (*first_invalid != '\0' || *first_invalid != ',') { err_code = SPEC_PARSE_ERROR; }
                     if (tmp < 0) { err_code = SPEC_NEGATIVE_NUMBER; }
                     if (tmp > custom_config->srcs[idx].len) { err_code = SPEC_NUMBER_OVERFLOW; }
                     if (err_code > 0) {
                         strcpy(errmsg, opt_arg);
+                        *finish = '\0';
                         strcpy(erraux, start);
                         return err_code;
                     }
