@@ -27,7 +27,7 @@ typedef enum operation_mode {
 
 extern const configuration* config;
 
-extern char args[MAX_ARG_COUNT][MAX_ARG_LEN];
+extern char args[MAX_ARG_COUNT][MAX_ARG_LEN+1];
 
 extern char* config_filepath;
 

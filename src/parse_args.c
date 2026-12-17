@@ -37,6 +37,98 @@ static num_t pos_arg_count (operation_mode mode) {
     return 0;
 }
 
+static void read_string (char* to, bool show) {
+    if (show) {
+        scanf("%s", to);
+        return;
+    }
+
+    setvbuf(stdin, NULL, _IONBF, 0);
+    setvbuf(stderr, NULL, _IONBF, 0);
+
+    num_t cc = 0;
+
+    for (;;) {
+        if (cc >= MAX_ARG_LEN) break;
+        fprintf(stderr, "(%03d)", cc); fflush(stderr);
+        char cur = getchar();
+        fflush(stdin);
+
+        while (cc == 0 && cur == '\b'){
+            cur = getchar();
+            fflush(stdin);
+        }
+
+        fprintf(stderr, "\b\b\b\b\b"); fflush(stderr);
+
+        if (cur == '\b') {
+            cc--;
+            continue;
+        }
+        if (cur == '\n') {
+            break;
+        }
+
+        to[cc++] = cur;
+    }
+
+    to[cc] = '\0';
+    fprintf(stderr, "\n");
+}
+
+void read_arg (char* to, num_t argidx, num_t mode) {
+    bool secret = false;
+    switch (mode) {
+        case ENTER_LOOP: if (argidx == 0) secret = true; break;
+        case GEN_PASSWORD: if (argidx == 1) secret = true; break;
+        case ENCRYPT:
+        case DECRYPT:
+            if (argidx == 2) secret = true;
+            break;
+        default: break;
+    }
+
+    char* prompt = "";
+    if (!plain_opt) switch (mode) {
+        case ENTER_LOOP: prompt = "PRIVATE KEY: "; break;
+        case GEN_SPELL: prompt = "NUMERIC KEY: "; break;
+        case GEN_NUM: prompt = "MNEMONIC KEY: "; break;
+        case GEN_MOD: prompt = "PRIVATE KEY: "; break;
+        case GEN_PASSWORD:
+            switch (argidx) {
+                case 0: prompt = "PUBLIC KEY: "; break;
+                case 1: prompt = "PRIVATE KEY: "; break;
+                default: break;
+            }
+            break;
+        case ENCRYPT:
+        case DECRYPT:
+            switch (argidx) {
+                case 0: prompt = "INPUT FILE: "; break;
+                case 1: prompt = "OUTPUT FILE: "; break;
+                case 2: prompt = "PRIVATE KEY: "; break;
+                default: break;
+            }
+        default: break;
+    }
+
+    bool cur_show = show_opt || (!secret);
+    if (repeat_opt) {
+        char buf[MAX_ARG_LEN+1];
+        for (;;) {
+            if (!plain_opt) fprintf(stderr, "%s", prompt);
+            read_string(to, cur_show);
+            if (!plain_opt) fprintf(stderr, "(repeat) ");
+            read_string(buf, cur_show);
+            if (!strcmp(to, buf)) break;
+            if (!plain_opt) fprintf(stderr, "Inputs do not match. Try again.\n");
+        }
+    } else {
+        if (!plain_opt) fprintf(stderr, "%s", prompt);
+        read_string(to, cur_show);
+    }
+}
+
 int parse_args (operation_mode* mode, int argc, char** argv) {
     *mode = GEN_PASSWORD;
 
@@ -205,7 +297,7 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
     }
 
     while (argidx < cur_arg_count) {
-        scanf("%s", args[argidx]);
+        read_arg(args[argidx], argidx, *mode);
         argidx++;
     }
 

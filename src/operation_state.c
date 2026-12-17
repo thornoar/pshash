@@ -2,7 +2,7 @@
 
 const configuration* config = long_config;
 
-char args[MAX_ARG_COUNT][MAX_ARG_LEN] = {};
+char args[MAX_ARG_COUNT][MAX_ARG_LEN+1] = {};
 
 char* config_filepath = NULL;
 char* encryption_path;
