@@ -52,9 +52,6 @@ void print_error (int errcode) {
         case BLAKE2_FAILURE:
             msg = "BLAKE2 hash function returned a non-zero code";
             break;
-        case RANGE_TOO_BIG:
-            msg = "key/range magnitude exceeds internal buffer capacity";
-            break;
         case RANDOM_FAILURE:
             msg = "random byte generation returned a non-zero code";
             break;

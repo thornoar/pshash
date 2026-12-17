@@ -177,8 +177,8 @@ static void merge_lists_spr (mpz_t to, const num_t* lstsizes, const num_t size) 
 // merge multiple lists into one, preserving order
 // `key` is modified
 static void merge_lists (char* to, char** lsts, const num_t* lstsizes, const num_t size, mpz_t key) {
-    if (size == 0) { *to = '\0'; mpz_clear(key); return; }
-    if (size == 1) { strcpy(to, lsts[0]); mpz_clear(key); return; }
+    if (size == 0) { *to = '\0'; return; }
+    if (size == 1) { strcpy(to, lsts[0]); return; }
     if (size == 2) { merge_two_lists(to, lsts[0], lsts[1], key); return; }
     mpz_new(spr);
     merge_lists_spr(spr, lstsizes+1, size-1);

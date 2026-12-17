@@ -56,9 +56,8 @@ int read_key_mnemonic (mpz_t to, const char* mnemonic, const mpz_t range) {
         }
     }
 
-    mpz_new(num);
-    mpz_import(num, size, -1, 1, 0, 0, buf);
-    mpz_mod(to, num, range);
+    mpz_import(to, size, -1, 1, 0, 0, buf);
+    mpz_mod(to, to, range);
 
     return 0;
 }
@@ -80,8 +79,7 @@ int read_secret_key (mpz_t to, const char* str, const mpz_t range) {
 
 void show_key_mnemonic (char* to, const mpz_t key) {
     byte buf[KEY_MAX_BYTES];
-    size_t size;
-    mpz_export(NULL, &size, -1, 1, 0, 0, key);
+    size_t size = mpz_export_bytesize(key);
     if (size > KEY_MAX_BYTES) {
         *to = '\0';
         return;
@@ -148,17 +146,15 @@ int read_public_key (mpz_t to, const char* str, const mpz_t range) {
         size++;
     }
 
-    mpz_new(num);
-    mpz_import(num, size, -1, 1, 0, 0, buf);
-    mpz_mod(to, num, range);
+    mpz_import(to, size, -1, 1, 0, 0, buf);
+    mpz_mod(to, to, range);
 
     return 0;
 }
 
 void show_public_key (char* to, const mpz_t key) {
     byte buf[KEY_MAX_BYTES];
-    size_t size;
-    mpz_export(NULL, &size, -1, 1, 0, 0, key);
+    size_t size = mpz_export_bytesize(key);
     if (size > KEY_MAX_BYTES) {
         *to = '\0';
         return;

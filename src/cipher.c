@@ -1,34 +1,46 @@
 #include <cipher.h>
 #include <error.h>
 #include <BLAKE2/blake2.h>
+#include <stdio.h>
+#include <string.h>
+
+// Export an mpz into a fixed-width field:
+//   dst[0 .. count-1]       = little-endian magnitude bytes
+//   dst[count .. size-2]    = zero padding
+//   dst[size-1]             = count (the exported length)
+// Values are assumed to fit in at most KEY_MAX_BYTES, so the length fits in
+// one byte and never overlaps the exported bytes.
+static void export_padded(byte* dst, size_t dst_size, const mpz_t op) {
+    size_t count;
+    mpz_export(dst, &count, -1, 1, 0, 0, op);
+    memset(dst + count, 0, dst_size - count);
+    dst[dst_size - 1] = (byte)count;
+}
 
 int encrypt_number(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k, int decipher) {
-    byte range_k_bytes[2 * KEY_MAX_BYTES] = {};
-    size_t range_bytesize;
-    size_t k_bytesize;
-    size_t bytes_capacity = 2 * KEY_MAX_BYTES;
+    // The secret key is the BLAKE2 key. Both k and range are assumed to fit in
+    // KEY_MAX_BYTES < 64, so they fit in the BLAKE2b key restrictions
+    byte key_bytes[KEY_BYTESIZE];
+    export_padded(key_bytes, KEY_BYTESIZE, k);
 
-    mpz_export(NULL, &range_bytesize, -1, 1, 0, 0, range);
-    mpz_export(NULL, &k_bytesize, -1, 1, 0, 0, k);
-    if (range_bytesize > KEY_MAX_BYTES || k_bytesize > KEY_MAX_BYTES ||
-        range_bytesize > bytes_capacity || k_bytesize > bytes_capacity - range_bytesize) {
-        return RANGE_TOO_BIG;
-    }
-    mpz_export(range_k_bytes, &range_bytesize, -1, 1, 0, 0, range);
-    mpz_export(range_k_bytes + range_bytesize, &k_bytesize, -1, 1, 0, 0, k);
-    size_t range_k_bytesize = range_bytesize + k_bytesize;
+    // The range is bound into the round-key derivation as the initial message.
+    // Subsequent messages are the concatenation of the range and the round keys
+    // derived so far, so every round key depends on the cipher's domain.
+    byte msg_bytes[KEY_BYTESIZE + NUM_ROUNDS * KEY_BYTESIZE];
+    export_padded(msg_bytes, KEY_BYTESIZE, range);
+    size_t msg_bytesize = KEY_BYTESIZE;
 
     // Deriving round keys to be used in the Feistel network
-    byte round_key_bytes[NUM_ROUNDS * KEY_BYTESIZE] = {};
-    size_t cur_key_len = 0;
     for (int i = 0; i < NUM_ROUNDS; i++) {
         if (blake2b(
-            round_key_bytes + cur_key_len, KEY_BYTESIZE, // place the next KEY_BYTESIZE bytes in the array
-            round_key_bytes, cur_key_len, // hash input is the previous round keys
-            range_k_bytes, range_k_bytesize // hash key is `range || k`
+            msg_bytes + (i + 1) * KEY_BYTESIZE, KEY_BYTESIZE,
+            msg_bytes, msg_bytesize,
+            key_bytes, KEY_BYTESIZE
         ) < 0) { return BLAKE2_FAILURE; }
-        cur_key_len += KEY_BYTESIZE;
+
+        msg_bytesize += KEY_BYTESIZE;
     }
+    byte* round_key_bytes = msg_bytes + KEY_BYTESIZE;
 
     mpz_new(a);
     mpz_sqrt(a, range); mpz_add_ui(a, a, 1);
@@ -38,10 +50,6 @@ int encrypt_number(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k, in
     byte half_bytes[KEY_MAX_BYTES];
     size_t half_bytesize;
     mpz_fdiv_qr(r, l, m, a);
-    if (mpz_sizeinbase(a, 2) > (size_t)(KEY_MAX_BYTES * 8) ||
-        mpz_sizeinbase(l, 2) > (size_t)(KEY_MAX_BYTES * 8)) {
-        return RANGE_TOO_BIG;
-    }
 
     byte round_prf_result[PRF_OUTLEN] = {};
     do {

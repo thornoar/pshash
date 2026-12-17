@@ -21,3 +21,5 @@ const char* help_msg =
 "              [ --(no-)pure | --(no-)clip ]\n"
 "              [ -k|n|f|p ARG ]\n"
 "              [ ..ARGS ]\n";
+
+const char* version_str = "1.0.0";

@@ -7,7 +7,6 @@
 enum error_code {
     PRINT_FAILURE = 1,
     BLAKE2_FAILURE,
-    RANGE_TOO_BIG,
     RANDOM_FAILURE,
     PRIVATE_NULLPTR,
     MNEMO_UNREC,

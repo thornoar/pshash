@@ -44,6 +44,6 @@ extern bool pure_opt;
 // Constants
 
 extern const char* help_msg;
-extern const char* version_msg;
+extern const char* version_str;
 
 #endif

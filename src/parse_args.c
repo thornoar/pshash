@@ -137,14 +137,8 @@ void read_arg (char* to, num_t argidx, num_t mode) {
     }
 }
 
-int parse_args (operation_mode* mode, int argc, char** argv) {
+static int parse_args_internal (operation_mode* mode, int argc, char** argv) {
     *mode = GEN_PASSWORD;
-
-    struct termios old_ts, temp_ts;
-    tcgetattr(STDIN_FILENO, &old_ts);
-    temp_ts = old_ts;
-    temp_ts.c_lflag &= (~ICANON & ~ECHO);
-    tcsetattr(STDIN_FILENO, TCSANOW, &temp_ts);
 
     num_t argidx = 0;
     for (num_t i = 1; i < argc; i++) {
@@ -311,7 +305,19 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
         argidx++;
     }
 
+    return 0;
+}
+
+int parse_args (operation_mode* mode, int argc, char** argv) {
+    struct termios old_ts, temp_ts;
+    tcgetattr(STDIN_FILENO, &old_ts);
+    temp_ts = old_ts;
+    temp_ts.c_lflag &= (~ICANON & ~ECHO);
+    tcsetattr(STDIN_FILENO, TCSANOW, &temp_ts);
+
+    int res = parse_args_internal(mode, argc, argv);
+
     tcsetattr(STDIN_FILENO, TCSANOW, &old_ts);
 
-    return 0;
+    return res;
 }
