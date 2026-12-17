@@ -220,4 +220,5 @@ void key_range (mpz_t to, const configuration* config) {
     }
     merge_lists_spr(merge_range, sel_sizes, config->size);
     mpz_mul(to, to, merge_range);
+    mpz_clear(merge_range);
 }

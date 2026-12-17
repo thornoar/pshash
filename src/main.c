@@ -21,6 +21,7 @@ int main (int argc, char** argv) {
         char pwd[MAX_SRC_SIZE];
         select_password(pwd, config, k_enc);
         printf("%s\n", pwd);
+        mpz_clear(range); mpz_clear(p); mpz_clear(k); mpz_clear(k_enc);
     } else if (mode == PRINT_HELP) {
         printf("%s", help_msg);
     }
