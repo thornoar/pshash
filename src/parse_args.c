@@ -268,7 +268,7 @@ static int parse_args_internal (operation_mode* mode, int argc, char** argv) {
                     return err_code;
                 }
 
-                patch = (unsigned)tmp;
+                patch = (unsigned long)tmp;
                 continue;
             }
 
