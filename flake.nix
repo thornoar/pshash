@@ -6,13 +6,22 @@
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
       version = "1.0.0";
-      build-args = { inherit pkgs version; };
+      common-args = { inherit version; };
     in {
       packages.${system} = rec {
-        static-musl = import ./build/static-musl.nix build-args;
-        static-glibc = import ./build/static-glibc.nix build-args;
-        dynamic = import ./build/dynamic.nix build-args;
-        default = dynamic;
+        static-musl = import ./build (common-args // {
+          pkgs = pkgs.pkgsMusl;
+          ccFlags = "-static";
+        });
+        static-glibc = import ./build (common-args // {
+          inherit pkgs;
+          buildInputs = with pkgs; [ glibc.static ];
+          ccFlags = "-static";
+        });
+        dynamic = import ./build (common-args // {
+          inherit pkgs;
+        });
+        default = static-musl;
       };
       apps.${system}.default = {
         type = "app";

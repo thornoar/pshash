@@ -10,10 +10,14 @@ stdenv.mkDerivation {
 
   src = ../src;
 
+  nativeBuildInputs = with pkgs; [ bash ];
+
   # Build a fully static executable against the musl libc.
   hardeningDisable = [ "pie" ];
 
   enableParallelBuilding = true;
+
+  doCheck = true;
 
   buildPhase = ''
     runHook preBuild
@@ -27,6 +31,15 @@ stdenv.mkDerivation {
       ${sources.srcfiles}
 
     runHook postBuild
+  '';
+
+  checkPhase = ''
+    runHook preCheck
+
+    cp -r ${./../test} test
+    bash test/output.sh ./pshash
+
+    runHook postCheck
   '';
 
   installPhase = ''
