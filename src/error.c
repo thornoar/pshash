@@ -140,7 +140,14 @@ void print_error (int errcode) {
     printf("Error: %s\n", msg);
 }
 
-void halt (int errcode) {
-    print_error(errcode);
-    exit(errcode);
+// void halt (int errcode) {
+//     print_error(errcode);
+//     exit(errcode);
+// }
+
+void assert (int errcode) {
+    if (errcode > 0) {
+        print_error(errcode);
+        exit(errcode);
+    }
 }

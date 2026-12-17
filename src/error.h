@@ -40,7 +40,10 @@ extern char erraux[ERROR_AUX_LEN];
 // Print an error message corresponding to `errcode`.
 void print_error (int errcode);
 
+// // Print an error message and terminate the process.
+// void halt (int errcode);
+
 // Print an error message and terminate the process.
-void halt (int errcode);
+void assert (int errcode);
 
 #endif

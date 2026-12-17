@@ -8,6 +8,7 @@
 #define false 0
 
 #define MAX_ARG_COUNT 3
+#define MAX_ARG_LEN 128
 
 typedef enum operation_mode {
     GEN_PASSWORD,
@@ -26,7 +27,7 @@ typedef enum operation_mode {
 
 extern const configuration* config;
 
-extern char* args[MAX_ARG_COUNT];
+extern char args[MAX_ARG_COUNT][MAX_ARG_LEN];
 
 extern char* config_filepath;
 

@@ -2,6 +2,7 @@
 #include "error.h"
 #include <errno.h>
 #include <limits.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -32,6 +33,8 @@ static num_t pos_arg_count (operation_mode mode) {
         case DECRYPT:
             return 3;
     }
+
+    return 0;
 }
 
 int parse_args (operation_mode* mode, int argc, char** argv) {
@@ -44,7 +47,6 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
             cur_arg++;
             if (*cur_arg == '-') {
                 cur_arg++;
-                char* arg_backup = cur_arg;
                 if (!strcmp(cur_arg, "help")) { *mode = PRINT_HELP; continue; }
                 if (!strcmp(cur_arg, "version")) { *mode = PRINT_VERSION; continue; }
                 if (!strcmp(cur_arg, "inspect")) { *mode = PRINT_CONFIG; continue; }
@@ -65,7 +67,7 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
                 if (!strcmp(cur_arg, "plain")) { plain_opt = new_opt_val; continue; }
                 if (!strcmp(cur_arg, "pure")) { pure_opt = new_opt_val; continue; }
 
-                strcpy(errmsg, cur_arg);
+                strcpy(errmsg, (new_opt_val == true) ? cur_arg : (cur_arg - 3));
                 return UNREC_LONG_OPT;
             }
 
@@ -155,7 +157,7 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
             if (*cur_arg == 'p') {
                 char* first_invalid;
                 long tmp = strtol(opt_arg, &first_invalid, 10);
-                int err_code;
+                int err_code = 0;
                 if (*first_invalid != '\0') { err_code = PATCH_PARSE_ERROR; }
                 else if (tmp < 0) { err_code = PATCH_NEGATIVE_NUMBER; }
                 else if (tmp == LONG_MAX && errno == ERANGE) { err_code = PATCH_OVERFLOW; }
@@ -189,7 +191,8 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
             return POS_ARG_COUNT_OVERFLOW;
         }
 
-        args[argidx] = cur_arg;
+        // args[argidx] = cur_arg;
+        strcpy(args[argidx], cur_arg);
         argidx++;
     }
 
@@ -199,6 +202,11 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
         erraux[0] = (char)(*mode);
         erraux[1] = (char)cur_arg_count;
         return EXTRA_POS_ARG;
+    }
+
+    while (argidx < cur_arg_count) {
+        scanf("%s", args[argidx]);
+        argidx++;
     }
 
     return 0;
