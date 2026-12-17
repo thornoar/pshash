@@ -1,4 +1,5 @@
 #include <cipher.h>
+#include <selection.h>
 #include <error.h>
 #include <BLAKE2/blake2.h>
 #include <stdio.h>
@@ -13,6 +14,7 @@
 static void export_padded(byte* dst, size_t dst_size, const mpz_t op) {
     size_t count;
     mpz_export(dst, &count, -1, 1, 0, 0, op);
+    if (count >= dst_size) return;
     memset(dst + count, 0, dst_size - count);
     dst[dst_size - 1] = (byte)count;
 }

@@ -281,13 +281,12 @@ static int parse_args_internal (operation_mode* mode, int argc, char** argv) {
             return POS_ARG_COUNT_OVERFLOW;
         }
 
-        // args[argidx] = cur_arg;
         size_t arg_len = strlen(cur_arg);
         if (arg_len > MAX_ARG_LEN) {
             copy_errbuf(errmsg, cur_arg);
             return ARG_TOO_LONG;
         }
-        memcpy(args[argidx], cur_arg, arg_len);
+        strcpy(args[argidx], cur_arg);
         args[argidx][arg_len] = '\0';
         argidx++;
     }

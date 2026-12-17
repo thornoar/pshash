@@ -3,6 +3,11 @@
 
 #include "integer/lib.h"
 
+// This number of bytes MUST accomodate any value that can be produced
+// via `key_range(config)` for any supported `config`
+#define KEY_MAX_BYTES 47
+
+#define KEY_MAX_CHARS KEY_MAX_BYTES*3
 #define MAX_SRC_SIZE 128
 #define MAX_SRC_COUNT 4
 

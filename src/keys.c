@@ -17,7 +17,7 @@ const char syllables[2 * 256 + 1] =
 
 const char public_chars[32+1] = "abcdefghijklmnopqrstuvwxyz%.:/#@";
 
-int read_key_mnemonic (mpz_t to, const char* mnemonic, const mpz_t range) {
+static int read_secret_key_mnemonic (mpz_t to, const char* mnemonic, const mpz_t range) {
     byte buf[BIGNUM_MAX_BYTES];
     const char* m_ptr = mnemonic;
     byte* b_ptr = buf;
@@ -69,7 +69,7 @@ int read_secret_key (mpz_t to, const char* str, const mpz_t range) {
         return 0;
     }
 
-    int code_mnem = read_key_mnemonic(to, str, range);
+    int code_mnem = read_secret_key_mnemonic(to, str, range);
     if (code_mnem == 0) return 0;
 
     copy_errbuf(errmsg, str);
@@ -79,11 +79,7 @@ int read_secret_key (mpz_t to, const char* str, const mpz_t range) {
 
 void show_key_mnemonic (char* to, const mpz_t key) {
     byte buf[KEY_MAX_BYTES];
-    size_t size = mpz_export_bytesize(key);
-    if (size > KEY_MAX_BYTES) {
-        *to = '\0';
-        return;
-    }
+    size_t size;
     mpz_export(buf, &size, -1, 1, 0, 0, key);
     char* to_ptr = to;
     for (num_t i = 0; i < size; i++) {
@@ -154,11 +150,7 @@ int read_public_key (mpz_t to, const char* str, const mpz_t range) {
 
 void show_public_key (char* to, const mpz_t key) {
     byte buf[KEY_MAX_BYTES];
-    size_t size = mpz_export_bytesize(key);
-    if (size > KEY_MAX_BYTES) {
-        *to = '\0';
-        return;
-    }
+    size_t size;
     mpz_export(buf, &size, -1, 1, 0, 0, key);
     char* to_ptr = to;
     unsigned int acc = 0;
