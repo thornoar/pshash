@@ -31,8 +31,6 @@ extern char args[MAX_ARG_COUNT][MAX_ARG_LEN+1];
 
 extern char* config_filepath;
 
-extern char* encryption_path;
-
 extern unsigned long patch;
 
 extern bool clip_opt;

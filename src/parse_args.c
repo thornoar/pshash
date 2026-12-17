@@ -40,26 +40,33 @@ static num_t pos_arg_count (operation_mode mode) {
 }
 
 static void read_string (char* to, bool show) {
-    if (show) {
-        scanf("%s", to);
-        return;
-    }
-
-    struct termios old_ts, temp_ts;
-    tcgetattr(STDIN_FILENO, &old_ts);
-    temp_ts = old_ts;
-    temp_ts.c_lflag &= (~ICANON & ~ECHO);
-    tcsetattr(STDIN_FILENO, TCSANOW, &temp_ts);
-
     num_t cc = 0;
     char del = 127;
+    char esc = 27;
 
-    for (;;) {
+    if (show) for (;;) {
+        char cur = getchar();
+        while ((cc == 0 && cur == del) || cur == esc){
+            cur = getchar();
+        }
+
+        if (cur == del) {
+            fprintf(stderr, "\b \b");
+            cc--;
+            continue;
+        }
+        if (cur == '\n') {
+            break;
+        }
+
+        fprintf(stderr, "%c", cur);
+        to[cc++] = cur;
+    } else for (;;) {
         if (cc >= MAX_ARG_LEN) break;
         fprintf(stderr, "[%03d]", cc);
         char cur = getchar();
 
-        while (cc == 0 && cur == del){
+        while ((cc == 0 && cur == del) || cur == esc){
             cur = getchar();
         }
 
@@ -76,14 +83,13 @@ static void read_string (char* to, bool show) {
         to[cc++] = cur;
     }
 
-    tcsetattr(STDIN_FILENO, TCSANOW, &old_ts);
-
     to[cc] = '\0';
     fprintf(stderr, "\n");
 }
 
 void read_arg (char* to, num_t argidx, num_t mode) {
     bool secret = false;
+
     switch (mode) {
         case ENTER_LOOP: if (argidx == 0) secret = true; break;
         case GEN_PASSWORD: if (argidx == 1) secret = true; break;
@@ -118,13 +124,19 @@ void read_arg (char* to, num_t argidx, num_t mode) {
         default: break;
     }
 
+
+    char* repeat_prompt = "          (repeat): ";
+    if (!plain_opt) {
+        repeat_prompt += 20 - strlen(prompt);
+    }
+
     bool cur_show = show_opt || (!secret);
     if (repeat_opt) {
         char buf[MAX_ARG_LEN+1];
         for (;;) {
             if (!plain_opt) fprintf(stderr, "%s", prompt);
             read_string(to, cur_show);
-            if (!plain_opt) fprintf(stderr, "(repeat) ");
+            if (!plain_opt) fprintf(stderr, "%s", repeat_prompt);
             read_string(buf, cur_show);
             if (!strcmp(to, buf)) break;
             if (!plain_opt) fprintf(stderr, "Inputs do not match. Try again.\n");
@@ -137,6 +149,12 @@ void read_arg (char* to, num_t argidx, num_t mode) {
 
 int parse_args (operation_mode* mode, int argc, char** argv) {
     *mode = GEN_PASSWORD;
+
+    struct termios old_ts, temp_ts;
+    tcgetattr(STDIN_FILENO, &old_ts);
+    temp_ts = old_ts;
+    temp_ts.c_lflag &= (~ICANON & ~ECHO);
+    tcsetattr(STDIN_FILENO, TCSANOW, &temp_ts);
 
     num_t argidx = 0;
     for (num_t i = 1; i < argc; i++) {
@@ -154,6 +172,8 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
                 if (!strcmp(cur_arg, "gen-num")) { *mode = GEN_NUM; continue; }
                 if (!strcmp(cur_arg, "gen-mod")) { *mode = GEN_MOD; continue; }
                 if (!strcmp(cur_arg, "stats")) { *mode = PRINT_STATS; continue; }
+                if (!strcmp(cur_arg, "encrypt")) { *mode = ENCRYPT; continue; }
+                if (!strcmp(cur_arg, "decrypt")) { *mode = DECRYPT; continue; }
                 bool new_opt_val = true;
                 if (strlen(cur_arg) >= 3 && *cur_arg == 'n' && *(cur_arg+1) == 'o' && *(cur_arg+2) == '-') {
                     cur_arg += 3;
@@ -268,18 +288,6 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
                 continue;
             }
 
-            if (*cur_arg == 'e') {
-                *mode = ENCRYPT;
-                encryption_path = opt_arg;
-                continue;
-            }
-
-            if (*cur_arg == 'd') {
-                *mode = DECRYPT;
-                encryption_path = opt_arg;
-                continue;
-            }
-
             erraux[0] = *cur_arg;
             return UNREC_SHORT_OPT;
         }
@@ -306,6 +314,8 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
         read_arg(args[argidx], argidx, *mode);
         argidx++;
     }
+
+    tcsetattr(STDIN_FILENO, TCSANOW, &old_ts);
 
     return 0;
 }
