@@ -1,12 +1,9 @@
 #include "parse_args.h"
-#include "selection.h"
 #include "error.h"
 #include <errno.h>
 #include <limits.h>
 #include <stdlib.h>
 #include <string.h>
-
-const configuration* config = long_config;
 
 static source custom_srcs[] = {
     { elts_lower, 26, 26 },
@@ -16,17 +13,26 @@ static source custom_srcs[] = {
 };
 static configuration custom_config[1] = {{ custom_srcs, 4 }};
 
-char* args[ARG_COUNT] = {};
-
-char* config_filepath = NULL;
-char* encryption_path;
-unsigned long patch = 0;
-
-bool clip_opt = false;
-bool show_opt = false;
-bool plain_opt = false;
-bool repeat_opt = false;
-bool pure_opt = false;
+static num_t pos_arg_count (operation_mode mode) {
+    switch (mode) {
+        case PRINT_HELP:
+        case PRINT_VERSION:
+        case PRINT_STATS:
+        case PRINT_CONFIG:
+        case GEN_KEY:
+            return 0;
+        case ENTER_LOOP:
+        case GEN_SPELL:
+        case GEN_NUM:
+        case GEN_MOD:
+            return 1;
+        case GEN_PASSWORD:
+            return 2;
+        case ENCRYPT:
+        case DECRYPT:
+            return 3;
+    }
+}
 
 int parse_args (operation_mode* mode, int argc, char** argv) {
     *mode = GEN_PASSWORD;
@@ -178,13 +184,21 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
             return UNREC_SHORT_OPT;
         }
 
-        if (argidx >= ARG_COUNT) {
+        if (argidx >= MAX_ARG_COUNT) {
             strcpy(errmsg, cur_arg);
-            return EXTRA_POS_ARG;
+            return POS_ARG_COUNT_OVERFLOW;
         }
 
         args[argidx] = cur_arg;
         argidx++;
+    }
+
+    num_t cur_arg_count = pos_arg_count(*mode);
+    if (argidx > cur_arg_count) {
+        strcpy(errmsg, args[cur_arg_count]);
+        erraux[0] = (char)(*mode);
+        erraux[1] = (char)cur_arg_count;
+        return EXTRA_POS_ARG;
     }
 
     return 0;

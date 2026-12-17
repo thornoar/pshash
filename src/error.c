@@ -1,10 +1,28 @@
 #include "error.h"
+#include "operation_state.h"
 #include "keys.h"
 #include <stdio.h>
 #include <stdlib.h>
 
 char errmsg[ERROR_MSG_LEN] = {};
 char erraux[ERROR_AUX_LEN] = {};
+
+static char* mode_name (operation_mode mode) {
+    switch (mode) {
+        case PRINT_HELP: return "help";
+        case PRINT_VERSION: return "version";
+        case PRINT_STATS: return "stat printing";
+        case PRINT_CONFIG: return "config printing";
+        case GEN_KEY: return "key generation";
+        case ENTER_LOOP: return "loop";
+        case GEN_SPELL: return "private key conversion";
+        case GEN_NUM: return "private key conversion";
+        case GEN_MOD: return "private key reduction";
+        case GEN_PASSWORD: return "password generation";
+        case ENCRYPT: return "encryption";
+        case DECRYPT: return "decryption";
+    }
+}
 
 void print_error (int errcode) {
     char msgbuf[512];
@@ -102,8 +120,17 @@ void print_error (int errcode) {
         case PATCH_OVERFLOW:
             sprintf(msgbuf, "patch value out of bounds: `%s`", errmsg);
             break;
+        case POS_ARG_COUNT_OVERFLOW:
+            sprintf(msgbuf,
+                "unexpected positional argument: `%s`\n"
+                "| the maximum number of positional arguments is %d",
+            errmsg, MAX_ARG_COUNT);
+            break;
         case EXTRA_POS_ARG:
-            sprintf(msgbuf, "unexpected positional argument: `%s`", errmsg);
+            sprintf(msgbuf,
+                "unexpected positional argument: `%s`\n"
+                "| %s mode requires at most %u arguments",
+            errmsg, mode_name(erraux[0]), (byte)erraux[1]);
             break;
         default:
             sprintf(msgbuf, "unrecognized error code: %d", errcode);

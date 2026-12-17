@@ -29,17 +29,18 @@ enum error_code {
     PATCH_PARSE_ERROR,
     PATCH_NEGATIVE_NUMBER,
     PATCH_OVERFLOW,
+    POS_ARG_COUNT_OVERFLOW,
     EXTRA_POS_ARG,
+    NONEXISTENT_FILE,
 };
 
-// extern char* errmsg;
 extern char errmsg[ERROR_MSG_LEN];
 extern char erraux[ERROR_AUX_LEN];
 
-// print an error message corresponding to `errcode`
+// Print an error message corresponding to `errcode`.
 void print_error (int errcode);
 
-// print an error message and terminate the process
+// Print an error message and terminate the process.
 void halt (int errcode);
 
 #endif

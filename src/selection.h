@@ -33,13 +33,13 @@ extern const configuration longpin_config[1];
 extern const configuration mediumpin_config[1];
 extern const configuration pin_config[1];
 
-// compute the effective key range for the given source configuration
+// Compute the effective key range for the given source configuration.
 void key_range(mpz_t to, const configuration* config);
 
-// select a password string from a given source configuration, using the `key`.
+// Select a password string from a given source configuration, using the `key`.
 // this function should be periodic with respect to the key, with period
 // `key_range(config)`.
-// the `key` is modified
+// The `key` is modified
 void select_password (char* to, const configuration* config, mpz_t key);
 
 #endif

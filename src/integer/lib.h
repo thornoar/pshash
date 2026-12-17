@@ -11,10 +11,10 @@
 
 #define mpz_new(name) mpz_t name; mpz_init(name)
 
-// print an mpz_t to the console, as `$name = $op`
+// Print an mpz_t to the console, as `$name = $op`.
 int print(const char* name, const mpz_t op);
 
-// compute the relative factorial (n|m)! = n!/(n-m)!
+// Compute the relative factorial (n|m)! = n!/(n-m)!.
 void mpz_rel_fac_ui (mpz_t to, num_t n, num_t m);
 
 #endif
