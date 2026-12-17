@@ -25,6 +25,8 @@ typedef enum operation_mode {
     DECRYPT,
 } operation_mode;
 
+// State variables
+
 extern const configuration* config;
 
 extern char args[MAX_ARG_COUNT][MAX_ARG_LEN+1];
@@ -38,5 +40,10 @@ extern bool show_opt;
 extern bool plain_opt;
 extern bool repeat_opt;
 extern bool pure_opt;
+
+// Constants
+
+extern const char* help_msg;
+extern const char* version_msg;
 
 #endif

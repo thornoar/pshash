@@ -63,14 +63,14 @@ static void read_string (char* to, bool show) {
         to[cc++] = cur;
     } else for (;;) {
         if (cc >= MAX_ARG_LEN) break;
-        fprintf(stderr, "[%03d]", cc);
+        if (!plain_opt) fprintf(stderr, "[%03d]", cc);
         char cur = getchar();
 
         while ((cc == 0 && cur == del) || cur == esc){
             cur = getchar();
         }
 
-        fprintf(stderr, "\b\b\b\b\b");
+        if (!plain_opt) fprintf(stderr, "\b\b\b\b\b");
 
         if (cur == del) {
             cc--;
@@ -102,14 +102,14 @@ void read_arg (char* to, num_t argidx, num_t mode) {
 
     char* prompt = "";
     if (!plain_opt) switch (mode) {
-        case ENTER_LOOP: prompt = "PRIVATE KEY: "; break;
+        case ENTER_LOOP: prompt = "SECRET KEY: "; break;
         case GEN_SPELL: prompt = "NUMERIC KEY: "; break;
         case GEN_NUM: prompt = "MNEMONIC KEY: "; break;
-        case GEN_MOD: prompt = "PRIVATE KEY: "; break;
+        case GEN_MOD: prompt = "SECRET KEY: "; break;
         case GEN_PASSWORD:
             switch (argidx) {
                 case 0: prompt = "PUBLIC KEY: "; break;
-                case 1: prompt = "PRIVATE KEY: "; break;
+                case 1: prompt = "SECRET KEY: "; break;
                 default: break;
             }
             break;
@@ -118,7 +118,7 @@ void read_arg (char* to, num_t argidx, num_t mode) {
             switch (argidx) {
                 case 0: prompt = "INPUT FILE: "; break;
                 case 1: prompt = "OUTPUT FILE: "; break;
-                case 2: prompt = "PRIVATE KEY: "; break;
+                case 2: prompt = "SECRET KEY: "; break;
                 default: break;
             }
         default: break;
@@ -167,11 +167,11 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
                 if (!strcmp(cur_arg, "version")) { *mode = PRINT_VERSION; continue; }
                 if (!strcmp(cur_arg, "inspect")) { *mode = PRINT_CONFIG; continue; }
                 if (!strcmp(cur_arg, "loop")) { *mode = ENTER_LOOP; continue; }
+                if (!strcmp(cur_arg, "stats")) { *mode = PRINT_STATS; continue; }
                 if (!strcmp(cur_arg, "gen-key")) { *mode = GEN_KEY; continue; }
                 if (!strcmp(cur_arg, "gen-spell")) { *mode = GEN_SPELL; continue; }
                 if (!strcmp(cur_arg, "gen-num")) { *mode = GEN_NUM; continue; }
                 if (!strcmp(cur_arg, "gen-mod")) { *mode = GEN_MOD; continue; }
-                if (!strcmp(cur_arg, "stats")) { *mode = PRINT_STATS; continue; }
                 if (!strcmp(cur_arg, "encrypt")) { *mode = ENCRYPT; continue; }
                 if (!strcmp(cur_arg, "decrypt")) { *mode = DECRYPT; continue; }
                 bool new_opt_val = true;

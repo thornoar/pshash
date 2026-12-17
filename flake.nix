@@ -12,7 +12,7 @@
         static-musl = import ./build/static-musl.nix build-args;
         static-glibc = import ./build/static-glibc.nix build-args;
         dynamic = import ./build/dynamic.nix build-args;
-        default = static-musl;
+        default = dynamic;
       };
       apps.${system}.default = {
         type = "app";

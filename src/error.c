@@ -22,6 +22,8 @@ static char* mode_name (operation_mode mode) {
         case ENCRYPT: return "encryption";
         case DECRYPT: return "decryption";
     }
+
+    return "unhandled";
 }
 
 void print_error (int errcode) {
