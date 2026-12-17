@@ -13,9 +13,9 @@ extern const char public_chars[32+1];
 // by the caller.
 int random_key (mpz_t to, const mpz_t range);
 
-// Read a private key, which may be either an integer literal or
+// Read a secret key, which may be either an integer literal or
 // a mnemonic incantation.
-int read_private_key (mpz_t to, const char* str, const mpz_t range);
+int read_secret_key (mpz_t to, const char* str, const mpz_t range);
 
 // Read a public key (e.g. "google", "spotify", "telegram") into
 // the key `to`, reducing modulo `range`.

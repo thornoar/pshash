@@ -1,5 +1,5 @@
-#include "parse_args.h"
-#include "error.h"
+#include <parse_args.h>
+#include <error.h>
 #include <errno.h>
 #include <limits.h>
 #include <stdio.h>
@@ -238,7 +238,7 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
                     long tmp = strtol(start, &first_invalid, 10);
 
                     int err_code = 0;
-                    if (*first_invalid != '\0' || *first_invalid != ',') { err_code = SPEC_PARSE_ERROR; }
+                    if (*first_invalid != '\0' && *first_invalid != ',') { err_code = SPEC_PARSE_ERROR; }
                     if (tmp < 0) { err_code = SPEC_NEGATIVE_NUMBER; }
                     if (tmp > custom_config->srcs[idx].len) { err_code = SPEC_NUMBER_OVERFLOW; }
                     if (err_code > 0) {

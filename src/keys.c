@@ -1,6 +1,6 @@
-#include "keys.h"
-#include "error.h"
-#include "randombytes/lib.h"
+#include <keys.h>
+#include <error.h>
+#include <randombytes/lib.h>
 #include <integer/mini-gmp.h>
 #include <stdlib.h>
 #include <string.h>
@@ -63,7 +63,7 @@ int read_key_mnemonic (mpz_t to, const char* mnemonic, const mpz_t range) {
     return 0;
 }
 
-int read_private_key (mpz_t to, const char* str, const mpz_t range) {
+int read_secret_key (mpz_t to, const char* str, const mpz_t range) {
     int code_num = mpz_set_str(to, str, 10);
     if (code_num == 0) {
         mpz_mod(to, to, range);
@@ -129,7 +129,8 @@ int read_public_key (mpz_t to, const char* str, const mpz_t range) {
         if (found) {
             str_ptr++;
         } else {
-            errmsg[0] = *str_ptr;
+            strcpy(errmsg, str);
+            erraux[0] = *str_ptr;
             return PUBLIC_UNREC_CHAR;
         }
     }

@@ -1,4 +1,4 @@
-#include "selection.h"
+#include <selection.h>
 #include <string.h>
 
 // Constant definitions
@@ -8,7 +8,7 @@ const char elts_upper[] = "RQLIANBKJYVWPTEMCZSFDOGUHX";
 const char elts_special[] = "=!*@?$%#&-+^";
 const char elts_digits[] = "1952074386";
 
-static const source max_srcs[] = {
+static source max_srcs[] = {
     { elts_lower, 26, 26 },
     { elts_upper, 26, 26 },
     { elts_special, 12, 12 },
@@ -16,7 +16,7 @@ static const source max_srcs[] = {
 };
 const configuration max_config[1] = {{ max_srcs, 4 }};
 
-static const source long_srcs[] = {
+static source long_srcs[] = {
     { elts_lower, 26, 8 },
     { elts_upper, 26, 8 },
     { elts_special, 12, 5 },
@@ -24,7 +24,7 @@ static const source long_srcs[] = {
 };
 const configuration long_config[1] = {{ long_srcs, 4 }};
 
-static const source medium_srcs[] = {
+static source medium_srcs[] = {
     { elts_lower, 26, 5 },
     { elts_upper, 26, 5 },
     { elts_special, 12, 5 },
@@ -32,7 +32,7 @@ static const source medium_srcs[] = {
 };
 const configuration medium_config[1] = {{ medium_srcs, 4 }};
 
-static const source short_srcs[] = {
+static source short_srcs[] = {
     { elts_lower, 26, 4 },
     { elts_upper, 26, 4 },
     { elts_special, 12, 4 },
@@ -40,31 +40,31 @@ static const source short_srcs[] = {
 };
 const configuration short_config[1] = {{ short_srcs, 4 }};
 
-static const source anlong_srcs[] = {
+static source anlong_srcs[] = {
     { elts_lower, 26, 7 },
     { elts_upper, 26, 7 },
     { elts_digits, 10, 7 },
 };
 const configuration anlong_config[1] = {{ anlong_srcs, 3 }};
 
-static const source anshort_srcs[] = {
+static source anshort_srcs[] = {
     { elts_lower, 26, 4 },
     { elts_upper, 26, 4 },
     { elts_digits, 10, 4 },
 };
 const configuration anshort_config[1] = {{ anshort_srcs, 3 }};
 
-static const source pin_srcs[] = {
+static source pin_srcs[] = {
     { elts_digits, 10, 4 },
 };
 const configuration pin_config[1] = {{ pin_srcs, 1 }};
 
-static const source mediumpin_srcs[] = {
+static source mediumpin_srcs[] = {
     { elts_digits, 10, 6 },
 };
 const configuration mediumpin_config[1] = {{ mediumpin_srcs, 1 }};
 
-static const source longpin_srcs[] = {
+static source longpin_srcs[] = {
     { elts_digits, 10, 8 },
 };
 const configuration longpin_config[1] = {{ longpin_srcs, 1 }};

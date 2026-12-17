@@ -1,6 +1,6 @@
-#include "cipher.h"
-#include "error.h"
-#include "BLAKE2/blake2.h"
+#include <cipher.h>
+#include <error.h>
+#include <BLAKE2/blake2.h>
 
 int encrypt_number(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k, int decipher) {
     byte range_k_bytes[2 * KEY_MAX_BYTES] = {};

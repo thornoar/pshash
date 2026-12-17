@@ -1,6 +1,5 @@
-#include "selection.h"
-#include "keys.h"
-// #include "error.h"
+#include <selection.h>
+#include <keys.h>
 #include <cipher.h>
 #include <string.h>
 #include <time.h>
@@ -38,7 +37,7 @@ int test () {
         show_key_mnemonic(k_mnem, key);
         printf("k_mne = %s\n", k_mnem);
 
-        read_private_key(keyn, k_mnem, range);
+        read_secret_key(keyn, k_mnem, range);
         print(" keyn", keyn);
 
         printf("\n");

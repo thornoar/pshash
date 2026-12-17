@@ -1,6 +1,6 @@
-#include "error.h"
-#include "operation_state.h"
-#include "keys.h"
+#include <error.h>
+#include <operation_state.h>
+#include <keys.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -15,9 +15,9 @@ static char* mode_name (operation_mode mode) {
         case PRINT_CONFIG: return "config printing";
         case GEN_KEY: return "key generation";
         case ENTER_LOOP: return "loop";
-        case GEN_SPELL: return "private key conversion";
-        case GEN_NUM: return "private key conversion";
-        case GEN_MOD: return "private key reduction";
+        case GEN_SPELL: return "secret key conversion";
+        case GEN_NUM: return "secret key conversion";
+        case GEN_MOD: return "secret key reduction";
         case GEN_PASSWORD: return "password generation";
         case ENCRYPT: return "encryption";
         case DECRYPT: return "decryption";
@@ -40,7 +40,7 @@ void print_error (int errcode) {
             msg = "random byte generation returned a non-zero code";
             break;
         case PRIVATE_NULLPTR:
-            msg = "a NULL pointer was passed as a private keystring";
+            msg = "a NULL pointer was passed as a secret keystring";
             break;
         case PUBLIC_NULLPTR:
             msg = "a NULL pointer was passed as a public keystring";
@@ -50,7 +50,7 @@ void print_error (int errcode) {
             break;
         case MNEMO_UNREC:
             sprintf(msgbuf,
-                "could not parse the following private keystring:\n"
+                "could not parse the following secret keystring:\n"
                 "> %s\n"
                 "| it is not a valid integer literal\n"
                 "| unrecognized mnemonic syllable `%c%c`",
@@ -58,7 +58,7 @@ void print_error (int errcode) {
             break;
         case MNEMO_UNFIN:
             sprintf(msgbuf,
-                "could not parse the following private keystring:\n"
+                "could not parse the following secret keystring:\n"
                 "> %s\n"
                 "| it is not a valid integer literal\n"
                 "| expected a character after `%c` to complete a mnemonic incantation",
@@ -66,7 +66,7 @@ void print_error (int errcode) {
             break;
         case MNEMO_TOO_BIG:
             sprintf(msgbuf,
-                "could not parse the following private keystring:\n"
+                "could not parse the following secret keystring:\n"
                 "> %s\n"
                 "| it is not a valid integer literal\n"
                 "| as a mnemonic incantation it is too large",
@@ -117,7 +117,7 @@ void print_error (int errcode) {
             sprintf(msgbuf, "could not parse patch value: `%s`", errmsg);
             break;
         case PATCH_NEGATIVE_NUMBER:
-            sprintf(msgbuf, "patch value must not be negative: `%s`", errmsg);
+            sprintf(msgbuf, "patch value must not be negative: found `%s`", errmsg);
             break;
         case PATCH_OVERFLOW:
             sprintf(msgbuf, "patch value out of bounds: `%s`", errmsg);
@@ -139,7 +139,7 @@ void print_error (int errcode) {
             break;
     }
 
-    printf("Error: %s\n", msg);
+    fprintf(stderr, "Error: %s\n", msg);
 }
 
 // void halt (int errcode) {

@@ -12,16 +12,20 @@ int main (int argc, char** argv) {
     assert(parse_args(&mode, argc, argv));
 
     if (mode == GEN_PASSWORD) {
-        mpz_new(keyrange); key_range(keyrange, config);
-        mpz_new(public_key); assert(read_public_key(public_key, args[0], keyrange));
-        mpz_new(private_key); assert(read_private_key(private_key, args[1], keyrange));
-        assert(encrypt_number(private_key, keyrange, public_key, private_key, 0));
+        mpz_new(range); key_range(range, config);
+        mpz_new(p); assert(read_public_key(p, args[0], range));
+        mpz_new(k); assert(read_secret_key(k, args[1], range));
+        mpz_add_ui(k, k, patch);
+        mpz_mod(k, k, range);
+        mpz_new(k_enc); assert(encrypt_number(k_enc, range, p, k, 0));
         char pwd[MAX_SRC_SIZE];
-        select_password(pwd, config, private_key);
+        select_password(pwd, config, k_enc);
         printf("%s\n", pwd);
     } else if (mode == PRINT_HELP) {
         printf("%s", help_msg);
     }
+
+    // TODO
 
     return 0;
 }

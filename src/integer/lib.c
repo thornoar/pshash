@@ -1,13 +1,11 @@
-#include "lib.h"
-#include "../error.h"
+#include <lib.h>
 #include <stdio.h>
 
-int print (const char* name, const mpz_t op) {
-    if (printf("%s = ", name) < 0) { return PRINT_FAILURE; }
+void print (const char* name, const mpz_t op) {
+    printf("%s = ", name);
     char buf[BIGNUM_MAX_CHARS];
     mpz_get_str(buf, 10, op);
-    if (printf("%s\n", buf) < 0) { return PRINT_FAILURE; }
-    return 0;
+    printf("%s\n", buf);
 }
 
 void mpz_rel_fac_ui (mpz_t to, num_t n, num_t m) {
