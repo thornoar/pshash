@@ -5,6 +5,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <termios.h>
+#include <unistd.h>
 
 static source custom_srcs[] = {
     { elts_lower, 26, 26 },
@@ -43,25 +45,27 @@ static void read_string (char* to, bool show) {
         return;
     }
 
-    setvbuf(stdin, NULL, _IONBF, 0);
-    setvbuf(stderr, NULL, _IONBF, 0);
+    struct termios old_ts, temp_ts;
+    tcgetattr(STDIN_FILENO, &old_ts);
+    temp_ts = old_ts;
+    temp_ts.c_lflag &= (~ICANON & ~ECHO);
+    tcsetattr(STDIN_FILENO, TCSANOW, &temp_ts);
 
     num_t cc = 0;
+    char del = 127;
 
     for (;;) {
         if (cc >= MAX_ARG_LEN) break;
-        fprintf(stderr, "(%03d)", cc); fflush(stderr);
+        fprintf(stderr, "[%03d]", cc);
         char cur = getchar();
-        fflush(stdin);
 
-        while (cc == 0 && cur == '\b'){
+        while (cc == 0 && cur == del){
             cur = getchar();
-            fflush(stdin);
         }
 
-        fprintf(stderr, "\b\b\b\b\b"); fflush(stderr);
+        fprintf(stderr, "\b\b\b\b\b");
 
-        if (cur == '\b') {
+        if (cur == del) {
             cc--;
             continue;
         }
@@ -71,6 +75,8 @@ static void read_string (char* to, bool show) {
 
         to[cc++] = cur;
     }
+
+    tcsetattr(STDIN_FILENO, TCSANOW, &old_ts);
 
     to[cc] = '\0';
     fprintf(stderr, "\n");
