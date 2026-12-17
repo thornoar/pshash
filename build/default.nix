@@ -1,22 +1,14 @@
-{ pkgs, version, buildInputs ? {}, ccFlags ? "" }:
+{ pkgs, version, extraArgs ? {}, ccFlags ? "" }:
 
 let
   inherit (pkgs) lib stdenv;
   sources = import ./sources.nix { inherit lib; srcDir = ../src; };
-in
-stdenv.mkDerivation {
+in stdenv.mkDerivation (extraArgs // {
   pname = "pshash";
-  inherit version buildInputs;
-
+  inherit version;
   src = ../src;
-
   nativeBuildInputs = with pkgs; [ bash ];
-
-  # Build a fully static executable against the musl libc.
-  hardeningDisable = [ "pie" ];
-
   enableParallelBuilding = true;
-
   doCheck = true;
 
   buildPhase = ''
@@ -37,8 +29,8 @@ stdenv.mkDerivation {
   checkPhase = ''
     runHook preCheck
 
-    cp -r ${./../test} test
-    bash test/output.sh ./pshash
+    cp -r ${./../test/output.sh} test.sh
+    bash ./test.sh ./pshash
 
     runHook postCheck
   '';
@@ -58,4 +50,4 @@ stdenv.mkDerivation {
     mainProgram = "pshash";
     platforms = platforms.linux;
   };
-}
+})

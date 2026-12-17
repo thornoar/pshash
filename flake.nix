@@ -12,11 +12,17 @@
         static-musl = import ./build (common-args // {
           pkgs = pkgs.pkgsMusl;
           ccFlags = "-static";
+          extraArgs = {
+            hardeningDisable = [ "pie" ];
+          };
         });
         static-glibc = import ./build (common-args // {
           inherit pkgs;
-          buildInputs = with pkgs; [ glibc.static ];
           ccFlags = "-static";
+          extraArgs = {
+            buildInputs = with pkgs; [ glibc.static ];
+            hardeningDisable = [ "pie" ];
+          };
         });
         dynamic = import ./build (common-args // {
           inherit pkgs;
