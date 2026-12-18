@@ -103,6 +103,13 @@ void print_error (int errcode) {
                 "| public keystring is too large",
             errmsg);
             break;
+        case PUBLIC_MALFORMED:
+            sprintf(msgbuf,
+                "could not parse the following public keystring:\n"
+                "> %s\n"
+                "| mpz_set_str returned a non-zero code",
+            errmsg);
+            break;
         case UNREC_LONG_OPT:
             sprintf(msgbuf, "unrecognized long option: `--%s`", errmsg);
             break;
@@ -162,9 +169,9 @@ void print_error (int errcode) {
                 "positional argument is too long (max %d chars): `%s`",
             (int)MAX_ARG_LEN, errmsg);
             break;
-        default:
-            sprintf(msgbuf, "unrecognized error code: %d", errcode);
-            break;
+        // default:
+        //     sprintf(msgbuf, "unrecognized error code: %d", errcode);
+        //     break;
     }
 
     fprintf(stderr, "Error: %s\n", msg);

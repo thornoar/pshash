@@ -15,28 +15,28 @@ const char syllables[2 * 256 + 1] =
 	"ugakazebiaizozukaaaveheyibipuzwuypudyiayeziqucybiiivixohuhydyryt"
 	"bkcfchclcmcsctfrgrhfjrksmgmsmtpdplpmprptrdsqsttbdbkwbrcbcdcrdrfm";
 
-const char public_chars[32+1]   = "abcdefghijklmnopqrstuvwxyz%.:/#@";
-const char base_32_digits[32+1] = "0123456789abcdefghijklmnopqrstuv";
+const char public_chars[32+1]   = "abcdefghijklmnopqrstuvwxyz.:/#@";
+const char base_32_digits[32+1] = "123456789abcdefghijklmnopqrstuv";
 
 const char public_to_base32[128] =
 {
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0, // <- first 32 ASCII codes are not printable
-    0,0,0,'u',0,'q',0,0,0,0,0,0,0,0,'r','t',0,0,0,0,0,0,0,0,0,0,'s',0,0,0,0,0,
+    0,0,0,'u',0,0,0,0,0,0,0,0,0,0,'s','t',0,0,0,0,0,0,0,0,0,0,'r',0,0,0,0,0,
     'v',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
     0, // <- position 96, after which we have 'a', 'b', ...
-    '0','1','2','3','4','5','6','7','8','9', // <- first 10 letters map to digits. last position -- 106
-    'a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p', // <- next 16 letters map to 'a' through `p`. last position -- 122
+    '1','2','3','4','5','6','7','8','9', // <- first 9 letters map to digits. last position -- 105
+    'a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q', // <- next 16 letters map to 'a' through `p`. last position -- 122
     0,0,0,0,0,
 };
 
 const char base32_to_public[128] =
 {
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0, // <- first 32 ASCII codes are not printable
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0, // <- position 47
-    'a','b','c','d','e','f','g','h','i','j',0,0,0,0,0,0, // <- position 63
+    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0, // <- position 48
+    'a','b','c','d','e','f','g','h','i',0,0,0,0,0,0, // <- position 63
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
     0, // <- position 96
-    'k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z','%','.',':','/','#','@',
+    'j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z','.',':','/','#','@',
     0,0,0,0,0,0,0,0,0,
 };
 
@@ -117,7 +117,7 @@ void show_key_mnemonic (char* to, const mpz_t key) {
 }
 
 int read_public_key (mpz_t to, const char* str, const mpz_t range) {
-    char buf[BIGNUM_MAX_CHARS];
+    char buf[BIGNUM_MAX_CHARS+1];
     num_t idx = 0;
 
     for (;;) {
@@ -128,7 +128,7 @@ int read_public_key (mpz_t to, const char* str, const mpz_t range) {
             copy_errbuf(errmsg, str);
             return PUBLIC_TOO_BIG;
         }
-        char digit = public_to_base32[str[idx]];
+        char digit = public_to_base32[(byte)str[idx]];
         if (digit == 0) {
             copy_errbuf(errmsg, str);
             erraux[0] = str[idx];
@@ -137,7 +137,10 @@ int read_public_key (mpz_t to, const char* str, const mpz_t range) {
         buf[idx++] = digit;
     }
 
-    mpz_set_str(to, buf, 32);
+    if (mpz_set_str(to, buf, 32) != 0) {
+        copy_errbuf(errmsg, str);
+        return PUBLIC_MALFORMED;
+    }
     mpz_mod(to, to, range);
 
     return 0;
@@ -201,7 +204,7 @@ void show_public_key (char* to, const mpz_t key) {
     char* ptr = to;
     for (;;) {
         if (*ptr == '\0') break;
-        *ptr = base32_to_public[*ptr];
+        *ptr = base32_to_public[(byte)*ptr];
         ptr++;
     }
 
