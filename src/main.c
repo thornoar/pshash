@@ -20,11 +20,10 @@ int main (int argc, char** argv) {
         mpz_new(k_enc); assert(encrypt_number(k_enc, range, p, k, 0));
         char pwd[MAX_SRC_SIZE];
         select_password(pwd, config, k_enc);
-        int print_res = printf("%s\n", pwd) < 0 ? PRINT_FAILURE : 0;
         mpz_clear(range); mpz_clear(p); mpz_clear(k); mpz_clear(k_enc);
-        return print_res;
+        CHECK_PRINT(printf("%s\n", pwd));
     } else if (mode == PRINT_HELP) {
-        if (printf("%s", help_msg) < 0) { return PRINT_FAILURE; }
+        CHECK_PRINT(printf("%s", help_msg));
     }
 
     // TODO

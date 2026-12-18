@@ -8,11 +8,9 @@ typedef enum error_code {
     PRINT_FAILURE = 1,
     BLAKE2_FAILURE,
     RANDOM_FAILURE,
-    PRIVATE_NULLPTR,
     MNEMO_UNREC,
     MNEMO_UNFIN,
     MNEMO_TOO_BIG,
-    PUBLIC_NULLPTR,
     PUBLIC_UNREC_CHAR,
     PUBLIC_TOO_BIG,
     PUBLIC_MALFORMED,
@@ -36,6 +34,9 @@ typedef enum error_code {
     ARG_TOO_LONG,
     TERMINAL_FAILURE,
 } error_code;
+
+// Return PRINT_FAILURE from the calling function if a printf-family call fails.
+#define CHECK_PRINT(expr) do { if ((expr) < 0) { return PRINT_FAILURE; } } while (0)
 
 extern char errmsg[ERROR_MSG_LEN];
 extern char erraux[ERROR_MSG_LEN];

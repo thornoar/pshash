@@ -57,63 +57,49 @@ static int read_string (char* to, bool show) {
     const int esc = 27;
 
     for (;;) {
-        if (cc >= MAX_ARG_LEN) break;
+        if (cc >= MAX_ARG_LEN) {
+            copy_errbuf(errmsg, to);
+            return ARG_TOO_LONG;
+        }
         if (!plain_opt && interactive && !show) {
-            if (fprintf(stderr, "[%03d]", cc) < 0) {
-                to[cc] = '\0';
-                return PRINT_FAILURE;
-            }
+            CHECK_PRINT(fprintf(stderr, "[%03d]", cc));
         }
         int cur = getchar();
 
-        while ((cc == 0 && cur == del) || cur == esc){
-            cur = getchar();
-        }
+        while ((cc == 0 && cur == del) || cur == esc) cur = getchar();
 
         if (!plain_opt && interactive && !show) {
-            if (fprintf(stderr, "\b\b\b\b\b") < 0) {
-                to[cc] = '\0';
-                return PRINT_FAILURE;
-            }
+            CHECK_PRINT(fprintf(stderr, "\b\b\b\b\b"));
         }
 
-        if (cur == EOF) {
-            break;
-        }
+        if (cur == EOF) break;
         if (cur == del) {
             if (cc > 0) {
                 if (show && interactive) {
-                    if (fprintf(stderr, "\b \b") < 0) {
-                        to[cc] = '\0';
-                        return PRINT_FAILURE;
-                    }
+                    CHECK_PRINT(fprintf(stderr, "\b \b"));
                 }
                 cc--;
             }
             continue;
         }
-        if (cur == '\n' || cur == '\r') {
-            break;
-        }
+        if (cur == '\n' || cur == '\r') break;
 
         if (show && interactive) {
-            if (fprintf(stderr, "%c", cur) < 0) {
-                to[cc] = '\0';
-                return PRINT_FAILURE;
-            }
+            CHECK_PRINT(fprintf(stderr, "%c", cur));
         }
         to[cc++] = (char)cur;
     }
 
     to[cc] = '\0';
-    if (interactive && fprintf(stderr, "\n") < 0) {
-        return PRINT_FAILURE;
+    if (interactive) {
+        CHECK_PRINT(fprintf(stderr, "\n"));
     }
     return 0;
 }
 
 int read_arg (char* to, num_t argidx, operation_mode mode) {
     bool secret = false;
+    bool display = !plain_opt && interactive;
 
     switch (mode) {
         case ENTER_LOOP:
@@ -143,7 +129,7 @@ int read_arg (char* to, num_t argidx, operation_mode mode) {
     }
 
     char* prompt = "";
-    if (!plain_opt && interactive) switch (mode) {
+    if (display) switch (mode) {
         case ENTER_LOOP: prompt = "SECRET KEY: "; break;
         case GEN_SPELL: prompt = "NUMERIC KEY: "; break;
         case GEN_NUM: prompt = "MNEMONIC KEY: "; break;
@@ -199,7 +185,7 @@ int read_arg (char* to, num_t argidx, operation_mode mode) {
 
 
     char* repeat_prompt = "                (repeat): ";
-    if (!plain_opt && interactive) {
+    if (display) {
         repeat_prompt += 26 - strlen(prompt);
     }
 
@@ -208,24 +194,22 @@ int read_arg (char* to, num_t argidx, operation_mode mode) {
     if (repeat_opt) {
         char buf[MAX_ARG_LEN+1];
         for (;;) {
-            if (!plain_opt && interactive) {
-                if (fprintf(stderr, "%s", prompt) < 0) { return PRINT_FAILURE; }
+            if (display) {
+                CHECK_PRINT(fprintf(stderr, "%s", prompt));
             }
             if ((res = read_string(to, cur_show)) != 0) { return res; }
-            if (!plain_opt && interactive) {
-                if (fprintf(stderr, "%s", repeat_prompt) < 0) { return PRINT_FAILURE; }
+            if (display) {
+                CHECK_PRINT(fprintf(stderr, "%s", repeat_prompt));
             }
             if ((res = read_string(buf, cur_show)) != 0) { return res; }
             if (!strcmp(to, buf)) break;
-            if (!plain_opt && interactive) {
-                if (fprintf(stderr, "Inputs do not match. Try again.\n") < 0) {
-                    return PRINT_FAILURE;
-                }
+            if (display) {
+                CHECK_PRINT(fprintf(stderr, "Inputs do not match. Try again.\n"));
             }
         }
     } else {
-        if (!plain_opt && interactive) {
-            if (fprintf(stderr, "%s", prompt) < 0) { return PRINT_FAILURE; }
+        if (display) {
+            CHECK_PRINT(fprintf(stderr, "%s", prompt));
         }
         if ((res = read_string(to, cur_show)) != 0) { return res; }
     }
@@ -369,7 +353,10 @@ static int parse_args_internal (operation_mode* mode, int argc, char** argv) {
                 int err_code = 0;
                 if (*first_invalid != '\0') { err_code = PATCH_PARSE_ERROR; }
                 else if (tmp < 0) { err_code = PATCH_NEGATIVE_NUMBER; }
-                else if (tmp == LONG_MAX && errno == ERANGE) { err_code = PATCH_OVERFLOW; }
+                else {
+                    errno = 0;
+                    if (tmp == LONG_MAX && errno == ERANGE) { err_code = PATCH_OVERFLOW; }
+                }
                 if (err_code > 0) {
                     copy_errbuf(errmsg, opt_arg);
                     return err_code;
@@ -420,10 +407,10 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
     bool term_modified = false;
 
     interactive = isatty(STDIN_FILENO) ? true : false;
+    if (interactive && tcgetattr(STDIN_FILENO, &old_ts) != 0) {
+        return TERMINAL_FAILURE;
+    }
     if (interactive) {
-        if (tcgetattr(STDIN_FILENO, &old_ts) != 0) {
-            return TERMINAL_FAILURE;
-        }
         struct termios temp_ts = old_ts;
         temp_ts.c_lflag &= (~ICANON & ~ECHO);
         if (tcsetattr(STDIN_FILENO, TCSANOW, &temp_ts) != 0) {
@@ -434,10 +421,8 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
 
     int res = parse_args_internal(mode, argc, argv);
 
-    if (term_modified) {
-        if (tcsetattr(STDIN_FILENO, TCSANOW, &old_ts) != 0 && res == 0) {
-            res = TERMINAL_FAILURE;
-        }
+    if (term_modified && tcsetattr(STDIN_FILENO, TCSANOW, &old_ts) != 0 && res == 0) {
+        res = TERMINAL_FAILURE;
     }
 
     return res;

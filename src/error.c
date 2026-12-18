@@ -183,9 +183,7 @@ int print_error (error_code errcode) {
             break;
     }
 
-    if (fprintf(stderr, "\n \e[31;1mError:\e[0m%s\n\n", msg) < 0) {
-        return PRINT_FAILURE;
-    }
+    CHECK_PRINT(fprintf(stderr, "\n \e[31;1mError:\e[0m%s\n\n", msg));
     return 0;
 }
 
