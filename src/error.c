@@ -55,45 +55,45 @@ void print_error (error_code errcode) {
     char* msg = msgbuf;
     switch (errcode) {
         case PRINT_FAILURE:
-            msg = "`printf` returned a non-zero code.";
+            msg = " `printf` returned a non-zero code.";
             break;
         case BLAKE2_FAILURE:
-            msg = "BLAKE2 hash function returned a non-zero code.";
+            msg = " BLAKE2 hash function returned a non-zero code.";
             break;
         case RANDOM_FAILURE:
-            msg = "random byte generation returned a non-zero code.";
+            msg = " random byte generation returned a non-zero code.";
             break;
         case PRIVATE_NULLPTR:
-            msg = "a NULL pointer was passed as a secret keystring.";
+            msg = " a NULL pointer was passed as a secret keystring.";
             break;
         case PUBLIC_NULLPTR:
-            msg = "a NULL pointer was passed as a public keystring.";
+            msg = " a NULL pointer was passed as a public keystring.";
             break;
         case MISSING_SHORT_OPT:
-            msg = "a single dash must be followed by a character.";
+            msg = " a single dash must be followed by a character.";
             break;
         case MNEMO_UNREC:
             sprintf(msgbuf,
-                "\n\e[33m|\e[0m Could not parse the following secret keystring:\n"
-                "\e[33m|>\e[0m `%s`\n"
-                "\e[33m|\e[0m It is not a valid integer literal.\n"
-                "\e[33m|\e[0m Unrecognized mnemonic syllable: `%c%c`.",
+                "\n \e[33m|\e[0m Could not parse the following secret keystring:\n"
+                " \e[33m|>\e[0m `%s`\n"
+                " \e[33m|\e[0m It is not a valid integer literal.\n"
+                " \e[33m|\e[0m Unrecognized mnemonic syllable: `%c%c`.",
             errmsg, erraux[0], erraux[1]);
             break;
         case MNEMO_UNFIN:
             sprintf(msgbuf,
-                "\n\e[33m|\e[0m Could not parse the following secret keystring:\n"
-                "\e[33m|>\e[0m `%s`\n"
-                "\e[33m|\e[0m It is not a valid integer literal.\n"
-                "\e[33m|\e[0m Expected a character after `%c` to complete a mnemonic incantation.",
+                "\n \e[33m|\e[0m Could not parse the following secret keystring:\n"
+                " \e[33m|>\e[0m `%s`\n"
+                " \e[33m|\e[0m It is not a valid integer literal.\n"
+                " \e[33m|\e[0m Expected a character after `%c` to complete a mnemonic incantation.",
             errmsg, erraux[0]);
             break;
         case MNEMO_TOO_BIG:
             sprintf(msgbuf,
-                "\n\e[33m|\e[0m Could not parse the following secret keystring:\n"
-                "\e[33m|>\e[0m `%s`\n"
-                "\e[33m|\e[0m It is not a valid integer literal.\n"
-                "\e[33m|\e[0m As a mnemonic incantation it is too large.",
+                "\n \e[33m|\e[0m Could not parse the following secret keystring:\n"
+                " \e[33m|>\e[0m `%s`\n"
+                " \e[33m|\e[0m It is not a valid integer literal.\n"
+                " \e[33m|\e[0m As a mnemonic incantation it is too large.",
             errmsg);
             break;
         case PUBLIC_UNREC_CHAR:
@@ -106,81 +106,81 @@ void print_error (error_code errcode) {
             break;
         case PUBLIC_TOO_BIG:
             sprintf(msgbuf,
-                "\n\e[33m|\e[0m Could not parse the following public keystring:\n"
-                "\e[33m|>\e[0m `%s`\n"
-                "\e[33m|\e[0m Public keystring is too large.",
+                "\n \e[33m|\e[0m Could not parse the following public keystring:\n"
+                " \e[33m|>\e[0m `%s`\n"
+                " \e[33m|\e[0m Public keystring is too large.",
             errmsg);
             break;
         case PUBLIC_MALFORMED:
             sprintf(msgbuf,
-                "\n\e[33m|\e[0m Could not parse the following public keystring:\n"
-                "\e[33m|>\e[0m `%s`\n"
-                "\e[33m|\e[0m The keystring is not a valid base-32 number.",
+                "\n \e[33m|\e[0m Could not parse the following public keystring:\n"
+                " \e[33m|>\e[0m `%s`\n"
+                " \e[33m|\e[0m The keystring is not a valid base-32 number.",
             errmsg);
             break;
         case POS_ARG_COUNT_OVERFLOW:
             sprintf(msgbuf,
-                "\n\e[33m|\e[0m Unexpected positional argument: `%s`.\n"
-                "\e[33m|\e[0m The maximum number of positional arguments is %d.",
+                "\n \e[33m|\e[0m Unexpected positional argument: `%s`.\n"
+                " \e[33m|\e[0m The maximum number of positional arguments is %d.",
             errmsg, MAX_ARG_COUNT);
             break;
         case EXTRA_POS_ARG:
             sprintf(msgbuf,
-                "\n\e[33m|\e[0m Unexpected positional argument: `%s`.\n"
-                "\e[33m|\e[0m The selected mode (%s) requires at most %u arguments.",
+                "\n \e[33m|\e[0m Unexpected positional argument: `%s`.\n"
+                " \e[33m|\e[0m The selected mode (%s) requires at most %u arguments.",
             errmsg, mode_name(erraux[0]), (byte)erraux[1]);
             break;
         case ARG_TOO_LONG:
             sprintf(msgbuf,
-                "\n\e[33m|\e[0m Positional argument is too long (max %d chars):\n"
-                "\e[33m|>\e[0m `%s`",
+                "\n \e[33m|\e[0m Positional argument is too long (max %d chars):\n"
+                " \e[33m|>\e[0m `%s`",
             (int)MAX_ARG_LEN, errmsg);
             break;
         case UNREC_LONG_OPT:
-            sprintf(msgbuf, "unrecognized long option: `--%s`. See `pshash --help`.", errmsg);
+            sprintf(msgbuf, " unrecognized long option: `--%s`. See `pshash --help`.", errmsg);
             break;
         case UNREC_SHORT_OPT:
-            sprintf(msgbuf, "unrecognized short option: `-%c`. See `pshash --help`.", erraux[0]);
+            sprintf(msgbuf, " unrecognized short option: `-%c`. See `pshash --help`.", erraux[0]);
             break;
         case INVALID_SHORT_OPT:
-            sprintf(msgbuf, "invalid short option: `-%s`. See `pshash --help`.", errmsg);
+            sprintf(msgbuf, " invalid short option: `-%s`. See `pshash --help`.", errmsg);
             break;
         case MISSING_SHORT_OPT_ARG:
-            sprintf(msgbuf, "missing argument for the short option `-%c`.", erraux[0]);
+            sprintf(msgbuf, " missing argument for the short option `-%c`.", erraux[0]);
             break;
         case UNKNOWN_CONFIG_KEYWORD:
-            sprintf(msgbuf, "unrecognized config keyword: `%s`.", errmsg);
+            sprintf(msgbuf, " unrecognized config keyword: `%s`.", errmsg);
             break;
         case SPEC_TOO_MANY_NUMBERS:
-            sprintf(msgbuf, "too many numbers in spec `%s` (expected 4).", errmsg);
+            sprintf(msgbuf, " too many numbers in spec `%s` (expected 4).", errmsg);
             break;
         case SPEC_TOO_FEW_NUMBERS:
-            sprintf(msgbuf, "too few numbers in spec `%s` (expected 4).", errmsg);
+            sprintf(msgbuf, " too few numbers in spec `%s` (expected 4).", errmsg);
             break;
         case SPEC_PARSE_ERROR:
-            sprintf(msgbuf, "could not parse number `%s` in spec `%s`.", erraux, errmsg);
+            sprintf(msgbuf, " could not parse number `%s` in spec `%s`.", erraux, errmsg);
             break;
         case SPEC_EMPTY_NUMBER:
-            sprintf(msgbuf, "expected a number in spec `%s`, found an empty string.", errmsg);
+            sprintf(msgbuf, " expected a number in spec `%s`, found an empty string.", errmsg);
             break;
         case SPEC_NEGATIVE_NUMBER:
-            sprintf(msgbuf, "negative number `%s` in spec `%s`.", erraux, errmsg);
+            sprintf(msgbuf, " negative number `%s` in spec `%s`.", erraux, errmsg);
             break;
         case SPEC_NUMBER_OVERFLOW:
-            sprintf(msgbuf, "number `%s` in spec `%s` exceeds source length.", erraux, errmsg);
+            sprintf(msgbuf, " number `%s` in spec `%s` exceeds source length.", erraux, errmsg);
             break;
         case PATCH_PARSE_ERROR:
-            sprintf(msgbuf, "could not parse patch value: `%s`.", errmsg);
+            sprintf(msgbuf, " could not parse patch value: `%s`.", errmsg);
             break;
         case PATCH_NEGATIVE_NUMBER:
-            sprintf(msgbuf, "patch value must not be negative: found `%s`.", errmsg);
+            sprintf(msgbuf, " patch value must not be negative: found `%s`.", errmsg);
             break;
         case PATCH_OVERFLOW:
-            sprintf(msgbuf, "patch value out of bounds: `%s`.", errmsg);
+            sprintf(msgbuf, " patch value out of bounds: `%s`.", errmsg);
             break;
     }
 
-    fprintf(stderr, "\n \e[31;1mError:\e[0m %s\n\n", msg);
+    fprintf(stderr, "\n \e[31;1mError:\e[0m%s\n\n", msg);
 }
 
 // void halt (int errcode) {
