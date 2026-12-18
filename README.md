@@ -17,6 +17,8 @@ Apart from this main function, `pshash` offers auxiliary services. In particular
 
 ## Key Parsing
 
-The public key can contain the following 32 characters: "abcdefghijklmnopqrstuvwxyz%.:/#@". Every string consisting of these characters can therefore be considered a number in base 32. The first character is the least significant.
+The public key $p$ can contain the following 32 characters: "abcdefghijklmnopqrstuvwxyz%.:/#@". Every string consisting of these characters can therefore be considered a number in base 32. The first character is the least significant.
+
+The secret key $k$ can be entered as a regular decimal number, or a _mnemonic incantation._ The `pshash` program specifies 256 commonly used English 2-letter combinations (digrams), like `an` or `ti` or `gr`. A sequence consisting of these combinations can therefore be considered a number in base 256, each combination containing one byte of information. Such a sequence is parsed into a number, with the first digram being the least significant.
 
 ## Source Configurations
