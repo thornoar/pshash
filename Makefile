@@ -9,9 +9,9 @@ OBJS := $(SRCS:src/%.c=target/obj/%.o)
 DEPS := $(OBJS:.o=.d)
 BIN := target/bin/pshash
 
-.PHONY: all clean
+.PHONY: all clean test
 
-all: $(BIN)
+all: test
 
 $(BIN): $(OBJS)
 	@mkdir -p $(@D)
@@ -20,6 +20,9 @@ $(BIN): $(OBJS)
 target/obj/%.o: src/%.c
 	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c -o $@ $<
+
+test: $(BIN)
+	./test/main.sh $(BIN)
 
 clean:
 	rm -rf target
