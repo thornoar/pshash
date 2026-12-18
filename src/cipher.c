@@ -52,15 +52,15 @@ int encrypt_number(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k, in
     size_t half_bytesize;
     mpz_fdiv_qr(r, l, m, a);
 
-    byte round_prf_result[PRF_OUTLEN] = {};
+    byte round_prf_result[BLAKE2_OUT_BYTESIZE] = {};
     do {
         if (decipher) {
             byte* cur_key_ptr = round_key_bytes + (NUM_ROUNDS - 1) * KEY_BYTESIZE;
             for (int i = NUM_ROUNDS - 1; i >= 0; i--) {
                 mpz_export(half_bytes, &half_bytesize, -1, 1, 0, 0, l);
-                if (blake2b(round_prf_result, PRF_OUTLEN, half_bytes, half_bytesize, cur_key_ptr, KEY_BYTESIZE))
+                if (blake2b(round_prf_result, BLAKE2_OUT_BYTESIZE, half_bytes, half_bytesize, cur_key_ptr, KEY_BYTESIZE))
                 { return BLAKE2_FAILURE; }
-                mpz_import(to, PRF_OUTLEN, -1, 1, 0, 0, round_prf_result);
+                mpz_import(to, BLAKE2_OUT_BYTESIZE, -1, 1, 0, 0, round_prf_result);
                 mpz_sub(to, r, to);
                 mpz_mod(to, to, a);
                 mpz_set(r, l);
@@ -71,9 +71,9 @@ int encrypt_number(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k, in
             byte* cur_key_ptr = round_key_bytes;
             for (int i = 0; i < NUM_ROUNDS; i++) {
                 mpz_export(half_bytes, &half_bytesize, -1, 1, 0, 0, r);
-                if (blake2b(round_prf_result, PRF_OUTLEN, half_bytes, half_bytesize, cur_key_ptr, KEY_BYTESIZE))
+                if (blake2b(round_prf_result, BLAKE2_OUT_BYTESIZE, half_bytes, half_bytesize, cur_key_ptr, KEY_BYTESIZE))
                 { return BLAKE2_FAILURE; }
-                mpz_import(to, PRF_OUTLEN, -1, 1, 0, 0, round_prf_result);
+                mpz_import(to, BLAKE2_OUT_BYTESIZE, -1, 1, 0, 0, round_prf_result);
                 mpz_add(to, to, l);
                 mpz_mod(to, to, a);
                 mpz_swap(l, r);

@@ -5,7 +5,7 @@
 
 #define NUM_ROUNDS 32
 #define KEY_BYTESIZE 64
-#define PRF_OUTLEN 64
+#define BLAKE2_OUT_BYTESIZE 64
 
 // Assuming that `m` and `k` are in range [0, range-1],
 // encrypt the message `m` with key `k` and place the result in `to`,
