@@ -34,6 +34,7 @@ typedef enum error_code {
     POS_ARG_COUNT_OVERFLOW,
     EXTRA_POS_ARG,
     ARG_TOO_LONG,
+    TERMINAL_FAILURE,
 } error_code;
 
 extern char errmsg[ERROR_MSG_LEN];
@@ -44,7 +45,8 @@ extern char erraux[ERROR_MSG_LEN];
 void copy_errbuf(char* dst, const char* src);
 
 // Print an error message corresponding to `errcode`.
-void print_error (error_code errcode);
+// Returns PRINT_FAILURE if printing to stderr fails, 0 otherwise.
+int print_error (error_code errcode);
 
 // // Print an error message and terminate the process.
 // void halt (int errcode);

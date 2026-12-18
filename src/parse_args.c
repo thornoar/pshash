@@ -16,6 +16,10 @@ static source custom_srcs[] = {
 };
 static configuration custom_config[1] = {{ custom_srcs, 4 }};
 
+// Set according to whether stdin is a terminal. Non-interactive input skips
+// terminal setup and the prompt/echo output meant for a human at a TTY.
+static bool interactive = true;
+
 static num_t pos_arg_count (operation_mode mode) {
     switch (mode) {
         case PRINT_HELP:
@@ -47,28 +51,43 @@ static num_t pos_arg_count (operation_mode mode) {
     return 0;
 }
 
-static void read_string (char* to, bool show) {
+static int read_string (char* to, bool show) {
     num_t cc = 0;
     const int del = 127;
     const int esc = 27;
 
     for (;;) {
         if (cc >= MAX_ARG_LEN) break;
-        if (!plain_opt && !show) fprintf(stderr, "[%03d]", cc);
+        if (!plain_opt && interactive && !show) {
+            if (fprintf(stderr, "[%03d]", cc) < 0) {
+                to[cc] = '\0';
+                return PRINT_FAILURE;
+            }
+        }
         int cur = getchar();
 
         while ((cc == 0 && cur == del) || cur == esc){
             cur = getchar();
         }
 
-        if (!plain_opt && !show) fprintf(stderr, "\b\b\b\b\b");
+        if (!plain_opt && interactive && !show) {
+            if (fprintf(stderr, "\b\b\b\b\b") < 0) {
+                to[cc] = '\0';
+                return PRINT_FAILURE;
+            }
+        }
 
         if (cur == EOF) {
             break;
         }
         if (cur == del) {
             if (cc > 0) {
-                if (show) fprintf(stderr, "\b \b");
+                if (show && interactive) {
+                    if (fprintf(stderr, "\b \b") < 0) {
+                        to[cc] = '\0';
+                        return PRINT_FAILURE;
+                    }
+                }
                 cc--;
             }
             continue;
@@ -77,15 +96,23 @@ static void read_string (char* to, bool show) {
             break;
         }
 
-        if (show) fprintf(stderr, "%c", cur);
+        if (show && interactive) {
+            if (fprintf(stderr, "%c", cur) < 0) {
+                to[cc] = '\0';
+                return PRINT_FAILURE;
+            }
+        }
         to[cc++] = (char)cur;
     }
 
     to[cc] = '\0';
-    fprintf(stderr, "\n");
+    if (interactive && fprintf(stderr, "\n") < 0) {
+        return PRINT_FAILURE;
+    }
+    return 0;
 }
 
-void read_arg (char* to, num_t argidx, operation_mode mode) {
+int read_arg (char* to, num_t argidx, operation_mode mode) {
     bool secret = false;
 
     switch (mode) {
@@ -113,11 +140,10 @@ void read_arg (char* to, num_t argidx, operation_mode mode) {
         case PRINT_CONFIG:
         case GEN_KEY:
             break;
-        // default: break;
     }
 
     char* prompt = "";
-    if (!plain_opt) switch (mode) {
+    if (!plain_opt && interactive) switch (mode) {
         case ENTER_LOOP: prompt = "SECRET KEY: "; break;
         case GEN_SPELL: prompt = "NUMERIC KEY: "; break;
         case GEN_NUM: prompt = "MNEMONIC KEY: "; break;
@@ -173,25 +199,37 @@ void read_arg (char* to, num_t argidx, operation_mode mode) {
 
 
     char* repeat_prompt = "                (repeat): ";
-    if (!plain_opt) {
+    if (!plain_opt && interactive) {
         repeat_prompt += 26 - strlen(prompt);
     }
 
+    int res;
     bool cur_show = show_opt || (!secret);
     if (repeat_opt) {
         char buf[MAX_ARG_LEN+1];
         for (;;) {
-            if (!plain_opt) fprintf(stderr, "%s", prompt);
-            read_string(to, cur_show);
-            if (!plain_opt) fprintf(stderr, "%s", repeat_prompt);
-            read_string(buf, cur_show);
+            if (!plain_opt && interactive) {
+                if (fprintf(stderr, "%s", prompt) < 0) { return PRINT_FAILURE; }
+            }
+            if ((res = read_string(to, cur_show)) != 0) { return res; }
+            if (!plain_opt && interactive) {
+                if (fprintf(stderr, "%s", repeat_prompt) < 0) { return PRINT_FAILURE; }
+            }
+            if ((res = read_string(buf, cur_show)) != 0) { return res; }
             if (!strcmp(to, buf)) break;
-            if (!plain_opt) fprintf(stderr, "Inputs do not match. Try again.\n");
+            if (!plain_opt && interactive) {
+                if (fprintf(stderr, "Inputs do not match. Try again.\n") < 0) {
+                    return PRINT_FAILURE;
+                }
+            }
         }
     } else {
-        if (!plain_opt) fprintf(stderr, "%s", prompt);
-        read_string(to, cur_show);
+        if (!plain_opt && interactive) {
+            if (fprintf(stderr, "%s", prompt) < 0) { return PRINT_FAILURE; }
+        }
+        if ((res = read_string(to, cur_show)) != 0) { return res; }
     }
+    return 0;
 }
 
 static int parse_args_internal (operation_mode* mode, int argc, char** argv) {
@@ -369,7 +407,8 @@ static int parse_args_internal (operation_mode* mode, int argc, char** argv) {
     }
 
     while (argidx < cur_arg_count) {
-        read_arg(args[argidx], argidx, *mode);
+        int res = read_arg(args[argidx], argidx, *mode);
+        if (res != 0) { return res; }
         argidx++;
     }
 
@@ -377,15 +416,29 @@ static int parse_args_internal (operation_mode* mode, int argc, char** argv) {
 }
 
 int parse_args (operation_mode* mode, int argc, char** argv) {
-    struct termios old_ts, temp_ts;
-    tcgetattr(STDIN_FILENO, &old_ts);
-    temp_ts = old_ts;
-    temp_ts.c_lflag &= (~ICANON & ~ECHO);
-    tcsetattr(STDIN_FILENO, TCSANOW, &temp_ts);
+    struct termios old_ts;
+    bool term_modified = false;
+
+    interactive = isatty(STDIN_FILENO) ? true : false;
+    if (interactive) {
+        if (tcgetattr(STDIN_FILENO, &old_ts) != 0) {
+            return TERMINAL_FAILURE;
+        }
+        struct termios temp_ts = old_ts;
+        temp_ts.c_lflag &= (~ICANON & ~ECHO);
+        if (tcsetattr(STDIN_FILENO, TCSANOW, &temp_ts) != 0) {
+            return TERMINAL_FAILURE;
+        }
+        term_modified = true;
+    }
 
     int res = parse_args_internal(mode, argc, argv);
 
-    tcsetattr(STDIN_FILENO, TCSANOW, &old_ts);
+    if (term_modified) {
+        if (tcsetattr(STDIN_FILENO, TCSANOW, &old_ts) != 0 && res == 0) {
+            res = TERMINAL_FAILURE;
+        }
+    }
 
     return res;
 }

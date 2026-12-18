@@ -50,7 +50,7 @@ static char* mode_name (operation_mode mode) {
     return "unhandled";
 }
 
-void print_error (error_code errcode) {
+int print_error (error_code errcode) {
     char msgbuf[512];
     char* msg = msgbuf;
     switch (errcode) {
@@ -178,9 +178,15 @@ void print_error (error_code errcode) {
         case PATCH_OVERFLOW:
             sprintf(msgbuf, " patch value out of bounds: `%s`.", errmsg);
             break;
+        case TERMINAL_FAILURE:
+            msg = " terminal settings could not be applied.";
+            break;
     }
 
-    fprintf(stderr, "\n \e[31;1mError:\e[0m%s\n\n", msg);
+    if (fprintf(stderr, "\n \e[31;1mError:\e[0m%s\n\n", msg) < 0) {
+        return PRINT_FAILURE;
+    }
+    return 0;
 }
 
 // void halt (int errcode) {
