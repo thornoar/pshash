@@ -74,7 +74,7 @@ void print_error (error_code errcode) {
             break;
         case MNEMO_UNREC:
             sprintf(msgbuf,
-                "could not parse the following secret keystring:\n"
+                "\n| could not parse the following secret keystring:\n"
                 "> `%s`\n"
                 "| it is not a valid integer literal\n"
                 "| unrecognized mnemonic syllable `%c%c`",
@@ -82,7 +82,7 @@ void print_error (error_code errcode) {
             break;
         case MNEMO_UNFIN:
             sprintf(msgbuf,
-                "could not parse the following secret keystring:\n"
+                "\n| could not parse the following secret keystring:\n"
                 "> `%s`\n"
                 "| it is not a valid integer literal\n"
                 "| expected a character after `%c` to complete a mnemonic incantation",
@@ -90,7 +90,7 @@ void print_error (error_code errcode) {
             break;
         case MNEMO_TOO_BIG:
             sprintf(msgbuf,
-                "could not parse the following secret keystring:\n"
+                "\n| could not parse the following secret keystring:\n"
                 "> `%s`\n"
                 "| it is not a valid integer literal\n"
                 "| as a mnemonic incantation it is too large",
@@ -98,7 +98,7 @@ void print_error (error_code errcode) {
             break;
         case PUBLIC_UNREC_CHAR:
             sprintf(msgbuf,
-                "could not parse the following public keystring:\n"
+                "\n| could not parse the following public keystring:\n"
                 "> `%s`\n"
                 "| unrecognized character: `%c`. available characters:\n"
                 "> \"%s\"",
@@ -106,26 +106,44 @@ void print_error (error_code errcode) {
             break;
         case PUBLIC_TOO_BIG:
             sprintf(msgbuf,
-                "could not parse the following public keystring:\n"
+                "\n| could not parse the following public keystring:\n"
                 "> `%s`\n"
                 "| public keystring is too large",
             errmsg);
             break;
         case PUBLIC_MALFORMED:
             sprintf(msgbuf,
-                "could not parse the following public keystring:\n"
+                "\n| could not parse the following public keystring:\n"
                 "> `%s`\n"
                 "| mpz_set_str returned a non-zero code",
             errmsg);
             break;
+        case POS_ARG_COUNT_OVERFLOW:
+            sprintf(msgbuf,
+                "| unexpected positional argument: `%s`\n"
+                "| the maximum number of positional arguments is %d",
+            errmsg, MAX_ARG_COUNT);
+            break;
+        case EXTRA_POS_ARG:
+            sprintf(msgbuf,
+                "| unexpected positional argument: `%s`\n"
+                "| %s mode requires at most %u arguments",
+            errmsg, mode_name(erraux[0]), (byte)erraux[1]);
+            break;
+        case ARG_TOO_LONG:
+            sprintf(msgbuf,
+                "| positional argument is too long (max %d chars):\n"
+                "> `%s`",
+            (int)MAX_ARG_LEN, errmsg);
+            break;
         case UNREC_LONG_OPT:
-            sprintf(msgbuf, "unrecognized long option: `--%s`", errmsg);
+            sprintf(msgbuf, "unrecognized long option: `--%s`. See `pshash --help`", errmsg);
             break;
         case UNREC_SHORT_OPT:
-            sprintf(msgbuf, "unrecognized short option: `-%c`", erraux[0]);
+            sprintf(msgbuf, "unrecognized short option: `-%c`. See `pshash --help`", erraux[0]);
             break;
         case INVALID_SHORT_OPT:
-            sprintf(msgbuf, "invalid short option: `-%s`\n| all short options are single characters", errmsg);
+            sprintf(msgbuf, "invalid short option: `-%s`. See `pshash --help`", errmsg);
             break;
         case MISSING_SHORT_OPT_ARG:
             sprintf(msgbuf, "missing argument for the short option `-%c`", erraux[0]);
@@ -160,26 +178,9 @@ void print_error (error_code errcode) {
         case PATCH_OVERFLOW:
             sprintf(msgbuf, "patch value out of bounds: `%s`", errmsg);
             break;
-        case POS_ARG_COUNT_OVERFLOW:
-            sprintf(msgbuf,
-                "unexpected positional argument: `%s`\n"
-                "| the maximum number of positional arguments is %d",
-            errmsg, MAX_ARG_COUNT);
-            break;
-        case EXTRA_POS_ARG:
-            sprintf(msgbuf,
-                "unexpected positional argument: `%s`\n"
-                "| %s mode requires at most %u arguments",
-            errmsg, mode_name(erraux[0]), (byte)erraux[1]);
-            break;
-        case ARG_TOO_LONG:
-            sprintf(msgbuf,
-                "positional argument is too long (max %d chars): `%s`",
-            (int)MAX_ARG_LEN, errmsg);
-            break;
     }
 
-    fprintf(stderr, "\nError: %s\n\n", msg);
+    fprintf(stderr, "\n\e[31mError:\e[0m %s\n\n", msg);
 }
 
 // void halt (int errcode) {
