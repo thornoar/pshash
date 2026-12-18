@@ -74,66 +74,66 @@ void print_error (error_code errcode) {
             break;
         case MNEMO_UNREC:
             sprintf(msgbuf,
-                "\n\e[33m|\e[0m could not parse the following secret keystring:\n"
-                "\e[33m>\e[0m `%s`\n"
-                "\e[33m|\e[0m it is not a valid integer literal.\n"
-                "\e[33m|\e[0m unrecognized mnemonic syllable: `%c%c`.",
+                "\n\e[33m|\e[0m Could not parse the following secret keystring:\n"
+                "\e[33m|>\e[0m `%s`\n"
+                "\e[33m|\e[0m It is not a valid integer literal.\n"
+                "\e[33m|\e[0m Unrecognized mnemonic syllable: `%c%c`.",
             errmsg, erraux[0], erraux[1]);
             break;
         case MNEMO_UNFIN:
             sprintf(msgbuf,
-                "\n\e[33m|\e[0m could not parse the following secret keystring:\n"
-                "\e[33m>\e[0m `%s`\n"
-                "\e[33m|\e[0m it is not a valid integer literal.\n"
-                "\e[33m|\e[0m expected a character after `%c` to complete a mnemonic incantation.",
+                "\n\e[33m|\e[0m Could not parse the following secret keystring:\n"
+                "\e[33m|>\e[0m `%s`\n"
+                "\e[33m|\e[0m It is not a valid integer literal.\n"
+                "\e[33m|\e[0m Expected a character after `%c` to complete a mnemonic incantation.",
             errmsg, erraux[0]);
             break;
         case MNEMO_TOO_BIG:
             sprintf(msgbuf,
-                "\n\e[33m|\e[0m could not parse the following secret keystring:\n"
-                "\e[33m>\e[0m `%s`\n"
-                "\e[33m|\e[0m it is not a valid integer literal.\n"
-                "\e[33m|\e[0m as a mnemonic incantation it is too large.",
+                "\n\e[33m|\e[0m Could not parse the following secret keystring:\n"
+                "\e[33m|>\e[0m `%s`\n"
+                "\e[33m|\e[0m It is not a valid integer literal.\n"
+                "\e[33m|\e[0m As a mnemonic incantation it is too large.",
             errmsg);
             break;
         case PUBLIC_UNREC_CHAR:
             sprintf(msgbuf,
-                "\n\e[33m|\e[0m could not parse the following public keystring:\n"
-                "\e[33m>\e[0m `%s`\n"
-                "\e[33m|\e[0m unrecognized character: `%c`. available characters:\n"
-                "\e[33m>\e[0m \"%s\".",
+                "\n\e[33m|\e[0m Could not parse the following public keystring:\n"
+                "\e[33m|>\e[0m `%s`\n"
+                "\e[33m|\e[0m Unrecognized character: `%c`. Available characters:\n"
+                "\e[33m|>\e[0m \"%s\".",
             errmsg, erraux[0], public_chars);
             break;
         case PUBLIC_TOO_BIG:
             sprintf(msgbuf,
-                "\n\e[33m|\e[0m could not parse the following public keystring:\n"
-                "\e[33m>\e[0m `%s`\n"
-                "\e[33m|\e[0m public keystring is too large.",
+                "\n\e[33m|\e[0m Could not parse the following public keystring:\n"
+                "\e[33m|>\e[0m `%s`\n"
+                "\e[33m|\e[0m Public keystring is too large.",
             errmsg);
             break;
         case PUBLIC_MALFORMED:
             sprintf(msgbuf,
-                "\n\e[33m|\e[0m could not parse the following public keystring:\n"
-                "\e[33m>\e[0m `%s`\n"
-                "\e[33m|\e[0m mpz_set_str returned a non-zero code.",
+                "\n\e[33m|\e[0m Could not parse the following public keystring:\n"
+                "\e[33m|>\e[0m `%s`\n"
+                "\e[33m|\e[0m Mpz_set_str returned a non-zero code.",
             errmsg);
             break;
         case POS_ARG_COUNT_OVERFLOW:
             sprintf(msgbuf,
-                "\e[33m|\e[0m unexpected positional argument: `%s`.\n"
-                "\e[33m|\e[0m the maximum number of positional arguments is %d.",
+                "\e[33m|\e[0m Unexpected positional argument: `%s`.\n"
+                "\e[33m|\e[0m The maximum number of positional arguments is %d.",
             errmsg, MAX_ARG_COUNT);
             break;
         case EXTRA_POS_ARG:
             sprintf(msgbuf,
-                "\e[33m|\e[0m unexpected positional argument: `%s`.\n"
+                "\e[33m|\e[0m Unexpected positional argument: `%s`.\n"
                 "\e[33m|\e[0m %s mode requires at most %u arguments.",
             errmsg, mode_name(erraux[0]), (byte)erraux[1]);
             break;
         case ARG_TOO_LONG:
             sprintf(msgbuf,
-                "\e[33m|\e[0m positional argument is too long (max %d chars):\n"
-                "\e[33m>\e[0m `%s`.",
+                "\e[33m|\e[0m Positional argument is too long (max %d chars):\n"
+                "\e[33m|>\e[0m `%s`.",
             (int)MAX_ARG_LEN, errmsg);
             break;
         case UNREC_LONG_OPT:
