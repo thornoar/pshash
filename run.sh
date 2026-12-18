@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 if [[ "$1" = "nix" ]]; then
-    nix build . || exit 1
+    nix build . --quiet || exit 1
     ./result/bin/pshash "${@:2}"
 elif [[ "$1" = "make" ]]; then
     make || exit 1
