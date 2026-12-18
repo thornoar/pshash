@@ -63,12 +63,6 @@ int print_error (error_code errcode) {
         case RANDOM_FAILURE:
             msg = " random byte generation returned a non-zero code.";
             break;
-        case PRIVATE_NULLPTR:
-            msg = " a NULL pointer was passed as a secret keystring.";
-            break;
-        case PUBLIC_NULLPTR:
-            msg = " a NULL pointer was passed as a public keystring.";
-            break;
         case MISSING_SHORT_OPT:
             msg = " a single dash must be followed by a character.";
             break;
