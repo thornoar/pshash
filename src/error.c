@@ -34,15 +34,23 @@ static char* mode_name (operation_mode mode) {
         case GEN_SPELL: return "secret key conversion";
         case GEN_NUM: return "secret key conversion";
         case GEN_MOD: return "secret key reduction";
+        case SELECT: return "password selection";
+        case UNSELECT: return "selection reversal";
+        case BLAKE2_HASH: return "hash generation";
+        case PARSE_STRING: return "public keystring parsing";
+        case GEN_STRING: return "public keystring generation";
         case GEN_PASSWORD: return "password generation";
-        case ENCRYPT: return "encryption";
-        case DECRYPT: return "decryption";
+        case ENCRYPT_NUMBER: return "number encryption";
+        case DECRYPT_NUMBER: return "number decryption";
+        case GET_PUBLIC: return "public key retrieval";
+        case ENCRYPT: return "file encryption";
+        case DECRYPT: return "file decryption";
     }
 
     return "unhandled";
 }
 
-void print_error (int errcode) {
+void print_error (error_code errcode) {
     char msgbuf[512];
     char* msg = msgbuf;
     switch (errcode) {
@@ -67,7 +75,7 @@ void print_error (int errcode) {
         case MNEMO_UNREC:
             sprintf(msgbuf,
                 "could not parse the following secret keystring:\n"
-                "> %s\n"
+                "> `%s`\n"
                 "| it is not a valid integer literal\n"
                 "| unrecognized mnemonic syllable `%c%c`",
             errmsg, erraux[0], erraux[1]);
@@ -75,7 +83,7 @@ void print_error (int errcode) {
         case MNEMO_UNFIN:
             sprintf(msgbuf,
                 "could not parse the following secret keystring:\n"
-                "> %s\n"
+                "> `%s`\n"
                 "| it is not a valid integer literal\n"
                 "| expected a character after `%c` to complete a mnemonic incantation",
             errmsg, erraux[0]);
@@ -83,7 +91,7 @@ void print_error (int errcode) {
         case MNEMO_TOO_BIG:
             sprintf(msgbuf,
                 "could not parse the following secret keystring:\n"
-                "> %s\n"
+                "> `%s`\n"
                 "| it is not a valid integer literal\n"
                 "| as a mnemonic incantation it is too large",
             errmsg);
@@ -91,7 +99,7 @@ void print_error (int errcode) {
         case PUBLIC_UNREC_CHAR:
             sprintf(msgbuf,
                 "could not parse the following public keystring:\n"
-                "> %s\n"
+                "> `%s`\n"
                 "| unrecognized character: `%c`. available characters:\n"
                 "> \"%s\"",
             errmsg, erraux[0], public_chars);
@@ -99,14 +107,14 @@ void print_error (int errcode) {
         case PUBLIC_TOO_BIG:
             sprintf(msgbuf,
                 "could not parse the following public keystring:\n"
-                "> %s\n"
+                "> `%s`\n"
                 "| public keystring is too large",
             errmsg);
             break;
         case PUBLIC_MALFORMED:
             sprintf(msgbuf,
                 "could not parse the following public keystring:\n"
-                "> %s\n"
+                "> `%s`\n"
                 "| mpz_set_str returned a non-zero code",
             errmsg);
             break;
@@ -169,12 +177,9 @@ void print_error (int errcode) {
                 "positional argument is too long (max %d chars): `%s`",
             (int)MAX_ARG_LEN, errmsg);
             break;
-        // default:
-        //     sprintf(msgbuf, "unrecognized error code: %d", errcode);
-        //     break;
     }
 
-    fprintf(stderr, "Error: %s\n", msg);
+    fprintf(stderr, "\nError: %s\n\n", msg);
 }
 
 // void halt (int errcode) {
@@ -182,7 +187,7 @@ void print_error (int errcode) {
 //     exit(errcode);
 // }
 
-void assert (int errcode) {
+void assert (error_code errcode) {
     if (errcode > 0) {
         print_error(errcode);
         exit(errcode);

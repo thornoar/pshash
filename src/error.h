@@ -4,7 +4,7 @@
 #define ERROR_MSG_LEN 70
 #define ERROR_AUX_LEN 70
 
-enum error_code {
+typedef enum error_code {
     PRINT_FAILURE = 1,
     BLAKE2_FAILURE,
     RANDOM_FAILURE,
@@ -33,9 +33,8 @@ enum error_code {
     PATCH_OVERFLOW,
     POS_ARG_COUNT_OVERFLOW,
     EXTRA_POS_ARG,
-    NONEXISTENT_FILE,
     ARG_TOO_LONG,
-};
+} error_code;
 
 extern char errmsg[ERROR_MSG_LEN];
 extern char erraux[ERROR_MSG_LEN];
@@ -45,12 +44,12 @@ extern char erraux[ERROR_MSG_LEN];
 void copy_errbuf(char* dst, const char* src);
 
 // Print an error message corresponding to `errcode`.
-void print_error (int errcode);
+void print_error (error_code errcode);
 
 // // Print an error message and terminate the process.
 // void halt (int errcode);
 
 // Print an error message and terminate the process.
-void assert (int errcode);
+void assert (error_code errcode);
 
 #endif
