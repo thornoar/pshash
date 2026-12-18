@@ -98,10 +98,10 @@ void print_error (error_code errcode) {
             break;
         case PUBLIC_UNREC_CHAR:
             sprintf(msgbuf,
-                "\n\e[33m|\e[0m Could not parse the following public keystring:\n"
-                "\e[33m|>\e[0m `%s`\n"
-                "\e[33m|\e[0m Unrecognized character: `%c`. Available characters:\n"
-                "\e[33m|>\e[0m \"%s\".",
+                "\n \e[33m|\e[0m Could not parse the following public keystring:\n"
+                " \e[33m|>\e[0m `%s`\n"
+                " \e[33m|\e[0m Unrecognized character: `%c`. Available characters:\n"
+                " \e[33m|>\e[0m \"%s\"",
             errmsg, erraux[0], public_chars);
             break;
         case PUBLIC_TOO_BIG:
@@ -115,25 +115,25 @@ void print_error (error_code errcode) {
             sprintf(msgbuf,
                 "\n\e[33m|\e[0m Could not parse the following public keystring:\n"
                 "\e[33m|>\e[0m `%s`\n"
-                "\e[33m|\e[0m Mpz_set_str returned a non-zero code.",
+                "\e[33m|\e[0m The keystring is not a valid base-32 number.",
             errmsg);
             break;
         case POS_ARG_COUNT_OVERFLOW:
             sprintf(msgbuf,
-                "\e[33m|\e[0m Unexpected positional argument: `%s`.\n"
+                "\n\e[33m|\e[0m Unexpected positional argument: `%s`.\n"
                 "\e[33m|\e[0m The maximum number of positional arguments is %d.",
             errmsg, MAX_ARG_COUNT);
             break;
         case EXTRA_POS_ARG:
             sprintf(msgbuf,
-                "\e[33m|\e[0m Unexpected positional argument: `%s`.\n"
-                "\e[33m|\e[0m %s mode requires at most %u arguments.",
+                "\n\e[33m|\e[0m Unexpected positional argument: `%s`.\n"
+                "\e[33m|\e[0m The selected mode (%s) requires at most %u arguments.",
             errmsg, mode_name(erraux[0]), (byte)erraux[1]);
             break;
         case ARG_TOO_LONG:
             sprintf(msgbuf,
-                "\e[33m|\e[0m Positional argument is too long (max %d chars):\n"
-                "\e[33m|>\e[0m `%s`.",
+                "\n\e[33m|\e[0m Positional argument is too long (max %d chars):\n"
+                "\e[33m|>\e[0m `%s`",
             (int)MAX_ARG_LEN, errmsg);
             break;
         case UNREC_LONG_OPT:
@@ -180,7 +180,7 @@ void print_error (error_code errcode) {
             break;
     }
 
-    fprintf(stderr, "\n\e[31;1mError:\e[0m %s\n\n", msg);
+    fprintf(stderr, "\n \e[31;1mError:\e[0m %s\n\n", msg);
 }
 
 // void halt (int errcode) {
