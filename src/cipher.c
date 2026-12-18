@@ -11,25 +11,24 @@
 //   dst[size-1]             = count (the exported length)
 // Values are assumed to fit in at most KEY_MAX_BYTES, so the length fits in
 // one byte and never overlaps the exported bytes.
-static void export_padded(byte* dst, size_t dst_size, const mpz_t op) {
+static void export_padded(byte* dst, const mpz_t op) {
     size_t count;
     mpz_export(dst, &count, -1, 1, 0, 0, op);
-    if (count >= dst_size) return;
-    memset(dst + count, 0, dst_size - count);
-    dst[dst_size - 1] = (byte)count;
+    memset(dst + count, 0, KEY_BYTESIZE - count);
+    dst[KEY_BYTESIZE - 1] = (byte)count;
 }
 
 int encrypt_number(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k, int decipher) {
     // The secret key is the BLAKE2 key. Both k and range are assumed to fit in
     // KEY_MAX_BYTES < 64, so they fit in the BLAKE2b key restrictions
     byte key_bytes[KEY_BYTESIZE];
-    export_padded(key_bytes, KEY_BYTESIZE, k);
+    export_padded(key_bytes, k);
 
     // The range is bound into the round-key derivation as the initial message.
     // Subsequent messages are the concatenation of the range and the round keys
     // derived so far, so every round key depends on the cipher's domain.
     byte msg_bytes[KEY_BYTESIZE + NUM_ROUNDS * KEY_BYTESIZE];
-    export_padded(msg_bytes, KEY_BYTESIZE, range);
+    export_padded(msg_bytes, range);
     size_t msg_bytesize = KEY_BYTESIZE;
 
     // Deriving round keys to be used in the Feistel network
