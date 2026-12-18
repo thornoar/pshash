@@ -349,14 +349,12 @@ static int parse_args_internal (operation_mode* mode, int argc, char** argv) {
 
             if (*cur_arg == 'p') {
                 char* first_invalid;
+                errno = 0;
                 long tmp = strtol(opt_arg, &first_invalid, 10);
                 int err_code = 0;
                 if (*first_invalid != '\0') { err_code = PATCH_PARSE_ERROR; }
                 else if (tmp < 0) { err_code = PATCH_NEGATIVE_NUMBER; }
-                else {
-                    errno = 0;
-                    if (tmp == LONG_MAX && errno == ERANGE) { err_code = PATCH_OVERFLOW; }
-                }
+                else if (tmp == LONG_MAX && errno == ERANGE) { err_code = PATCH_OVERFLOW; }
                 if (err_code > 0) {
                     copy_errbuf(errmsg, opt_arg);
                     return err_code;
@@ -421,7 +419,8 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
 
     int res = parse_args_internal(mode, argc, argv);
 
-    if (term_modified && tcsetattr(STDIN_FILENO, TCSANOW, &old_ts) != 0 && res == 0) {
+    if (term_modified && tcsetattr(STDIN_FILENO, TCSANOW, &old_ts) != 0) {
+        if (res != 0) print_error(res);
         res = TERMINAL_FAILURE;
     }
 
