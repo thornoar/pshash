@@ -175,6 +175,9 @@ int print_error (error_code errcode) {
         case TERMINAL_FAILURE:
             msg = " terminal settings could not be applied.";
             break;
+        case READ_FAILURE:
+            msg = " failed to read from standard input.";
+            break;
     }
 
     CHECK_PRINT(fprintf(stderr, "\n \e[31;1mError:\e[0m%s\n\n", msg));

@@ -33,6 +33,7 @@ typedef enum error_code {
     EXTRA_POS_ARG,
     ARG_TOO_LONG,
     TERMINAL_FAILURE,
+    READ_FAILURE,
 } error_code;
 
 // Return PRINT_FAILURE from the calling function if a printf-family call fails.

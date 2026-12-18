@@ -45,6 +45,9 @@ run "$cmd a b c" 5                           # EXTRA_POS_ARG (26)
 long_arg=$(printf 'a%.0s' {1..2049})
 run "$cmd $long_arg" 5                       # ARG_TOO_LONG (27)
 
+# Stdin read error (redirect stdin from a directory to provoke a read error)
+run "$cmd < ." 3                             # READ_FAILURE (29)
+
 # Error codes that cannot currently be triggered through the CLI:
 #   BLAKE2_FAILURE   (2)  - blake2b only fails on invalid parameters, which never occur here.
 #   RANDOM_FAILURE   (3)  - random_key() is never called from main().

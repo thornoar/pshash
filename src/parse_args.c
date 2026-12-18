@@ -68,11 +68,14 @@ static int read_string (char* to, bool show) {
 
         while ((cc == 0 && cur == del) || cur == esc) cur = getchar();
 
+        if (cur == EOF) {
+            if (ferror(stdin)) { return READ_FAILURE; }
+            break;
+        }
+
         if (!plain_opt && interactive && !show) {
             CHECK_PRINT(fprintf(stderr, "\b\b\b\b\b"));
         }
-
-        if (cur == EOF) break;
         if (cur == del) {
             if (cc > 0) {
                 if (show && interactive) {
