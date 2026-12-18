@@ -15,14 +15,14 @@ const char syllables[2 * 256 + 1] =
 	"ugakazebiaizozukaaaveheyibipuzwuypudyiayeziqucybiiivixohuhydyryt"
 	"bkcfchclcmcsctfrgrhfjrksmgmsmtpdplpmprptrdsqsttbdbkwbrcbcdcrdrfm";
 
-const char public_chars[32+1]   = "abcdefghijklmnopqrstuvwxyz.:/#@";
-const char base_32_digits[32+1] = "123456789abcdefghijklmnopqrstuv";
+const char public_chars[32+1] = "\%abcdefghijklmnopqrstuvwxyz.:/@#";
+//               base 32 digits: "0123456789abcdefghijklmnopqrstuv";
 
 const char public_to_base32[128] =
 {
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0, // <- first 32 ASCII codes are not printable
-    0,0,0,'u',0,0,0,0,0,0,0,0,0,0,'s','t',0,0,0,0,0,0,0,0,0,0,'r',0,0,0,0,0,
-    'v',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+    0,0,0,'v',0,'0',0,0,0,0,0,0,0,0,'r','t',0,0,0,0,0,0,0,0,0,0,'s',0,0,0,0,0,
+    'u',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
     0, // <- position 96, after which we have 'a', 'b', ...
     '1','2','3','4','5','6','7','8','9', // <- first 9 letters map to digits. last position -- 105
     'a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q', // <- next 16 letters map to 'a' through `p`. last position -- 122
@@ -32,11 +32,11 @@ const char public_to_base32[128] =
 const char base32_to_public[128] =
 {
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0, // <- first 32 ASCII codes are not printable
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0, // <- position 48
-    'a','b','c','d','e','f','g','h','i',0,0,0,0,0,0, // <- position 63
+    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0, // <- position 47
+    '%','a','b','c','d','e','f','g','h','i',0,0,0,0,0,0, // <- position 63
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
     0, // <- position 96
-    'j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z','.',':','/','#','@',
+    'j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z','.',':','/','@','#',
     0,0,0,0,0,0,0,0,0,
 };
 
@@ -117,6 +117,11 @@ void show_key_mnemonic (char* to, const mpz_t key) {
 }
 
 int read_public_key (mpz_t to, const char* str, const mpz_t range) {
+    if (*str == '\0') {
+        mpz_set_ui(to, 0);
+        return 0;
+    }
+
     char buf[BIGNUM_MAX_CHARS+1];
     num_t idx = 0;
 
