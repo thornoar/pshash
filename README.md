@@ -13,6 +13,10 @@ Then the keys $p$ and $k$ are used to produce $k' = E(p, k)$, where $E : [N] \ti
 
 Finally, the number $k'$ is used to select a password $h$ from the currently used source configuration: $h = \mathcal{MC}(\mathfrak{L}, k')$, where $\mathcal{MC}$ is a decoding function that makes a password selection based on a key in $[N]$. The program then returns the string $h$.
 
+Apart from this main function, `pshash` offers auxiliary services. In particular, the program exposes every link in the above execution chain as a separate function. It can also encrypt files using the above construction in counter mode.
+
 ## Key Parsing
+
+The public key can contain the following 32 characters: "abcdefghijklmnopqrstuvwxyz%.:/#@". Every string consisting of these characters can therefore be considered a number in base 32. The first character is the least significant.
 
 ## Source Configurations

@@ -92,8 +92,8 @@ void print_error (int errcode) {
             sprintf(msgbuf,
                 "could not parse the following public keystring:\n"
                 "> %s\n"
-                "| unrecognized character: %c. available characters:\n"
-                "> %s",
+                "| unrecognized character: `%c`. available characters:\n"
+                "> \"%s\"",
             errmsg, erraux[0], public_chars);
             break;
         case PUBLIC_TOO_BIG:
