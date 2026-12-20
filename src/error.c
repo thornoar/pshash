@@ -198,7 +198,10 @@ int print_error (error_code errcode) {
             errmsg, erraux[0]);
             break;
         case CONFIG_FILE_OPEN_FAILURE:
-            sprintf(msgbuf, " could not open configuration file `%s`: %s.", errmsg, erraux);
+            sprintf(msgbuf,
+                "\n \e[33m|\e[0m Could not open configuration file `%s`:\n"
+                " \e[33m|>\e[0m %s",
+            errmsg, erraux);
             break;
         case CONFIG_FILE_READ_FAILURE:
             sprintf(msgbuf, " failed while reading configuration file `%s`.", errmsg);

@@ -2,10 +2,7 @@
 #define _OPERATION_STATE_H
 
 #include "selection.h"
-
-#define bool unsigned char
-#define true 1
-#define false 0
+#include "utils.h"
 
 // Maximum number of positional arguments; this is not an argv length limit.
 #define MAX_ARG_COUNT 3

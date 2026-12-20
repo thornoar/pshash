@@ -57,7 +57,7 @@ int main (int argc, char** argv) {
     } else if (mode == PRINT_CONFIG) {
         char* config_filepath = find_config_file();
         if (config_filepath == NULL) halt(CONFIG_NOT_FOUND);
-
+        assert(print_config_file(config_filepath));
     } else if (mode == ENTER_LOOP) {
     } else if (mode == GEN_KEY) {
     } else if (mode == GEN_SPELL) {

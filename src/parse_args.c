@@ -8,6 +8,7 @@
 #include <sys/stat.h>
 #include <termios.h>
 #include <unistd.h>
+#include <utils.h>
 
 #define set(i, ovr, var, value) \
     if ((ovr) || !modified[(i)]) { \
@@ -439,21 +440,6 @@ int parse_args (int argc, char** argv, bool ovr) {
     }
 
     return res;
-}
-
-static bool is_space (char c) {
-    return c == ' ' || c == '\t' || c == '\r' || c == '\n';
-}
-
-// Skip leading/trailing ASCII whitespace in-place. Returns the trimmed string.
-static char* trim (char* str) {
-    while (is_space(*str)) { str++; }
-    char* end = str + strlen(str);
-    while (end > str && is_space(end[-1])) {
-        end--;
-    }
-    *end = '\0';
-    return str;
 }
 
 // Parse the public-key list on the left of the colon. Returns 1 if `pubstr`

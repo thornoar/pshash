@@ -1,4 +1,5 @@
 #include <operation_state.h>
+#include <utils.h>
 
 char args[MAX_ARG_COUNT][MAX_ARG_LEN+1] = {};
 num_t num_args = 0;
