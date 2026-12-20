@@ -1,5 +1,6 @@
 #include <cipher.h>
 #include <integer/lib.h>
+#include <lib.h>
 #include <operation_state.h>
 #include <parse_args.h>
 #include <error.h>
@@ -12,14 +13,8 @@ int main (int argc, char** argv) {
     assert(parse_args(&mode, argc, argv));
 
     if (mode == GEN_PASSWORD) {
-        mpz_new(range); key_range(range, config);
-        mpz_new(p); assert(read_public_key(p, args[0], range));
-        mpz_new(k); assert(read_secret_key(k, args[1], range));
-        mpz_patch(k, range, patch);
-        mpz_new(k_enc); assert(encrypt_number(k_enc, range, p, k, 0));
         char pwd[MAX_SRC_SIZE];
-        select_password(pwd, config, k_enc);
-        mpz_clear(range); mpz_clear(p); mpz_clear(k); mpz_clear(k_enc);
+        assert(generate_password(pwd, args[0], args[1], patch, config));
         check_printf("%s\n", pwd);
     } else if (mode == GET_PUBLIC) {
         source cur_srcs[] = {
@@ -42,6 +37,7 @@ int main (int argc, char** argv) {
     } else if (mode == PRINT_VERSION) {
         check_printf(plain_opt ? "%s\n" : "The pshash hash-based password generator, version %s\n", version_str);
     } else if (mode == PRINT_STATS) {
+
     } else if (mode == PRINT_CONFIG) {
     } else if (mode == ENTER_LOOP) {
     } else if (mode == GEN_KEY) {

@@ -2,6 +2,7 @@
 #define _ERROR_H
 
 #include <stdio.h>
+#include "integer/lib.h"
 
 #define ERROR_MSG_LEN 70
 #define ERROR_AUX_LEN 70
@@ -43,6 +44,8 @@ typedef enum error_code {
 // Return PRINT_FAILURE from the calling function if a printf-family call fails.
 // #define CHECK_PRINT(expr) do { if ((expr) < 0) { return PRINT_FAILURE; } } while (0)
 
+#define check(expr, ...) do { int res = expr; if (res > 0) { mpz_clears(__VA_ARGS__, NULL); return res; } } while (0)
+
 #define check_printf(...) if (printf(__VA_ARGS__) < 0) { return PRINT_FAILURE; }
 #define check_fprintf(...) if (fprintf(__VA_ARGS__) < 0) { return PRINT_FAILURE; }
 
@@ -57,10 +60,8 @@ void copy_errbuf(char* dst, const char* src);
 // Returns PRINT_FAILURE if printing to stderr fails, 0 otherwise.
 int print_error (error_code errcode);
 
-// // Print an error message and terminate the process.
-// void halt (int errcode);
-
-// Print an error message and terminate the process.
-void assert (error_code errcode);
+// Check if `errcode` is greater than zero, in which case print an error
+// message and terminate the program
+void assert (int errcode);
 
 #endif

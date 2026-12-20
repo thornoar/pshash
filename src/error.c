@@ -200,12 +200,7 @@ int print_error (error_code errcode) {
     return 0;
 }
 
-// void halt (int errcode) {
-//     print_error(errcode);
-//     exit(errcode);
-// }
-
-void assert (error_code errcode) {
+void assert (int errcode) {
     if (errcode > 0) {
         print_error(errcode);
         exit(errcode);
