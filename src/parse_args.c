@@ -521,6 +521,7 @@ int parse_config_file_args (const char* pubstr, const char* filepath) {
         char* colon = strchr(content, ':');
         if (!colon) {
             copy_errbuf(errmsg, content);
+            copy_errbuf(erraux, filepath);
             fclose(file);
             return CONFIG_FILE_FORMAT_ERROR;
         }
@@ -529,6 +530,7 @@ int parse_config_file_args (const char* pubstr, const char* filepath) {
         int match = match_pubkeys(content, pubstr);
         if (match < 0) {
             copy_errbuf(errmsg, content);
+            copy_errbuf(erraux, filepath);
             fclose(file);
             return CONFIG_FILE_FORMAT_ERROR;
         }

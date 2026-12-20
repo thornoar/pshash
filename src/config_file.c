@@ -103,6 +103,7 @@ static int read_config_line (
 // `configured` to false for blank/comment lines. Returns an error code if the
 // line is malformed.
 static int split_config_line (
+    const char* filepath,
     char* content,
     char** keys,
     char** args,
@@ -114,6 +115,7 @@ static int split_config_line (
     char* colon = strchr(content, ':');
     if (colon == NULL) {
         copy_errbuf(errmsg, content);
+        copy_errbuf(erraux, filepath);
         return CONFIG_FILE_FORMAT_ERROR;
     }
     *colon = '\0';
@@ -122,6 +124,7 @@ static int split_config_line (
     *args = trim(colon + 1);
     if (**keys == '\0') {
         copy_errbuf(errmsg, content);
+        copy_errbuf(erraux, filepath);
         return CONFIG_FILE_FORMAT_ERROR;
     }
     *configured = true;
@@ -202,7 +205,7 @@ static int process_config_file (
         char* keys = NULL;
         char* args = NULL;
         bool configured;
-        res = split_config_line(content, &keys, &args, &configured);
+        res = split_config_line(filepath, content, &keys, &args, &configured);
         if (res != 0) {
             copy_errbuf(errmsg, line);
             return res;
@@ -218,6 +221,7 @@ static int process_config_file (
             char* key;
             if (!next_config_key(&cursor, &key)) {
                 copy_errbuf(errmsg, line);
+                copy_errbuf(erraux, filepath);
                 return CONFIG_FILE_FORMAT_ERROR;
             }
 

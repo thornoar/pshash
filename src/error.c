@@ -210,8 +210,9 @@ int print_error (error_code errcode) {
             sprintf(msgbuf,
                 "\n \e[33m|\e[0m Malformed configuration file line:\n"
                 " \e[33m|>\e[0m `%s`\n"
-                " \e[33m|\e[0m Expected `PUBLIC_1, PUBLIC_2, ... : ARGS`.",
-            errmsg);
+                " \e[33m|\e[0m Expected `PUBLIC_1, PUBLIC_2, ... : ARGS`.\n"
+                " \e[33m|\e[0m Found in file `%s`.",
+            errmsg, erraux);
             break;
         case TOO_MANY_ARGS:
             sprintf(msgbuf,

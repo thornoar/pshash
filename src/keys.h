@@ -6,7 +6,9 @@
 #define MNEM_MAX_LEN 128
 #define MAX_PUBSTR_LEN 75
 
-extern const char public_chars[32+1];
+#define PUBLIC_CHARS_NUM 42
+
+extern const char public_chars[PUBLIC_CHARS_NUM+1];
 
 // Produce a random key in range from 0 to `range-1`
 // and place it in `to`. This assumes `srand()` has been called

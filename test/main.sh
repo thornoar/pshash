@@ -20,7 +20,7 @@ function compare {
 }
 
 # Hash generation tests
-compare "$cmd asdfg 31434" 'e?qPNE6!gR5Zsp&+cb%FJK07k'
-compare "$cmd hahaha..death mufasagrul" 'AsX6HuC9Q2VG%#m!pR@-kd4qy'
+compare "$cmd asdfg 31434" 'ENYD1kgRv^Wr0!z9d7?eTOn=&'
+compare "$cmd hahaha..death mufasagrul" 'pbM+rs92WzcU^NXD6Zqo&7#@Q'
 
 exit 0
