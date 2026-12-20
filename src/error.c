@@ -194,6 +194,37 @@ int print_error (error_code errcode) {
                 " \e[33m|\e[0m The character `%c` is found in the string more than once.",
             errmsg, erraux[0]);
             break;
+        case CONFIG_FILE_OPEN_FAILURE:
+            sprintf(msgbuf, " could not open configuration file `%s`: %s.", errmsg, erraux);
+            break;
+        case CONFIG_FILE_READ_FAILURE:
+            sprintf(msgbuf, " failed while reading configuration file `%s`.", errmsg);
+            break;
+        case CONFIG_FILE_FORMAT_ERROR:
+            sprintf(msgbuf,
+                "\n \e[33m|\e[0m Malformed configuration file line:\n"
+                " \e[33m|>\e[0m `%s`\n"
+                " \e[33m|\e[0m Expected `PUBLIC_1, PUBLIC_2, ... : ARGS`.",
+            errmsg);
+            break;
+        case CONFIG_FILE_TOO_MANY_ARGS:
+            sprintf(msgbuf,
+                "\n \e[33m|\e[0m Too many arguments in configuration file line (max %d):\n"
+                " \e[33m|>\e[0m `%s`",
+            (int)MAX_TOTAL_ARG_COUNT, errmsg);
+            break;
+        case CONFIG_FILE_ARG_TOO_LONG:
+            sprintf(msgbuf,
+                "\n \e[33m|\e[0m Argument in configuration file is too long (max %d chars):\n"
+                " \e[33m|>\e[0m `%s`",
+            (int)MAX_ARG_LEN, errmsg);
+            break;
+        case CONFIG_FILE_LINE_TOO_LONG:
+            sprintf(msgbuf,
+                "\n \e[33m|\e[0m Configuration file line is too long (max %d chars):\n"
+                " \e[33m|>\e[0m `%s`",
+            (int)(MAX_ARG_LEN * MAX_TOTAL_ARG_COUNT), errmsg);
+            break;
     }
 
     check_fprintf(stderr, "\n \e[31;1mError:\e[0m%s\n\n", msg);

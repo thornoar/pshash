@@ -1,17 +1,21 @@
 #include <operation_state.h>
 
-const configuration* config = long_config;
-
 char args[MAX_ARG_COUNT][MAX_ARG_LEN+1] = {};
+num_t num_args = 0;
+num_t arg_count[20] =
+    {2, 2, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 3, 3, 1, 1, 2, 2, 1};
 
+const configuration* config = long_config;
+operation_mode mode = GEN_PASSWORD;
 char* config_filepath = NULL;
 unsigned long patch = 0;
-
 bool clip_opt = false;
 bool show_opt = false;
 bool plain_opt = false;
 bool repeat_opt = false;
 bool pure_opt = false;
+
+bool modified[STATE_VARS_COUNT] = {1};
 
 const char* help_msg =
 "Usage: pshash [ --help | --version | --inspect | --loop | --stats ]\n"

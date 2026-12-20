@@ -39,6 +39,12 @@ typedef enum error_code {
     READ_FAILURE,
     INVALID_PWD_CHAR,
     REPEATING_PWD_CHAR,
+    CONFIG_FILE_OPEN_FAILURE,
+    CONFIG_FILE_READ_FAILURE,
+    CONFIG_FILE_FORMAT_ERROR,
+    CONFIG_FILE_TOO_MANY_ARGS,
+    CONFIG_FILE_ARG_TOO_LONG,
+    CONFIG_FILE_LINE_TOO_LONG,
 } error_code;
 
 // Return PRINT_FAILURE from the calling function if a printf-family call fails.

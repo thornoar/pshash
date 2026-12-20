@@ -8,6 +8,12 @@
 #include <termios.h>
 #include <unistd.h>
 
+#define set(i, ovr, var, value) \
+    if ((ovr) || !modified[(i)]) { \
+        var = (value); \
+        modified[(i)] = 1; \
+    }
+
 static source custom_srcs[] = {
     { elts_lower, 26, 26 },
     { elts_upper, 26, 26 },
@@ -20,36 +26,36 @@ static configuration custom_config[1] = {{ custom_srcs, 4 }};
 // terminal setup and the prompt/echo output meant for a human at a TTY.
 static bool interactive = true;
 
-static num_t pos_arg_count (operation_mode mode) {
-    switch (mode) {
-        case PRINT_HELP:
-        case PRINT_VERSION:
-        case PRINT_STATS:
-        case PRINT_CONFIG:
-        case GEN_KEY:
-            return 0;
-        case ENTER_LOOP:
-        case GEN_SPELL:
-        case GEN_NUM:
-        case GEN_MOD:
-        case SELECT:
-        case UNSELECT:
-        case BLAKE2_HASH:
-        case PARSE_STRING:
-        case GEN_STRING:
-            return 1;
-        case GEN_PASSWORD:
-        case ENCRYPT_NUMBER:
-        case DECRYPT_NUMBER:
-        case GET_PUBLIC:
-            return 2;
-        case ENCRYPT:
-        case DECRYPT:
-            return 3;
-    }
-
-    return 0;
-}
+// static num_t pos_arg_count (operation_mode mode) {
+//     switch (mode) {
+//         case PRINT_HELP:
+//         case PRINT_VERSION:
+//         case PRINT_STATS:
+//         case PRINT_CONFIG:
+//         case GEN_KEY:
+//             return 0;
+//         case ENTER_LOOP:
+//         case GEN_SPELL:
+//         case GEN_NUM:
+//         case GEN_MOD:
+//         case SELECT:
+//         case UNSELECT:
+//         case BLAKE2_HASH:
+//         case PARSE_STRING:
+//         case GEN_STRING:
+//             return 1;
+//         case GEN_PASSWORD:
+//         case ENCRYPT_NUMBER:
+//         case DECRYPT_NUMBER:
+//         case GET_PUBLIC:
+//             return 2;
+//         case ENCRYPT:
+//         case DECRYPT:
+//             return 3;
+//     }
+//
+//     return 0;
+// }
 
 static int read_string (char* to, bool show) {
     num_t cc = 0;
@@ -222,49 +228,46 @@ int read_arg (char* to, num_t argidx, operation_mode mode) {
     return 0;
 }
 
-static int parse_args_internal (operation_mode* mode, int argc, char** argv) {
-    *mode = GEN_PASSWORD;
-
-    num_t argidx = 0;
+static int parse_args_internal (int argc, char** argv, bool ovr, bool read_pos_args) {
     for (num_t i = 1; i < argc; i++) {
         char* cur_arg = argv[i];
         if (*cur_arg == '-') {
             cur_arg++;
             if (*cur_arg == '-') {
                 cur_arg++;
-                if (!strcmp(cur_arg, "help")) { *mode = PRINT_HELP; continue; }
-                if (!strcmp(cur_arg, "version")) { *mode = PRINT_VERSION; continue; }
-                if (!strcmp(cur_arg, "stats")) { *mode = PRINT_STATS; continue; }
-                if (!strcmp(cur_arg, "inspect")) { *mode = PRINT_CONFIG; continue; }
-                if (!strcmp(cur_arg, "gen-key")) { *mode = GEN_KEY; continue; }
+                if (!strcmp(cur_arg, "help")) { set(0, ovr, mode, PRINT_HELP); continue; }
+                if (!strcmp(cur_arg, "version")) { set(0, ovr, mode, PRINT_VERSION); continue; }
+                if (!strcmp(cur_arg, "stats")) { set(0, ovr, mode, PRINT_STATS); continue; }
+                if (!strcmp(cur_arg, "inspect")) { set(0, ovr, mode, PRINT_CONFIG); continue; }
+                if (!strcmp(cur_arg, "gen-key")) { set(0, ovr, mode, GEN_KEY); continue; }
 
-                if (!strcmp(cur_arg, "loop")) { *mode = ENTER_LOOP; continue; }
-                if (!strcmp(cur_arg, "gen-spell")) { *mode = GEN_SPELL; continue; }
-                if (!strcmp(cur_arg, "gen-num")) { *mode = GEN_NUM; continue; }
-                if (!strcmp(cur_arg, "gen-mod")) { *mode = GEN_MOD; continue; }
-                if (!strcmp(cur_arg, "select")) { *mode = SELECT; continue; }
-                if (!strcmp(cur_arg, "unselect")) { *mode = UNSELECT; continue; }
-                if (!strcmp(cur_arg, "blake2")) { *mode = BLAKE2_HASH; continue; }
-                if (!strcmp(cur_arg, "parse-string")) { *mode = PARSE_STRING; continue; }
-                if (!strcmp(cur_arg, "gen-string")) { *mode = GEN_STRING; continue; }
+                if (!strcmp(cur_arg, "loop")) { set(0, ovr, mode, ENTER_LOOP); continue; }
+                if (!strcmp(cur_arg, "gen-spell")) { set(0, ovr, mode, GEN_SPELL); continue; }
+                if (!strcmp(cur_arg, "gen-num")) { set(0, ovr, mode, GEN_NUM); continue; }
+                if (!strcmp(cur_arg, "gen-mod")) { set(0, ovr, mode, GEN_MOD); continue; }
+                if (!strcmp(cur_arg, "select")) { set(0, ovr, mode, SELECT); continue; }
+                if (!strcmp(cur_arg, "unselect")) { set(0, ovr, mode, UNSELECT); continue; }
+                if (!strcmp(cur_arg, "blake2")) { set(0, ovr, mode, BLAKE2_HASH); continue; }
+                if (!strcmp(cur_arg, "parse-string")) { set(0, ovr, mode, PARSE_STRING); continue; }
+                if (!strcmp(cur_arg, "gen-string")) { set(0, ovr, mode, GEN_STRING); continue; }
 
-                if (!strcmp(cur_arg, "gen-password")) { *mode = GEN_PASSWORD; continue; }
-                if (!strcmp(cur_arg, "enc-num")) { *mode = ENCRYPT_NUMBER; continue; }
-                if (!strcmp(cur_arg, "dec-num")) { *mode = DECRYPT_NUMBER; continue; }
-                if (!strcmp(cur_arg, "get-public")) { *mode = GET_PUBLIC; continue; }
+                if (!strcmp(cur_arg, "gen-password")) { set(0, ovr, mode, GEN_PASSWORD); continue; }
+                if (!strcmp(cur_arg, "enc-num")) { set(0, ovr, mode, ENCRYPT_NUMBER); continue; }
+                if (!strcmp(cur_arg, "dec-num")) { set(0, ovr, mode, DECRYPT_NUMBER); continue; }
+                if (!strcmp(cur_arg, "get-public")) { set(0, ovr, mode, GET_PUBLIC); continue; }
 
-                if (!strcmp(cur_arg, "encrypt")) { *mode = ENCRYPT; continue; }
-                if (!strcmp(cur_arg, "decrypt")) { *mode = DECRYPT; continue; }
+                if (!strcmp(cur_arg, "encrypt")) { set(0, ovr, mode, ENCRYPT); continue; }
+                if (!strcmp(cur_arg, "decrypt")) { set(0, ovr, mode, DECRYPT); continue; }
                 bool new_opt_val = true;
                 if (strlen(cur_arg) >= 3 && *cur_arg == 'n' && *(cur_arg+1) == 'o' && *(cur_arg+2) == '-') {
                     cur_arg += 3;
                     new_opt_val = false;
                 }
-                if (!strcmp(cur_arg, "clip")) { clip_opt = new_opt_val; continue; }
-                if (!strcmp(cur_arg, "ask-repeat")) { repeat_opt = new_opt_val; continue; }
-                if (!strcmp(cur_arg, "show")) { show_opt = new_opt_val; continue; }
-                if (!strcmp(cur_arg, "plain")) { plain_opt = new_opt_val; continue; }
-                if (!strcmp(cur_arg, "pure")) { pure_opt = new_opt_val; continue; }
+                if (!strcmp(cur_arg, "clip")) { set(1, ovr, clip_opt, new_opt_val); continue; }
+                if (!strcmp(cur_arg, "ask-repeat")) { set(2, ovr, repeat_opt, new_opt_val); continue; }
+                if (!strcmp(cur_arg, "show")) { set(3, ovr, show_opt, new_opt_val); continue; }
+                if (!strcmp(cur_arg, "plain")) { set(4, ovr, plain_opt, new_opt_val); continue; }
+                if (!strcmp(cur_arg, "pure")) { set(5, ovr, pure_opt, new_opt_val); continue; }
 
                 copy_errbuf(errmsg, (new_opt_val == true) ? cur_arg : (cur_arg - 3));
                 return UNREC_LONG_OPT;
@@ -285,15 +288,15 @@ static int parse_args_internal (operation_mode* mode, int argc, char** argv) {
             char* opt_arg = argv[i];
 
             if (*cur_arg == 'k') {
-                if (!strcmp(opt_arg, "max")) { config = max_config; continue; }
-                if (!strcmp(opt_arg, "long")) { config = long_config; continue; }
-                if (!strcmp(opt_arg, "medium")) { config = medium_config; continue; }
-                if (!strcmp(opt_arg, "short")) { config = short_config; continue; }
-                if (!strcmp(opt_arg, "anlong")) { config = anlong_config; continue; }
-                if (!strcmp(opt_arg, "anshort")) { config = anshort_config; continue; }
-                if (!strcmp(opt_arg, "longpin")) { config = longpin_config; continue; }
-                if (!strcmp(opt_arg, "mediumpin")) { config = mediumpin_config; continue; }
-                if (!strcmp(opt_arg, "pin")) { config = pin_config; continue; }
+                if (!strcmp(opt_arg, "max")) { set(6, ovr, config, max_config); continue; }
+                if (!strcmp(opt_arg, "long")) { set(6, ovr, config, long_config); continue; }
+                if (!strcmp(opt_arg, "medium")) { set(6, ovr, config, medium_config); continue; }
+                if (!strcmp(opt_arg, "short")) { set(6, ovr, config, short_config); continue; }
+                if (!strcmp(opt_arg, "anlong")) { set(6, ovr, config, anlong_config); continue; }
+                if (!strcmp(opt_arg, "anshort")) { set(6, ovr, config, anshort_config); continue; }
+                if (!strcmp(opt_arg, "longpin")) { set(6, ovr, config, longpin_config); continue; }
+                if (!strcmp(opt_arg, "mediumpin")) { set(6, ovr, config, mediumpin_config); continue; }
+                if (!strcmp(opt_arg, "pin")) { set(6, ovr, config, pin_config); continue; }
 
                 copy_errbuf(errmsg, opt_arg);
                 return UNKNOWN_CONFIG_KEYWORD;
@@ -344,12 +347,12 @@ static int parse_args_internal (operation_mode* mode, int argc, char** argv) {
                     custom_config->srcs[idx].amount = spec[idx];
                 }
 
-                config = custom_config;
+                set(6, ovr, config, custom_config);
                 continue;
             }
 
             if (*cur_arg == 'f') {
-                config_filepath = opt_arg;
+                set(7, ovr, config_filepath, opt_arg);
                 continue;
             }
 
@@ -366,7 +369,7 @@ static int parse_args_internal (operation_mode* mode, int argc, char** argv) {
                     return err_code;
                 }
 
-                patch = (unsigned long)tmp;
+                set(8, ovr, patch, (unsigned long)tmp);
                 continue;
             }
 
@@ -374,39 +377,43 @@ static int parse_args_internal (operation_mode* mode, int argc, char** argv) {
             return UNREC_SHORT_OPT;
         }
 
-        if (argidx >= MAX_ARG_COUNT) {
-            copy_errbuf(errmsg, cur_arg);
-            return POS_ARG_COUNT_OVERFLOW;
-        }
+        if (read_pos_args) {
+            if (num_args >= MAX_ARG_COUNT) {
+                copy_errbuf(errmsg, cur_arg);
+                return POS_ARG_COUNT_OVERFLOW;
+            }
 
-        size_t arg_len = strlen(cur_arg);
-        if (arg_len > MAX_ARG_LEN) {
-            copy_errbuf(errmsg, cur_arg);
-            return ARG_TOO_LONG;
+            size_t arg_len = strlen(cur_arg);
+            if (arg_len > MAX_ARG_LEN) {
+                copy_errbuf(errmsg, cur_arg);
+                return ARG_TOO_LONG;
+            }
+            strcpy(args[num_args], cur_arg);
+            args[num_args][arg_len] = '\0';
+            num_args++;
         }
-        strcpy(args[argidx], cur_arg);
-        args[argidx][arg_len] = '\0';
-        argidx++;
     }
 
-    num_t cur_arg_count = pos_arg_count(*mode);
-    if (argidx > cur_arg_count) {
-        copy_errbuf(errmsg, args[cur_arg_count]);
-        erraux[0] = (char)(*mode);
-        erraux[1] = (char)cur_arg_count;
-        return EXTRA_POS_ARG;
-    }
+    if (read_pos_args) {
+        num_t cur_arg_count = arg_count[mode];
+        if (num_args > cur_arg_count) {
+            copy_errbuf(errmsg, args[cur_arg_count]);
+            erraux[0] = (char)(mode);
+            erraux[1] = (char)cur_arg_count;
+            return EXTRA_POS_ARG;
+        }
 
-    while (argidx < cur_arg_count) {
-        int res = read_arg(args[argidx], argidx, *mode);
-        if (res != 0) { return res; }
-        argidx++;
+        while (num_args < cur_arg_count) {
+            int res = read_arg(args[num_args], num_args, mode);
+            if (res != 0) { return res; }
+            num_args++;
+        }
     }
 
     return 0;
 }
 
-int parse_args (operation_mode* mode, int argc, char** argv) {
+int parse_args (int argc, char** argv, bool ovr) {
     struct termios old_ts;
     bool term_modified = false;
 
@@ -423,7 +430,7 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
         term_modified = true;
     }
 
-    int res = parse_args_internal(mode, argc, argv);
+    int res = parse_args_internal(argc, argv, ovr, true);
 
     if (term_modified && tcsetattr(STDIN_FILENO, TCSANOW, &old_ts) != 0) {
         if (res != 0) print_error(res);
@@ -433,6 +440,123 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
     return res;
 }
 
+// Skip leading/trailing ASCII whitespace in-place. Returns the trimmed string.
+static char* trim (char* str) {
+    while (*str == ' ' || *str == '\t' || *str == '\r' || *str == '\n') { str++; }
+    char* end = str + strlen(str);
+    while (end > str && (end[-1] == ' ' || end[-1] == '\t' || end[-1] == '\r' || end[-1] == '\n')) {
+        end--;
+    }
+    *end = '\0';
+    return str;
+}
+
+// Parse the public-key list on the left of the colon. Returns 1 if `pubstr`
+// is listed (or `+all` is listed), 0 otherwise, and a negative value on a
+// malformed list.
+static int match_pubkeys (char* keys, const char* pubstr) {
+    bool match = false;
+    char* cur = keys;
+    for (;;) {
+        char* comma = strchr(cur, ',');
+        if (comma) { *comma = '\0'; }
+        char* key = trim(cur);
+        if (*key == '\0') { return -1; }
+        if (!strcmp(key, "+all") || !strcmp(key, pubstr)) { match = true; }
+        if (!comma) { break; }
+        cur = comma + 1;
+    }
+    return match ? 1 : 0;
+}
+
+// Split the argument text on the right of the colon into an argv-style array.
+// Returns 0 on success, or a positive error code on failure. `argv[0]` is a
+// dummy program name; the parsed arguments start at `argv[1]`. Tokens are
+// stored in caller-owned `buf`.
+static int parse_config_argv (char* text, char** argv, int* argc, char (*buf)[MAX_ARG_LEN+1]) {
+    *argc = 1;
+    argv[0] = "";
+    num_t argidx = 0;
+    char* cur = text;
+    while (*cur != '\0') {
+        while (*cur == ' ' || *cur == '\t' || *cur == '\r' || *cur == '\n') { cur++; }
+        if (*cur == '\0') { break; }
+        if (*argc >= MAX_TOTAL_ARG_COUNT) {
+            copy_errbuf(errmsg, text);
+            return CONFIG_FILE_TOO_MANY_ARGS;
+        }
+        char* start = cur;
+        while (*cur != '\0' && *cur != ' ' && *cur != '\t' && *cur != '\r' && *cur != '\n') { cur++; }
+        if (*cur != '\0') { *cur++ = '\0'; }
+        size_t len = strlen(start);
+        if (len > MAX_ARG_LEN) {
+            copy_errbuf(errmsg, start);
+            return CONFIG_FILE_ARG_TOO_LONG;
+        }
+        strcpy(buf[argidx], start);
+        argv[*argc] = buf[argidx];
+        (*argc)++;
+        argidx++;
+    }
+    return 0;
+}
+
 int parse_config_file_args (const char* pubstr, const char* filepath) {
-    // TODO
+    FILE* file = fopen(filepath, "r");
+    if (!file) {
+        char* open_err = strerror(errno);
+        copy_errbuf(errmsg, filepath);
+        copy_errbuf(erraux, open_err);
+        return CONFIG_FILE_OPEN_FAILURE;
+    }
+
+    char line[MAX_ARG_LEN * MAX_TOTAL_ARG_COUNT + 2];
+    // operation_mode mode;
+    while (fgets(line, sizeof(line), file) != NULL) {
+        size_t len = strlen(line);
+        if (len > 0 && line[len-1] == '\n') {
+            line[len-1] = '\0';
+        } else if (!feof(file)) {
+            copy_errbuf(errmsg, filepath);
+            fclose(file);
+            return CONFIG_FILE_LINE_TOO_LONG;
+        }
+
+        char* content = trim(line);
+        if (*content == '\0' || *content == '#') { continue; }
+
+        char* colon = strchr(content, ':');
+        if (!colon) {
+            copy_errbuf(errmsg, content);
+            fclose(file);
+            return CONFIG_FILE_FORMAT_ERROR;
+        }
+        *colon = '\0';
+
+        int match = match_pubkeys(content, pubstr);
+        if (match < 0) {
+            copy_errbuf(errmsg, content);
+            fclose(file);
+            return CONFIG_FILE_FORMAT_ERROR;
+        }
+        if (!match) { continue; }
+
+        char argv_buf[MAX_TOTAL_ARG_COUNT][MAX_ARG_LEN+1];
+        char* argv[MAX_TOTAL_ARG_COUNT];
+        int argc;
+        int res = parse_config_argv(colon + 1, argv, &argc, argv_buf);
+        if (res != 0) { fclose(file); return res; }
+
+        res = parse_args_internal(argc, argv, false, false);
+        fclose(file);
+        return res;
+    }
+
+    if (ferror(file)) {
+        copy_errbuf(errmsg, filepath);
+        fclose(file);
+        return CONFIG_FILE_READ_FAILURE;
+    }
+    fclose(file);
+    return 0;
 }

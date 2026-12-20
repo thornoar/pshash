@@ -10,9 +10,7 @@
 #include <string.h>
 
 int main (int argc, char** argv) {
-    // Parsing command-line arguments
-    operation_mode mode;
-    assert(parse_args(&mode, argc, argv));
+    assert(parse_args(argc, argv, true));
 
     if (mode == GEN_PASSWORD) {
         char pwd[MAX_SRC_SIZE];
