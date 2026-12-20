@@ -44,6 +44,7 @@ typedef enum error_code {
     CONFIG_FILE_READ_FAILURE,
     CONFIG_FILE_FORMAT_ERROR,
     CONFIG_FILE_LINE_TOO_LONG,
+    CONFIG_NOT_FOUND,
 } error_code;
 
 // Return PRINT_FAILURE from the calling function if a printf-family call fails.
@@ -64,6 +65,9 @@ void copy_errbuf(char* dst, const char* src);
 // Print an error message corresponding to `errcode`.
 // Returns PRINT_FAILURE if printing to stderr fails, 0 otherwise.
 int print_error (error_code errcode);
+
+// Print an error message and exit.
+void halt (error_code errcode);
 
 // Check if `errcode` is greater than zero, in which case print an error
 // message and terminate the program

@@ -13,6 +13,12 @@ int main (int argc, char** argv) {
     assert(parse_args(argc, argv, true));
 
     if (mode == GEN_PASSWORD) {
+        if (!pure_opt) {
+            char* config_filepath = find_config_file();
+            if (config_filepath != NULL) {
+                parse_config_file_args(args[0], config_filepath);
+            }
+        }
         char pwd[MAX_SRC_SIZE];
         assert(generate_password(pwd, args[0], args[1], patch, config));
         check_printf("%s\n", pwd);
@@ -48,6 +54,9 @@ int main (int argc, char** argv) {
             sym_distr, pwd_len, range_str, range_bits, pubstr_len
         );
     } else if (mode == PRINT_CONFIG) {
+        char* config_filepath = find_config_file();
+        if (config_filepath == NULL) halt(CONFIG_NOT_FOUND);
+
     } else if (mode == ENTER_LOOP) {
     } else if (mode == GEN_KEY) {
     } else if (mode == GEN_SPELL) {

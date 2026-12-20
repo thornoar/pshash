@@ -72,6 +72,9 @@ int print_error (error_code errcode) {
         case READ_FAILURE:
             msg = " failed to read from standard input.";
             break;
+        case CONFIG_NOT_FOUND:
+            msg = " no configuration file was found. Try passing the path with `-f`.";
+            break;
         case UNREC_LONG_OPT:
             sprintf(msgbuf, " unrecognized long option: `--%s`. See `pshash --help`.", errmsg);
             break;
@@ -225,8 +228,13 @@ int print_error (error_code errcode) {
     return 0;
 }
 
+void halt (error_code errcode) {
+    print_error(errcode);
+    exit(errcode);
+}
+
 void assert (int errcode) {
-    if (errcode > 0) {
+    if (errcode != 0) {
         print_error(errcode);
         exit(errcode);
     }
