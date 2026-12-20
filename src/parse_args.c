@@ -432,3 +432,7 @@ int parse_args (operation_mode* mode, int argc, char** argv) {
 
     return res;
 }
+
+int parse_config_file_args (const char* pubstr, const char* filepath) {
+    // TODO
+}
