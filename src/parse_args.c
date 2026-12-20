@@ -9,10 +9,6 @@
 #include <termios.h>
 #include <unistd.h>
 
-#ifndef PATH_MAX
-#define PATH_MAX 4096
-#endif
-
 #define set(i, ovr, var, value) \
     if ((ovr) || !modified[(i)]) { \
         var = (value); \
