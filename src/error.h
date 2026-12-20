@@ -37,7 +37,10 @@ typedef enum error_code {
 } error_code;
 
 // Return PRINT_FAILURE from the calling function if a printf-family call fails.
-#define CHECK_PRINT(expr) do { if ((expr) < 0) { return PRINT_FAILURE; } } while (0)
+// #define CHECK_PRINT(expr) do { if ((expr) < 0) { return PRINT_FAILURE; } } while (0)
+
+#define check_printf(...) if (printf(__VA_ARGS__) < 0) { return PRINT_FAILURE; }
+#define check_fprintf(...) if (fprintf(__VA_ARGS__) < 0) { return PRINT_FAILURE; }
 
 extern char errmsg[ERROR_MSG_LEN];
 extern char erraux[ERROR_MSG_LEN];

@@ -3,10 +3,10 @@
 #include <stdio.h>
 
 int print (const char* name, const mpz_t op) {
-    CHECK_PRINT(printf("%s = ", name));
+    check_printf("%s = ", name);
     char buf[BIGNUM_MAX_CHARS];
     mpz_get_str(buf, 10, op);
-    CHECK_PRINT(printf("%s\n", buf));
+    check_printf("%s\n", buf);
     return 0;
 }
 

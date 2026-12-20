@@ -62,7 +62,7 @@ static int read_string (char* to, bool show) {
             return ARG_TOO_LONG;
         }
         if (!plain_opt && interactive && !show) {
-            CHECK_PRINT(fprintf(stderr, "[%03d]", cc));
+            check_fprintf(stderr, "[%03d]", cc);
         }
         int cur = getchar();
 
@@ -74,12 +74,12 @@ static int read_string (char* to, bool show) {
         }
 
         if (!plain_opt && interactive && !show) {
-            CHECK_PRINT(fprintf(stderr, "\b\b\b\b\b"));
+            check_fprintf(stderr, "\b\b\b\b\b");
         }
         if (cur == del) {
             if (cc > 0) {
                 if (show && interactive) {
-                    CHECK_PRINT(fprintf(stderr, "\b \b"));
+                    check_fprintf(stderr, "\b \b");
                 }
                 cc--;
             }
@@ -88,14 +88,14 @@ static int read_string (char* to, bool show) {
         if (cur == '\n' || cur == '\r') break;
 
         if (show && interactive) {
-            CHECK_PRINT(fprintf(stderr, "%c", cur));
+            check_fprintf(stderr, "%c", cur);
         }
         to[cc++] = (char)cur;
     }
 
     to[cc] = '\0';
     if (interactive) {
-        CHECK_PRINT(fprintf(stderr, "\n"));
+        check_fprintf(stderr, "\n");
     }
     return 0;
 }
@@ -106,15 +106,18 @@ int read_arg (char* to, num_t argidx, operation_mode mode) {
 
     switch (mode) {
         case ENTER_LOOP:
-            if (argidx == 0) secret = true; break;
+            if (argidx == 0) secret = true;
+            break;
         case GEN_PASSWORD:
         case GET_PUBLIC:
         case ENCRYPT_NUMBER:
         case DECRYPT_NUMBER:
-            if (argidx == 1) secret = true; break;
+            if (argidx == 1) secret = true;
+            break;
         case ENCRYPT:
         case DECRYPT:
-            if (argidx == 2) secret = true; break;
+            if (argidx == 2) secret = true;
+            break;
         case GEN_SPELL:
         case GEN_NUM:
         case GEN_MOD:
@@ -198,21 +201,21 @@ int read_arg (char* to, num_t argidx, operation_mode mode) {
         char buf[MAX_ARG_LEN+1];
         for (;;) {
             if (display) {
-                CHECK_PRINT(fprintf(stderr, "%s", prompt));
+                check_fprintf(stderr, "%s", prompt);
             }
             if ((res = read_string(to, cur_show)) != 0) { return res; }
             if (display) {
-                CHECK_PRINT(fprintf(stderr, "%s", repeat_prompt));
+                check_fprintf(stderr, "%s", repeat_prompt);
             }
             if ((res = read_string(buf, cur_show)) != 0) { return res; }
             if (!strcmp(to, buf)) break;
             if (display) {
-                CHECK_PRINT(fprintf(stderr, "Inputs do not match. Try again.\n"));
+                check_fprintf(stderr, "Inputs do not match. Try again.\n");
             }
         }
     } else {
         if (display) {
-            CHECK_PRINT(fprintf(stderr, "%s", prompt));
+            check_fprintf(stderr, "%s", prompt);
         }
         if ((res = read_string(to, cur_show)) != 0) { return res; }
     }

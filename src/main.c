@@ -21,12 +21,14 @@ int main (int argc, char** argv) {
         char pwd[MAX_SRC_SIZE];
         select_password(pwd, config, k_enc);
         mpz_clear(range); mpz_clear(p); mpz_clear(k); mpz_clear(k_enc);
-        CHECK_PRINT(printf("%s\n", pwd));
+        check_printf("%s\n", pwd);
     } else if (mode == PRINT_HELP) {
-        CHECK_PRINT(printf("%s", help_msg));
+        check_printf("%s", help_msg);
+    } else if (mode == PRINT_VERSION) {
+        check_printf(plain_opt ? "%s\n" : "The pshash hash-based password generator, version %s\n", version_str);
     }
 
-    // TODO
+
 
     return 0;
 }
