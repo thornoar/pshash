@@ -251,14 +251,138 @@ static int infer_config (configuration* config, const char* pwd) {
     return 0;
 }
 
-static void unmerge_lists (mpz_t to, configuration* config, char** lsts, const char* pwd) {
-    
+char repeating (const char* str) {
+    unsigned char seen_before[128] = {};
+    while (*str != '\0') {
+        if (seen_before[(unsigned char)*str])
+            return *str;
+        seen_before[(unsigned char)*str] = 1;
+        str++;
+    }
+
+    return 0;
+}
+
+// Recover the key that would interleave `lst1` and `lst2` into `merged`
+// (inverse of `merge_two_lists`). The result is placed in `to`.
+static void unmerge_two_lists (mpz_t to, const char* lst1, const char* lst2, const char* merged) {
+    num_t n = strlen(lst1), m = strlen(lst2);
+    mpz_set_ui(to, 0);
+    mpz_new(spr1);
+    mpz_new(sum);
+    if (n > 0 && m > 0) {
+        mpz_bin_uiui(spr1, n + m - 1, n - 1);
+        mpz_bin_uiui(sum,  n + m,     n);
+    }
+    while (n > 0 && m > 0) {
+        if (*merged == *lst1) {
+            // the next character came from lst1
+            merged++; lst1++;
+            mpz_swap(sum, spr1);
+            mpz_mul_ui(spr1, sum, n - 1);
+            mpz_divexact_ui(spr1, spr1, n + m - 1);
+            n--;
+        } else {
+            // the next character came from lst2
+            mpz_add(to, to, spr1);
+            merged++; lst2++;
+            mpz_sub(sum, sum, spr1);
+            mpz_mul_ui(spr1, spr1, m);
+            mpz_divexact_ui(spr1, spr1, n + m - 1);
+            m--;
+        }
+    }
+    mpz_clear(spr1);
+    mpz_clear(sum);
+}
+
+// Recover the key that would merge `lsts` into `merged` (inverse of `merge_lists`).
+// `srcs` and `lstsizes` describe the `size` lists in `lsts`. The result is placed in `to`.
+static void unmerge_lists_rec (mpz_t to, char** lsts, const source* srcs, const num_t* lstsizes, const num_t size, const char* merged) {
+    if (size == 0) { mpz_set_ui(to, 0); return; }
+    if (size == 1) { mpz_set_ui(to, 0); return; }
+    if (size == 2) { unmerge_two_lists(to, lsts[0], lsts[1], merged); return; }
+
+    // remove characters belonging to the first source to obtain the tail merge
+    char tail_merged[MAX_SRC_SIZE];
+    char* o = tail_merged;
+    for (const char* p = merged; *p != '\0'; p++) {
+        if (strchr(srcs[0].elts, *p) == NULL) {
+            *o++ = *p;
+        }
+    }
+    *o = '\0';
+
+    mpz_new(spr);
+    merge_lists_spr(spr, lstsizes + 1, size - 1);
+
+    // key_q encodes merging lsts[0] with the tail; key_r encodes merging the tail
+    mpz_new(key_q);
+    unmerge_two_lists(key_q, lsts[0], tail_merged, merged);
+
+    mpz_new(key_r);
+    unmerge_lists_rec(key_r, lsts + 1, srcs + 1, lstsizes + 1, size - 1, tail_merged);
+
+    // original key = key_q * spr + key_r, matching merge_lists' decomposition
+    mpz_mul(to, key_q, spr);
+    mpz_add(to, to, key_r);
+
+    mpz_clear(spr);
+    mpz_clear(key_q);
+    mpz_clear(key_r);
+}
+
+// Split `pwd` into per-source lists in `lsts` (preserving order) and recover the
+// key that would produce `pwd` via `merge_lists`.
+// Sets `config->srcs[i].amount` for each source. Returns INVALID_PWD_CHAR if a
+// character is not found in any source. Assumes `lsts` has length `config->size`.
+static int unmerge_lists (mpz_t to, configuration* config, char** lsts, const char* pwd) {
+    for (num_t i = 0; i < config->size; i++) {
+        config->srcs[i].amount = 0;
+        lsts[i][0] = '\0';
+    }
+
+    for (const char* p = pwd; *p != '\0'; p++) {
+        num_t found = 0;
+        for (num_t i = 0; i < config->size; i++) {
+            if (strchr(config->srcs[i].elts, *p) != NULL) {
+                num_t pos = config->srcs[i].amount++;
+                lsts[i][pos] = *p;
+                lsts[i][pos + 1] = '\0';
+                found = 1;
+                break;
+            }
+        }
+        if (!found) {
+            copy_errbuf(errmsg, pwd);
+            erraux[0] = *p;
+            return INVALID_PWD_CHAR;
+        }
+    }
+
+    num_t lstsizes[config->size];
+    for (num_t i = 0; i < config->size; i++) {
+        lstsizes[i] = config->srcs[i].amount;
+    }
+
+    unmerge_lists_rec(to, lsts, config->srcs, lstsizes, config->size, pwd);
+    return 0;
 }
 
 int unselect_password (mpz_t to, mpz_t range, configuration* config, const char* pwd) {
+    char c = repeating(pwd);
+    if (c != 0) {
+        copy_errbuf(errmsg, pwd);
+        erraux[0] = c;
+        return REPEATING_PWD_CHAR;
+    }
+
     char buf[config->size][MAX_SRC_SIZE];
     char* selections[config->size];
     for (num_t i = 0; i < config->size; i++) { selections[i] = buf[i]; }
+
+    mpz_new(to_q); mpz_new(to_r);
+    unmerge_lists(to_q, config, selections, pwd);
 
     return 0;
 }

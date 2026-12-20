@@ -187,6 +187,13 @@ int print_error (error_code errcode) {
                 " \e[33m|\e[0m characters or digits. See `pshash --help`.",
             errmsg, erraux[0]);
             break;
+        case REPEATING_PWD_CHAR:
+            sprintf(msgbuf,
+                "\n \e[33m|\e[0m Repeating characters in the following password string:\n"
+                " \e[33m|>\e[0m `%s`"
+                " \e[33m|\e[0m The character `%c` is found in the string more than once.",
+            errmsg, erraux[0]);
+            break;
     }
 
     check_fprintf(stderr, "\n \e[31;1mError:\e[0m%s\n\n", msg);

@@ -37,6 +37,7 @@ typedef enum error_code {
     TERMINAL_FAILURE,
     READ_FAILURE,
     INVALID_PWD_CHAR,
+    REPEATING_PWD_CHAR,
 } error_code;
 
 // Return PRINT_FAILURE from the calling function if a printf-family call fails.
