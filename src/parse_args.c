@@ -509,6 +509,8 @@ int parse_config_file_args (const char* pubstr, const char* filepath) {
             line[len-1] = '\0';
         } else if (!feof(file)) {
             copy_errbuf(errmsg, filepath);
+            line[len - 1] = '\0';
+            copy_errbuf(erraux, line);
             fclose(file);
             return CONFIG_FILE_LINE_TOO_LONG;
         }

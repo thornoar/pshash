@@ -73,7 +73,7 @@ int print_error (error_code errcode) {
             msg = " failed to read from standard input.";
             break;
         case CONFIG_NOT_FOUND:
-            msg = " no configuration file was found. Try passing the path with `-f`.";
+            msg = " no configuration file was found. Try passing a path with `-f`.";
             break;
         case UNREC_LONG_OPT:
             sprintf(msgbuf, " unrecognized long option: `--%s`. See `pshash --help`.", errmsg);
@@ -222,8 +222,9 @@ int print_error (error_code errcode) {
         case CONFIG_FILE_LINE_TOO_LONG:
             sprintf(msgbuf,
                 "\n \e[33m|\e[0m Configuration file line is too long (max %d chars):\n"
-                " \e[33m|>\e[0m `%s`",
-            (int)(MAX_ARG_LEN * MAX_TOTAL_ARG_COUNT), errmsg);
+                " \e[33m|>\e[0m `%s`\n"
+                " \e[33m|\e[0m Found in file `%s`.",
+            (int)(MAX_ARG_LEN * MAX_TOTAL_ARG_COUNT), erraux, errmsg);
             break;
     }
 

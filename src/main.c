@@ -17,7 +17,7 @@ int main (int argc, char** argv) {
         if (!pure_opt) {
             char* config_filepath = find_config_file();
             if (config_filepath != NULL) {
-                parse_config_file_args(args[0], config_filepath);
+                assert(parse_config_file_args(args[0], config_filepath));
             }
         }
         char pwd[MAX_SRC_SIZE];

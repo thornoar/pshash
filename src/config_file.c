@@ -89,6 +89,8 @@ static int read_config_line (
         line[len - 1] = '\0';
     } else if (!feof(file)) {
         copy_errbuf(errmsg, filepath);
+        line[len - 1] = '\0';
+        copy_errbuf(erraux, line);
         return CONFIG_FILE_LINE_TOO_LONG;
     }
 
@@ -110,12 +112,18 @@ static int split_config_line (
     if (*content == '\0' || *content == '#') { return 0; }
 
     char* colon = strchr(content, ':');
-    if (colon == NULL) { return CONFIG_FILE_FORMAT_ERROR; }
+    if (colon == NULL) {
+        copy_errbuf(errmsg, content);
+        return CONFIG_FILE_FORMAT_ERROR;
+    }
     *colon = '\0';
 
     *keys = trim(content);
     *args = trim(colon + 1);
-    if (**keys == '\0') { return CONFIG_FILE_FORMAT_ERROR; }
+    if (**keys == '\0') {
+        copy_errbuf(errmsg, content);
+        return CONFIG_FILE_FORMAT_ERROR;
+    }
     *configured = true;
     return 0;
 }
