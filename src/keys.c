@@ -149,59 +149,6 @@ int read_public_key (mpz_t to, const char* str, const mpz_t range) {
     mpz_mod(to, to, range);
 
     return 0;
-
-    // byte buf[BIGNUM_MAX_BYTES];
-    // byte* buf_ptr = buf;
-    // num_t size = 0;
-    // const char* str_ptr = str;
-    // byte acc = 0;
-    // num_t bits = 0;
-    //
-    // for (;;) {
-    //     if (*str_ptr == '\0') break;
-    //     byte found = 0;
-    //     for (byte i = 0; i < 32; i++) {
-    //         if (*str_ptr == public_chars[i]) {
-    //             found = 1;
-    //             if (bits + 5 >= 8) {
-    //                 if (size >= BIGNUM_MAX_BYTES) {
-    //                     copy_errbuf(errmsg, str);
-    //                     return PUBLIC_TOO_BIG;
-    //                 }
-    //                 *(buf_ptr++) = acc | (i << bits);
-    //                 size++;
-    //                 acc = i >> (8 - bits);
-    //                 bits = (bits + 5) % 8;
-    //             } else {
-    //                 acc += (i << bits);
-    //                 bits += 5;
-    //             }
-    //             break;
-    //         }
-    //     }
-    //
-    //     if (found) {
-    //         str_ptr++;
-    //     } else {
-    //         copy_errbuf(errmsg, str);
-    //         erraux[0] = *str_ptr;
-    //         return PUBLIC_UNREC_CHAR;
-    //     }
-    // }
-    //
-    // if (bits > 0) {
-    //     if (size >= BIGNUM_MAX_BYTES) {
-    //         copy_errbuf(errmsg, str);
-    //         return PUBLIC_TOO_BIG;
-    //     }
-    //     *(buf_ptr++) = acc;
-    //     size++;
-    // }
-    //
-    // mpz_import(to, size, -1, 1, 0, 0, buf);
-    // mpz_mod(to, to, range);
-    //
-    // return 0;
 }
 
 void show_public_key (char* to, const mpz_t key) {
@@ -212,26 +159,6 @@ void show_public_key (char* to, const mpz_t key) {
         *ptr = base32_to_public[(byte)*ptr];
         ptr++;
     }
-
-    // byte buf[KEY_MAX_BYTES];
-    // size_t size;
-    // mpz_export(buf, &size, -1, 1, 0, 0, key);
-    // char* to_ptr = to;
-    // unsigned int acc = 0;
-    // num_t bits = 0;
-    // for (size_t i = 0; i < size; i++) {
-    //     acc |= (unsigned int)buf[i] << bits;
-    //     bits += 8;
-    //     while (bits >= 5) {
-    //         *(to_ptr++) = public_chars[acc & 0x1f];
-    //         acc >>= 5;
-    //         bits -= 5;
-    //     }
-    // }
-    // if (bits > 0) {
-    //     *(to_ptr++) = public_chars[acc & 0x1f];
-    // }
-    // *to_ptr = '\0';
 }
 
 size_t effective_pubstr_length (const mpz_t range) {

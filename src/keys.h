@@ -3,8 +3,8 @@
 
 #include "selection.h"
 
-#define MNEM_MAX_LEN BIGNUM_MAX_BYTES*2
-#define PUBSTR_MAX_LEN (BIGNUM_MAX_BYTES*8)/5
+#define MNEM_MAX_LEN 128
+#define MAX_PUBSTR_LEN 75
 
 extern const char public_chars[32+1];
 

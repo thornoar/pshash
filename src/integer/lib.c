@@ -15,3 +15,8 @@ void mpz_rel_fac_ui (mpz_t to, num_t n, num_t m) {
         mpz_mul_ui(to, to, n-i);
     }
 }
+
+void mpz_patch (mpz_t num, const mpz_t range, unsigned long patch) {
+    mpz_add_ui(num, num, patch);
+    mpz_mod(num, num, range);
+}

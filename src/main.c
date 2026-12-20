@@ -1,4 +1,5 @@
 #include <cipher.h>
+#include <integer/lib.h>
 #include <operation_state.h>
 #include <parse_args.h>
 #include <error.h>
@@ -14,15 +15,28 @@ int main (int argc, char** argv) {
         mpz_new(range); key_range(range, config);
         mpz_new(p); assert(read_public_key(p, args[0], range));
         mpz_new(k); assert(read_secret_key(k, args[1], range));
-        mpz_add_ui(k, k, patch);
-        mpz_mod(k, k, range);
+        mpz_patch(k, range, patch);
         mpz_new(k_enc); assert(encrypt_number(k_enc, range, p, k, 0));
         char pwd[MAX_SRC_SIZE];
         select_password(pwd, config, k_enc);
         mpz_clear(range); mpz_clear(p); mpz_clear(k); mpz_clear(k_enc);
         check_printf("%s\n", pwd);
     } else if (mode == GET_PUBLIC) {
-
+        source cur_srcs[] = {
+            { elts_lower, 26, 0 },
+            { elts_upper, 26, 0 },
+            { elts_special, 12, 0 },
+            { elts_digits, 10, 0 },
+        };
+        configuration cur_config[1] = {{ cur_srcs, 4 }};
+        mpz_new(k_enc); assert(unselect_password(k_enc, cur_config, args[0]));
+        mpz_new(range); key_range(range, cur_config);
+        mpz_new(k); assert(read_secret_key(k, args[1], range));
+        mpz_patch(k, range, patch);
+        mpz_new(p); assert(encrypt_number(p, range, k_enc, k, 1));
+        char pubstr[MAX_PUBSTR_LEN];
+        show_public_key(pubstr, p);
+        check_printf("%s\n", pubstr);
     } else if (mode == PRINT_HELP) {
         check_printf("%s", help_msg);
     } else if (mode == PRINT_VERSION) {
