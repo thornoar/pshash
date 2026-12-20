@@ -16,7 +16,7 @@ int generate_password (
     mpz_patch(k, range, patch);
     mpz_new(k_enc); check(encrypt_number(k_enc, range, p, k, 0), range, p, k, k_enc);
     select_password(to, config, k_enc);
-    mpz_clear(range); mpz_clear(p); mpz_clear(k); mpz_clear(k_enc);
+    mpz_clears(range, p, k, k_enc, NULL);
     return 0;
 }
 
@@ -39,7 +39,7 @@ int retrieve_public_key (
     mpz_patch(k, range, patch);
     mpz_new(p); check(encrypt_number(p, range, k_enc, k, 1), k_enc, range, k, p);
     show_public_key(to, p);
-    mpz_clears(k_enc, range, k, p);
+    mpz_clears(k_enc, range, k, p, NULL);
 
     return 0;
 }

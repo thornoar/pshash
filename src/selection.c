@@ -116,8 +116,7 @@ static void unchoose_ordered (mpz_t to, const source* src, const char* pwd) {
         memmove(elts_mut + rem, elts_mut + rem + 1, len - rem);
         len--;
     }
-    mpz_clear(factor);
-    mpz_clear(term);
+    mpz_clears(factor, term, NULL);
 }
 
 // make selections from multiple sources and store them in `to`
@@ -129,7 +128,7 @@ static void multi_choose_ordered (char** to, const source* srcs, num_t size, mpz
         mpz_fdiv_qr(key, key_mod, key, spr);
         choose_ordered(to[i], srcs+i, key_mod);
     }
-    mpz_clear(key_mod); mpz_clear(spr);
+    mpz_clears(key_mod, spr, NULL);
 }
 
 // recover the key that would produce `lsts` via `multi_choose_ordered`
@@ -146,9 +145,7 @@ static void unmulti_choose_ordered (mpz_t to, char** lsts, const source* srcs, n
         choose_ordered_spr(spr, srcs + i);
         mpz_mul(factor, factor, spr);
     }
-    mpz_clear(factor);
-    mpz_clear(spr);
-    mpz_clear(key_i);
+    mpz_clears(factor, spr, key_i, NULL);
 }
 
 // compute the key range of `multi_choose_ordered` from `config`, and place it in `to`
@@ -195,7 +192,7 @@ static void merge_two_lists (char* to, const char* lst1, const char* lst2, mpz_t
     if (!early) {
         *to = '\0';
     }
-    mpz_clear(spr1); mpz_clear(sum);
+    mpz_clears(spr1, sum, NULL);
 }
 
 // Recover the key that would interleave `lst1` and `lst2` into `merged`
@@ -227,8 +224,7 @@ static void unmerge_two_lists (mpz_t to, const char* lst1, const char* lst2, con
             m--;
         }
     }
-    mpz_clear(spr1);
-    mpz_clear(sum);
+    mpz_clears(spr1, sum, NULL);
 }
 
 // spread of `merge_lists`
@@ -249,7 +245,7 @@ static void merge_lists_spr (mpz_t to, const num_t* lstsizes, const num_t size) 
         mpz_divexact(num, num, den);
         mpz_mul(to, to, num);
     }
-    mpz_clear(num); mpz_clear(den);
+    mpz_clears(num, den, NULL);
 }
 
 // merge multiple lists into one, preserving order
@@ -265,7 +261,7 @@ static void merge_lists (char* to, char** lsts, const num_t* lstsizes, const num
     char to2[MAX_SRC_SIZE];
     merge_lists(to2, lsts+1, lstsizes+1, size-1, key_mod);
     merge_two_lists(to, lsts[0], to2, key);
-    mpz_clear(spr); mpz_clear(key_mod);
+    mpz_clears(spr, key_mod, NULL);
 }
 
 // Recover the key that would merge `lsts` into `merged` (inverse of `merge_lists`).
@@ -299,9 +295,7 @@ static void unmerge_lists_rec (mpz_t to, char** lsts, const source* srcs, const 
     mpz_mul(to, key_q, spr);
     mpz_add(to, to, key_r);
 
-    mpz_clear(spr);
-    mpz_clear(key_q);
-    mpz_clear(key_r);
+    mpz_clears(spr, key_q, key_r, NULL);
 }
 
 // Split `pwd` into per-source lists in `lsts` (preserving order) and recover the
@@ -357,7 +351,7 @@ void select_password (char* to, const configuration* config, mpz_t key) {
         sel_sizes[i] = config->srcs[i].amount;
     }
     merge_lists(to, selections, sel_sizes, config->size, key);
-    mpz_clear(spr); mpz_clear(key_mod);
+    mpz_clears(spr, key_mod, NULL);
 }
 
 // compute the key range of a given configuration, and place it in `to`
@@ -427,7 +421,7 @@ int unselect_password (mpz_t to, configuration* config, const char* pwd) {
 
     mpz_new(to_q); mpz_new(to_r);
     int err = unmerge_lists(to_q, config, selections, pwd);
-    if (err) { mpz_clear(to_q); mpz_clear(to_r); return err; }
+    if (err) { mpz_clears(to_q, to_r, NULL); return err; }
 
     unmulti_choose_ordered(to_r, selections, config->srcs, config->size);
 
@@ -436,8 +430,6 @@ int unselect_password (mpz_t to, configuration* config, const char* pwd) {
     mpz_mul(to, to_q, spr);
     mpz_add(to, to, to_r);
 
-    mpz_clear(to_q);
-    mpz_clear(to_r);
-    mpz_clear(spr);
+    mpz_clears(to_q, to_r, spr, NULL);
     return 0;
 }

@@ -86,6 +86,6 @@ int encrypt_number(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k, in
         mpz_add(to, to, l);
     } while (mpz_cmp(to, range) >= 0);
 
-    mpz_clear(a); mpz_clear(l); mpz_clear(r);
+    mpz_clears(a, l, r, NULL);
     return 0;
 }
