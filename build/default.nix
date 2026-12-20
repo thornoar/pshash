@@ -29,8 +29,7 @@ in stdenv.mkDerivation (extraArgs // {
   checkPhase = ''
     runHook preCheck
 
-    cp -r ${./../test/main.sh} test.sh
-    bash ./test.sh ./pshash
+    bash ${./../test/main.sh} ./pshash
 
     runHook postCheck
   '';

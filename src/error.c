@@ -174,7 +174,7 @@ int print_error (error_code errcode) {
             break;
         case ARG_TOO_LONG:
             sprintf(msgbuf,
-                "\n \e[33m|\e[0m Positional argument is too long (max %d chars):\n"
+                "\n \e[33m|\e[0m Argument is too long (max %d chars):\n"
                 " \e[33m|>\e[0m `%s`",
             (int)MAX_ARG_LEN, errmsg);
             break;
@@ -207,17 +207,11 @@ int print_error (error_code errcode) {
                 " \e[33m|\e[0m Expected `PUBLIC_1, PUBLIC_2, ... : ARGS`.",
             errmsg);
             break;
-        case CONFIG_FILE_TOO_MANY_ARGS:
+        case TOO_MANY_ARGS:
             sprintf(msgbuf,
-                "\n \e[33m|\e[0m Too many arguments in configuration file line (max %d):\n"
+                "\n \e[33m|\e[0m Too many arguments (max %d):\n"
                 " \e[33m|>\e[0m `%s`",
             (int)MAX_TOTAL_ARG_COUNT, errmsg);
-            break;
-        case CONFIG_FILE_ARG_TOO_LONG:
-            sprintf(msgbuf,
-                "\n \e[33m|\e[0m Argument in configuration file is too long (max %d chars):\n"
-                " \e[33m|>\e[0m `%s`",
-            (int)MAX_ARG_LEN, errmsg);
             break;
         case CONFIG_FILE_LINE_TOO_LONG:
             sprintf(msgbuf,

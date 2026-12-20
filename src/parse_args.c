@@ -440,11 +440,15 @@ int parse_args (int argc, char** argv, bool ovr) {
     return res;
 }
 
+static bool is_space (char c) {
+    return c == ' ' || c == '\t' || c == '\r' || c == '\n';
+}
+
 // Skip leading/trailing ASCII whitespace in-place. Returns the trimmed string.
 static char* trim (char* str) {
-    while (*str == ' ' || *str == '\t' || *str == '\r' || *str == '\n') { str++; }
+    while (is_space(*str)) { str++; }
     char* end = str + strlen(str);
-    while (end > str && (end[-1] == ' ' || end[-1] == '\t' || end[-1] == '\r' || end[-1] == '\n')) {
+    while (end > str && is_space(end[-1])) {
         end--;
     }
     *end = '\0';
@@ -473,25 +477,25 @@ static int match_pubkeys (char* keys, const char* pubstr) {
 // Returns 0 on success, or a positive error code on failure. `argv[0]` is a
 // dummy program name; the parsed arguments start at `argv[1]`. Tokens are
 // stored in caller-owned `buf`.
-static int parse_config_argv (char* text, char** argv, int* argc, char (*buf)[MAX_ARG_LEN+1]) {
+static int parse_argv (char* text, char** argv, int* argc, char (*buf)[MAX_ARG_LEN+1]) {
     *argc = 1;
     argv[0] = "";
     num_t argidx = 0;
     char* cur = text;
     while (*cur != '\0') {
-        while (*cur == ' ' || *cur == '\t' || *cur == '\r' || *cur == '\n') { cur++; }
+        while (is_space(*cur)) { cur++; }
         if (*cur == '\0') { break; }
         if (*argc >= MAX_TOTAL_ARG_COUNT) {
             copy_errbuf(errmsg, text);
-            return CONFIG_FILE_TOO_MANY_ARGS;
+            return TOO_MANY_ARGS;
         }
         char* start = cur;
-        while (*cur != '\0' && *cur != ' ' && *cur != '\t' && *cur != '\r' && *cur != '\n') { cur++; }
+        while (*cur != '\0' && !is_space(*cur)) { cur++; }
         if (*cur != '\0') { *cur++ = '\0'; }
         size_t len = strlen(start);
         if (len > MAX_ARG_LEN) {
             copy_errbuf(errmsg, start);
-            return CONFIG_FILE_ARG_TOO_LONG;
+            return ARG_TOO_LONG;
         }
         strcpy(buf[argidx], start);
         argv[*argc] = buf[argidx];
@@ -544,7 +548,7 @@ int parse_config_file_args (const char* pubstr, const char* filepath) {
         char argv_buf[MAX_TOTAL_ARG_COUNT][MAX_ARG_LEN+1];
         char* argv[MAX_TOTAL_ARG_COUNT];
         int argc;
-        int res = parse_config_argv(colon + 1, argv, &argc, argv_buf);
+        int res = parse_argv(colon + 1, argv, &argc, argv_buf);
         if (res != 0) { fclose(file); return res; }
 
         res = parse_args_internal(argc, argv, false, false);
