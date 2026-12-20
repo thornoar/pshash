@@ -25,6 +25,7 @@ void mpz_patch (mpz_t num, const mpz_t range, unsigned long patch) {
 
 // Clear all mpz_t numbers passed as arguments, terminating with NULL.
 void mpz_clears (mpz_t first, ...) {
+    if (first == NULL) return;
     mpz_clear(first);
     va_list args;
     va_start(args, first);

@@ -1,7 +1,9 @@
 #include "lib.h"
 #include <cipher.h>
 #include <error.h>
+#include <integer/mini-gmp.h>
 #include <keys.h>
+#include <selection.h>
 
 int generate_password (
     char* to,
@@ -17,6 +19,7 @@ int generate_password (
     mpz_new(k_enc); check(encrypt_number(k_enc, range, p, k, 0), range, p, k, k_enc);
     select_password(to, config, k_enc);
     mpz_clears(range, p, k, k_enc, NULL);
+
     return 0;
 }
 
@@ -42,4 +45,17 @@ int retrieve_public_key (
     mpz_clears(k_enc, range, k, p, NULL);
 
     return 0;
+}
+
+void compute_stats (
+    char* range_str,
+    size_t* range_bits,
+    size_t* pubstr_len,
+    const configuration* config
+) {
+    mpz_new(range);
+    key_range(range, config);
+    mpz_get_str(range_str, 10, range);
+    *range_bits = mpz_sizeinbase(range, 2) - 1;
+    *pubstr_len = mpz_sizeinbase(range, 32);
 }

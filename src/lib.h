@@ -24,4 +24,14 @@ int retrieve_public_key (
     unsigned long patch
 );
 
+// Compute the range of a source configuration, and the approximate
+// maximum length of the public key. The range is written in base 10
+// to `range_str`.
+void compute_stats (
+    char* range_str,
+    size_t* range_bits,
+    size_t* pubstr_len,
+    const configuration* config
+);
+
 #endif
