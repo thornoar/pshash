@@ -1,6 +1,8 @@
 #ifndef _ERROR_H
 #define _ERROR_H
 
+#include <stdio.h>
+
 #define ERROR_MSG_LEN 70
 #define ERROR_AUX_LEN 70
 

@@ -1,6 +1,5 @@
 #include <lib.h>
 #include <../error.h>
-#include <stdio.h>
 
 int print (const char* name, const mpz_t op) {
     check_printf("%s = ", name);

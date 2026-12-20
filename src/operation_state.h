@@ -12,6 +12,7 @@
 
 typedef enum operation_mode {
     GEN_PASSWORD,
+    GET_PUBLIC,
     PRINT_HELP,
     PRINT_VERSION,
     PRINT_STATS,
@@ -25,7 +26,6 @@ typedef enum operation_mode {
     GEN_STRING,
     ENCRYPT,
     DECRYPT,
-    GET_PUBLIC,
     SELECT,
     UNSELECT,
     ENCRYPT_NUMBER,
