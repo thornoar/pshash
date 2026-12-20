@@ -13,4 +13,9 @@ int parse_args (int argc, char** argv, bool ovr);
 // malformed lines or file access failures.
 int parse_config_file_args (const char* pubstr, const char* filepath);
 
+// Return `config_filepath` if set, otherwise the first existing default
+// configuration file with a leading `~` expanded to the user's home directory.
+// The returned pointer may refer to a static buffer.
+char* find_config_file (void);
+
 #endif

@@ -64,4 +64,6 @@ extern bool modified[STATE_VARS_COUNT];
 extern const char* help_msg;
 extern const char* version_str;
 
+extern const char* default_config_files[6];
+
 #endif

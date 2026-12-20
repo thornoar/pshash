@@ -269,3 +269,12 @@ const char* help_msg =
 "                   modes.\n";
 
 const char* version_str = "1.0.0";
+
+const char* default_config_files[6] = {
+    "./pshash.conf",
+    "./.pshash.conf",
+    "~/.config/pshash/pshash.conf",
+    "~/.pshash.conf",
+    "/etc/pshash/pshash.conf",
+    "C:\\pshash.conf"
+};
