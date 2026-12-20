@@ -47,4 +47,10 @@ void key_range(mpz_t to, const configuration* config);
 // The `key` is modified
 void select_password (char* to, const configuration* config, mpz_t key);
 
+// The inverse of `select_password`: return a number that would produce
+// a given password as the result of selection. An error code is returned
+// if the password contains invalid characters.
+// `to`, `config`, and `range` are output parameters.
+int unselect_password (mpz_t to, mpz_t range, configuration* config, const char* pwd);
+
 #endif

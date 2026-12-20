@@ -66,6 +66,54 @@ int print_error (error_code errcode) {
         case MISSING_SHORT_OPT:
             msg = " a single dash must be followed by a character.";
             break;
+        case TERMINAL_FAILURE:
+            msg = " terminal settings could not be applied.";
+            break;
+        case READ_FAILURE:
+            msg = " failed to read from standard input.";
+            break;
+        case UNREC_LONG_OPT:
+            sprintf(msgbuf, " unrecognized long option: `--%s`. See `pshash --help`.", errmsg);
+            break;
+        case UNREC_SHORT_OPT:
+            sprintf(msgbuf, " unrecognized short option: `-%c`. See `pshash --help`.", erraux[0]);
+            break;
+        case INVALID_SHORT_OPT:
+            sprintf(msgbuf, " invalid short option: `-%s`. See `pshash --help`.", errmsg);
+            break;
+        case MISSING_SHORT_OPT_ARG:
+            sprintf(msgbuf, " missing argument for the short option `-%c`.", erraux[0]);
+            break;
+        case UNKNOWN_CONFIG_KEYWORD:
+            sprintf(msgbuf, " unrecognized config keyword: `%s`.", errmsg);
+            break;
+        case SPEC_TOO_MANY_NUMBERS:
+            sprintf(msgbuf, " too many numbers in spec `%s` (expected 4).", errmsg);
+            break;
+        case SPEC_TOO_FEW_NUMBERS:
+            sprintf(msgbuf, " too few numbers in spec `%s` (expected 4).", errmsg);
+            break;
+        case SPEC_PARSE_ERROR:
+            sprintf(msgbuf, " could not parse number `%s` in spec `%s`.", erraux, errmsg);
+            break;
+        case SPEC_EMPTY_NUMBER:
+            sprintf(msgbuf, " expected a number in spec `%s`, found an empty string.", errmsg);
+            break;
+        case SPEC_NEGATIVE_NUMBER:
+            sprintf(msgbuf, " negative number `%s` in spec `%s`.", erraux, errmsg);
+            break;
+        case SPEC_NUMBER_OVERFLOW:
+            sprintf(msgbuf, " number `%s` in spec `%s` exceeds source length.", erraux, errmsg);
+            break;
+        case PATCH_PARSE_ERROR:
+            sprintf(msgbuf, " could not parse patch value: `%s`.", errmsg);
+            break;
+        case PATCH_NEGATIVE_NUMBER:
+            sprintf(msgbuf, " patch value must not be negative: found `%s`.", errmsg);
+            break;
+        case PATCH_OVERFLOW:
+            sprintf(msgbuf, " patch value out of bounds: `%s`.", errmsg);
+            break;
         case MNEMO_UNREC:
             sprintf(msgbuf,
                 "\n \e[33m|\e[0m Could not parse the following secret keystring:\n"
@@ -130,53 +178,14 @@ int print_error (error_code errcode) {
                 " \e[33m|>\e[0m `%s`",
             (int)MAX_ARG_LEN, errmsg);
             break;
-        case UNREC_LONG_OPT:
-            sprintf(msgbuf, " unrecognized long option: `--%s`. See `pshash --help`.", errmsg);
-            break;
-        case UNREC_SHORT_OPT:
-            sprintf(msgbuf, " unrecognized short option: `-%c`. See `pshash --help`.", erraux[0]);
-            break;
-        case INVALID_SHORT_OPT:
-            sprintf(msgbuf, " invalid short option: `-%s`. See `pshash --help`.", errmsg);
-            break;
-        case MISSING_SHORT_OPT_ARG:
-            sprintf(msgbuf, " missing argument for the short option `-%c`.", erraux[0]);
-            break;
-        case UNKNOWN_CONFIG_KEYWORD:
-            sprintf(msgbuf, " unrecognized config keyword: `%s`.", errmsg);
-            break;
-        case SPEC_TOO_MANY_NUMBERS:
-            sprintf(msgbuf, " too many numbers in spec `%s` (expected 4).", errmsg);
-            break;
-        case SPEC_TOO_FEW_NUMBERS:
-            sprintf(msgbuf, " too few numbers in spec `%s` (expected 4).", errmsg);
-            break;
-        case SPEC_PARSE_ERROR:
-            sprintf(msgbuf, " could not parse number `%s` in spec `%s`.", erraux, errmsg);
-            break;
-        case SPEC_EMPTY_NUMBER:
-            sprintf(msgbuf, " expected a number in spec `%s`, found an empty string.", errmsg);
-            break;
-        case SPEC_NEGATIVE_NUMBER:
-            sprintf(msgbuf, " negative number `%s` in spec `%s`.", erraux, errmsg);
-            break;
-        case SPEC_NUMBER_OVERFLOW:
-            sprintf(msgbuf, " number `%s` in spec `%s` exceeds source length.", erraux, errmsg);
-            break;
-        case PATCH_PARSE_ERROR:
-            sprintf(msgbuf, " could not parse patch value: `%s`.", errmsg);
-            break;
-        case PATCH_NEGATIVE_NUMBER:
-            sprintf(msgbuf, " patch value must not be negative: found `%s`.", errmsg);
-            break;
-        case PATCH_OVERFLOW:
-            sprintf(msgbuf, " patch value out of bounds: `%s`.", errmsg);
-            break;
-        case TERMINAL_FAILURE:
-            msg = " terminal settings could not be applied.";
-            break;
-        case READ_FAILURE:
-            msg = " failed to read from standard input.";
+        case INVALID_PWD_CHAR:
+            sprintf(msgbuf,
+                "\n \e[33m|\e[0m Invalid character in the following password string:\n"
+                " \e[33m|>\e[0m `%s`"
+                " \e[33m|\e[0m The character `%c` does not belong to any of the\n"
+                " \e[33m|\e[0m specified categories of lower-case, upper-case, special\n"
+                " \e[33m|\e[0m characters or digits. See `pshash --help`.",
+            errmsg, erraux[0]);
             break;
     }
 

@@ -36,6 +36,7 @@ typedef enum error_code {
     ARG_TOO_LONG,
     TERMINAL_FAILURE,
     READ_FAILURE,
+    INVALID_PWD_CHAR,
 } error_code;
 
 // Return PRINT_FAILURE from the calling function if a printf-family call fails.

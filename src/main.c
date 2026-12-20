@@ -22,6 +22,7 @@ int main (int argc, char** argv) {
         mpz_clear(range); mpz_clear(p); mpz_clear(k); mpz_clear(k_enc);
         check_printf("%s\n", pwd);
     } else if (mode == GET_PUBLIC) {
+
     } else if (mode == PRINT_HELP) {
         check_printf("%s", help_msg);
     } else if (mode == PRINT_VERSION) {

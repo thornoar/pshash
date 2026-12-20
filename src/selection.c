@@ -1,3 +1,4 @@
+#include <error.h>
 #include <selection.h>
 #include <string.h>
 
@@ -221,4 +222,43 @@ void key_range (mpz_t to, const configuration* config) {
     merge_lists_spr(merge_range, sel_sizes, config->size);
     mpz_mul(to, to, merge_range);
     mpz_clear(merge_range);
+}
+
+static int infer_config (configuration* config, const char* pwd) {
+    for (num_t i = 0; i < config->size; i++) {
+        config->srcs[i].amount = 0;
+    }
+
+    const char* ptr = pwd;
+    while (*ptr != '\0') {
+        num_t found = 0;
+        for (num_t i = 0; i < config->size; i++) {
+            if (strchr(config->srcs[i].elts, *ptr) != NULL) {
+                found = 1;
+                config->srcs[i].amount++;
+                break;
+            }
+        }
+        if (!found) {
+            copy_errbuf(errmsg, pwd);
+            erraux[0] = *ptr;
+            return INVALID_PWD_CHAR;
+        }
+
+        ptr++;
+    }
+
+    return 0;
+}
+
+static void unmerge_lists (mpz_t to, configuration* config, char** lsts, const char* pwd) {
+    
+}
+
+int unselect_password (mpz_t to, mpz_t range, configuration* config, const char* pwd) {
+    char buf[config->size][MAX_SRC_SIZE];
+    char* selections[config->size];
+    for (num_t i = 0; i < config->size; i++) { selections[i] = buf[i]; }
+
+    return 0;
 }
