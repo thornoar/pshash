@@ -11,7 +11,7 @@ BIN := target/bin/pshash
 
 .PHONY: all clean test
 
-all: test
+all: $(BIN)
 
 $(BIN): $(OBJS)
 	@mkdir -p $(@D)

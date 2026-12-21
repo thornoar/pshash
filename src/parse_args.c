@@ -552,7 +552,12 @@ int parse_config_file_args (const char* pubstr, const char* filepath) {
         char* argv[MAX_TOTAL_ARG_COUNT];
         int argc;
         res = parse_argv(colon + 1, argv, &argc, argv_buf);
-        if (res != 0) { fclose(file); return res; }
+        if (res != 0) {
+            print_error(res, false);
+            copy_errbuf(errmsg, filepath);
+            fclose(file);
+            return CONFIG_FILE_GENERIC_ERROR;
+        }
 
         res = parse_args_internal(argc, argv, false, false);
         if (res != 0) {

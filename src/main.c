@@ -14,11 +14,9 @@ int main (int argc, char** argv) {
     assert(parse_args(argc, argv, true));
 
     if (mode == GEN_PASSWORD) {
-        if (!pure_opt) {
-            char* config_filepath = find_config_file();
-            if (config_filepath != NULL) {
-                assert(parse_config_file_args(args[0], config_filepath));
-            }
+        char* config_filepath;
+        if (!pure_opt && (config_filepath = find_config_file()) != NULL) {
+            assert(parse_config_file_args(args[0], config_filepath));
         }
         char pwd[MAX_SRC_SIZE];
         assert(generate_password(pwd, args[0], args[1], patch, config));
