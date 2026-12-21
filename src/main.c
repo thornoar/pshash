@@ -21,23 +21,26 @@ int output (char* str) {
     return 0;
 }
 
-#define assert_output(...) \
+#define check_output(...) \
     do { \
         sprintf(output_buffer, __VA_ARGS__); \
-        assert(output(output_buffer)); \
+        check(output(output_buffer)); \
     } while (0)
 
-int main (int argc, char** argv) {
-    assert(parse_args(argc, argv, true));
+#define check_continue(expr) \
+    res = (expr); \
+    if (res != 0) { print_error(res, false, true); continue; }
+    
 
+int execute () {
     if (mode == GEN_PASSWORD) {
         char* config_filepath;
         if (!pure_opt && (config_filepath = find_config_file()) != NULL) {
-            assert(parse_config_file_args(args[0], config_filepath));
+            check(parse_config_file_args(args[0], config_filepath));
         }
         char pwd[MAX_SRC_SIZE];
-        assert(generate_password(pwd, args[0], args[1], patch, config));
-        assert(output(pwd));
+        check(generate_password(pwd, args[0], args[1], patch, config));
+        check(output(pwd));
     } else if (mode == GET_PUBLIC) {
         source cur_srcs[] = {
             { elts_lower, ELTS_LOWER_LEN, 0 },
@@ -47,20 +50,20 @@ int main (int argc, char** argv) {
         };
         configuration cur_config[1] = {{ cur_srcs, SRC_COUNT }};
         char pubstr[MAX_PUBSTR_LEN];
-        assert(retrieve_public_key(pubstr, args[0], args[1], patch, cur_config));
+        check(retrieve_public_key(pubstr, args[0], args[1], patch, cur_config));
         char sym_distr[8 * config->size];
         num_t pwd_len;
         get_distribution_string(sym_distr, cur_config, &pwd_len);
-        if (plain_opt) { assert(output(pubstr)); }
-        else assert_output("\n"
+        if (plain_opt) { check(output(pubstr)); }
+        else check_output("\n"
             " symbol distribution : [%s]\n"
             "          public key : %s\n\n",
             sym_distr, pubstr
         );
     } else if (mode == PRINT_HELP) {
-        assert_printf("%s", help_msg);
+        check_printf("%s", help_msg);
     } else if (mode == PRINT_VERSION) {
-        assert_output(
+        check_output(
             plain_opt ? "%s" : "The pshash hash-based password generator, version %s",
             version_str
         );
@@ -72,8 +75,8 @@ int main (int argc, char** argv) {
         char sym_distr[8 * config->size];
         num_t pwd_len;
         get_distribution_string(sym_distr, config, &pwd_len);
-        if (plain_opt) { assert(output(range_str)); }
-        else assert_output("\n"
+        if (plain_opt) { check(output(range_str)); }
+        else check_output("\n"
             "   symbol distribution : [%s]\n"
             "       password length : %u symbols\n\n"
             "             key space : %s > 2^%zu\n"
@@ -83,11 +86,11 @@ int main (int argc, char** argv) {
     } else if (mode == PRINT_CONFIG) {
         char* config_filepath = find_config_file();
         if (config_filepath == NULL) halt(CONFIG_NOT_FOUND);
-        assert(print_config_file(config_filepath));
+        check(print_config_file(config_filepath));
     } else if (mode == ENTER_LOOP) {
         mpz_new(range); key_range(range, config);
-        mpz_new(k); assert(read_secret_key(k, args[0], range));
-        assert_fprintf(stderr, "\n"
+        mpz_new(k); check(read_secret_key(k, args[0], range));
+        check_fprintf(stderr, "\n"
             " Private keys were pre-supplied.\n"
             " Enter the public key and additional arguments to generate passwords.\n"
             " Type \"+exit\" to leave the loop.\n\n"
@@ -97,30 +100,22 @@ int main (int argc, char** argv) {
         char argv_buf[MAX_TOTAL_ARG_COUNT][MAX_ARG_LEN+1];
         char* argv[MAX_TOTAL_ARG_COUNT];
         int argc;
-        while ((input = linenoise("> ")) != NULL) {
-            int res = parse_argv(input, argv, &argc, argv_buf);
-            if (res != 0) {
-                print_error(res, false, true);
-                continue;
+        int res;
+        linenoiseHistorySetMaxLen(100);
+        while ((input = linenoise("pshash> ")) != NULL) {
+            check_continue(parse_argv(input, argv, &argc, argv_buf));
+
+            parse_args(argc, argv, true);
+            char* config_filepath;
+            if (!pure_opt && (config_filepath = find_config_file()) != NULL) {
+                check_continue(parse_config_file_args(args[0], config_filepath));
             }
+
+            check_continue(execute());
+
+            linenoiseHistoryAdd(input);
+            linenoiseFree(input);
         }
-        // for (;;) {
-        //     assert_fprintf(stderr, "> ");
-        //     if (fgets(input_buffer, INPUT_MAX_LEN, stdin) == NULL) {
-        //         return 0;
-        //     }
-        //
-        //     size_t len = strlen(input_buffer);
-        //     if (len == 0) continue;
-        //     if (input_buffer[len - 1] != '\n') {
-        //         copy_errbuf(errmsg, input_buffer);
-        //         print_error(INPUT_LINE_TOO_LONG, true, true);
-        //         continue;
-        //     }
-        //     input_buffer[len - 1] = '\0';
-        //
-        //
-        // }
     } else if (mode == GEN_KEY) {
     } else if (mode == GEN_SPELL) {
     } else if (mode == GEN_NUM) {
@@ -137,4 +132,9 @@ int main (int argc, char** argv) {
     }
 
     return 0;
+}
+
+int main (int argc, char** argv) {
+    assert(parse_args(argc, argv, true));
+    assert(execute());
 }
