@@ -49,6 +49,7 @@ typedef enum error_code {
     CONFIG_NOT_FOUND,
     CONFIG_FILE_INVALID_PUBKEY_CHAR,
     CONFIG_FILE_GENERIC_ERROR,
+    CLIPBOARD_PROGRAM_NOT_FOUND,
 } error_code;
 
 // Return PRINT_FAILURE from the calling function if a printf-family call fails.

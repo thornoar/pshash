@@ -200,6 +200,12 @@ int print_error (error_code errcode, bool last) {
                 " \e[33m|\e[0m The maximum number of positional arguments is %d.",
             errmsg, MAX_ARG_COUNT);
             break;
+        case CLIPBOARD_PROGRAM_NOT_FOUND:
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Could not set the system clipboard.\n"
+                " \e[33m|\e[0m The `%s` program was not found.",
+            errmsg);
+            break;
         case EXTRA_POS_ARG:
             sprintf(msgbuf,
                 " \e[33m|\e[0m Unexpected positional argument: `%s`.\n"
