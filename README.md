@@ -24,3 +24,7 @@ The secret key $k$ can be entered as a regular decimal number, or a _mnemonic in
 ## Source Configurations
 
 Different websites have different requirements for the type and number of characters that must be included in the password. Typically, four categories of characters are used: lower-case letters, upper-case letters, special characters, and digits. `pshash` allows the user to specify how many of each category will be included in the password. Such a specification is called a _source configuration,_ and several of them are built in, like the default `long` configuration (8,8,5,4), or the `pin` configuration (0,0,0,4). The user may also specify a custom configuration with the `-n` command-line option. See `pshash --help` for more information. Note that while the keys `p` and `k` are given as positional arguments (or via `stdin`), the source configuration is specified using the `-k` and `-n` flags.
+
+## Configuration Files
+
+
