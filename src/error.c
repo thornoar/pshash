@@ -58,67 +58,95 @@ int print_error (error_code errcode, bool last) {
     char* msg = msgbuf;
     switch (errcode) {
         case PRINT_FAILURE:
-            msg = " `printf` returned a non-zero code.";
+            msg = " \e[33m|\e[0m The `printf` funtion returned a non-zero code.";
             break;
         case BLAKE2_FAILURE:
-            msg = " BLAKE2 hash function returned a non-zero code.";
+            msg = " \e[33m|\e[0m BLAKE2 hash function returned a non-zero code.";
             break;
         case RANDOM_FAILURE:
-            msg = " random byte generation returned a non-zero code.";
+            msg = " \e[33m|\e[0m Random byte generation returned a non-zero code.";
             break;
         case MISSING_SHORT_OPT:
-            msg = " a single dash must be followed by a character.";
+            msg = " \e[33m|\e[0m A single dash must be followed by a character.";
             break;
         case TERMINAL_FAILURE:
-            msg = " terminal settings could not be applied.";
+            msg = " \e[33m|\e[0m Terminal settings could not be applied.";
             break;
         case READ_FAILURE:
-            msg = " failed to read from standard input.";
+            msg = " \e[33m|\e[0m Failed to read from standard input.";
             break;
         case CONFIG_NOT_FOUND:
-            msg = " no configuration file was found. Try passing a path with `-f`.";
+            msg = " \e[33m|\e[0m No configuration file was found. Try passing a path with `-f`.";
             break;
         case UNREC_LONG_OPT:
-            sprintf(msgbuf, " unrecognized long option: `--%s`. See `pshash --help`.", errmsg);
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Unrecognized long option: `--%s`. See `pshash --help`.",
+            errmsg);
             break;
         case UNREC_SHORT_OPT:
-            sprintf(msgbuf, " unrecognized short option: `-%c`. See `pshash --help`.", erraux[0]);
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Unrecognized short option: `-%c`. See `pshash --help`.",
+            erraux[0]);
             break;
         case INVALID_SHORT_OPT:
-            sprintf(msgbuf, " invalid short option: `-%s`. See `pshash --help`.", errmsg);
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Invalid short option: `-%s`. See `pshash --help`.",
+            errmsg);
             break;
         case MISSING_SHORT_OPT_ARG:
-            sprintf(msgbuf, " missing argument for the short option `-%c`.", erraux[0]);
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Missing argument for the short option `-%c`.",
+            erraux[0]);
             break;
         case UNKNOWN_CONFIG_KEYWORD:
-            sprintf(msgbuf, " unrecognized config keyword: `%s`.", errmsg);
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Unrecognized config keyword: `%s`.",
+            errmsg);
             break;
         case SPEC_TOO_MANY_NUMBERS:
-            sprintf(msgbuf, " too many numbers in spec `%s` (expected 4).", errmsg);
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Too many numbers in spec `%s` (expected 4).",
+            errmsg);
             break;
         case SPEC_TOO_FEW_NUMBERS:
-            sprintf(msgbuf, " too few numbers in spec `%s` (expected 4).", errmsg);
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Too few numbers in spec `%s` (expected 4).",
+            errmsg);
             break;
         case SPEC_PARSE_ERROR:
-            sprintf(msgbuf, " could not parse number `%s` in spec `%s`.", erraux, errmsg);
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Could not parse number `%s` in spec `%s`.",
+            erraux, errmsg);
             break;
         case SPEC_EMPTY_NUMBER:
-            sprintf(msgbuf, " expected a number in spec `%s`, found an empty string.", errmsg);
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Expected a number in spec `%s`, found an empty string.",
+            errmsg);
             break;
         case SPEC_NEGATIVE_NUMBER:
-            sprintf(msgbuf, " negative number `%s` in spec `%s`.", erraux, errmsg);
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Negative number `%s` in spec `%s`.",
+            erraux, errmsg);
             break;
         case SPEC_NUMBER_OVERFLOW:
-            sprintf(msgbuf, " number `%s` in spec `%s` exceeds source length.", erraux, errmsg);
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Number `%s` in spec `%s` exceeds source length.",
+            erraux, errmsg);
             break;
         case PATCH_PARSE_ERROR:
-            sprintf(msgbuf, " could not parse patch value: `%s`.", errmsg);
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Could not parse patch value: `%s`.",
+            errmsg);
             break;
         case PATCH_NEGATIVE_NUMBER:
-            sprintf(msgbuf, " patch value must not be negative: found `%s`.", errmsg);
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Patch value must not be negative: found `%s`.",
+            errmsg);
             break;
         case PATCH_OVERFLOW:
-            sprintf(msgbuf, " patch value out of bounds: `%s`.", errmsg);
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Patch value out of bounds: `%s`.",
+            errmsg);
             break;
         case MNEMO_UNREC:
             sprintf(msgbuf,
@@ -256,7 +284,7 @@ int print_error (error_code errcode, bool last) {
     }
 
     if (error_printed) { check_fprintf(stderr, "%s\n%s", msg, last ? "\n" : ""); }
-    else { check_fprintf(stderr, "\n \e[31;1mError:\e[0m%s\n%s", msg, last ? "\n" : ""); }
+    else { check_fprintf(stderr, "\n \e[31;1mError:\e[0m\n%s\n%s", msg, last ? "\n" : ""); }
     error_printed = true;
     return 0;
 }
