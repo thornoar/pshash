@@ -17,12 +17,12 @@
     }
 
 static source custom_srcs[] = {
-    { elts_lower, 26, 26 },
-    { elts_upper, 26, 26 },
-    { elts_special, 12, 12 },
-    { elts_digits, 10, 10 },
+    { elts_lower, ELTS_LOWER_LEN, ELTS_LOWER_LEN },
+    { elts_upper, ELTS_UPPER_LEN, ELTS_UPPER_LEN },
+    { elts_special, ELTS_SPECIAL_LEN, ELTS_SPECIAL_LEN },
+    { elts_digits, ELTS_DIGITS_LEN, ELTS_DIGITS_LEN },
 };
-static configuration custom_config[1] = {{ custom_srcs, 4 }};
+static configuration custom_config[1] = {{ custom_srcs, SRC_COUNT }};
 
 // Set according to whether stdin is a terminal. Non-interactive input skips
 // terminal setup and the prompt/echo output meant for a human at a TTY.

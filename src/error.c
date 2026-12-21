@@ -215,7 +215,7 @@ int print_error (error_code errcode, bool last) {
         case INVALID_PWD_CHAR:
             sprintf(msgbuf,
                 " \e[33m|\e[0m Invalid character in the following password string:\n"
-                " \e[33m|>\e[0m `%s`"
+                " \e[33m|>\e[0m `%s`\n"
                 " \e[33m|\e[0m The character `%c` does not belong to any of the\n"
                 " \e[33m|\e[0m specified categories of lower-case, upper-case, special\n"
                 " \e[33m|\e[0m characters or digits. See `pshash --help`.",
@@ -224,7 +224,7 @@ int print_error (error_code errcode, bool last) {
         case REPEATING_PWD_CHAR:
             sprintf(msgbuf,
                 " \e[33m|\e[0m Repeating characters in the following password string:\n"
-                " \e[33m|>\e[0m `%s`"
+                " \e[33m|>\e[0m `%s`\n"
                 " \e[33m|\e[0m The character `%c` is found in the string more than once.",
             errmsg, erraux[0]);
             break;

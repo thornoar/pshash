@@ -59,6 +59,9 @@ typedef enum error_code {
 #define check_printf(...) if (printf(__VA_ARGS__) < 0) { return PRINT_FAILURE; }
 #define check_fprintf(...) if (fprintf(__VA_ARGS__) < 0) { return PRINT_FAILURE; }
 
+#define assert_printf(...) if (printf(__VA_ARGS__) < 0) { halt(PRINT_FAILURE); }
+#define assert_fprintf(...) if (fprintf(__VA_ARGS__) < 0) { halt(PRINT_FAILURE); }
+
 extern char errmsg[ERROR_MSG_LEN];
 extern char erraux[ERROR_MSG_LEN];
 

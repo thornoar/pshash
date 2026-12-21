@@ -20,32 +20,40 @@ int main (int argc, char** argv) {
         }
         char pwd[MAX_SRC_SIZE];
         assert(generate_password(pwd, args[0], args[1], patch, config));
-        check_printf("%s\n", pwd);
+        assert_printf("%s\n", pwd);
     } else if (mode == GET_PUBLIC) {
+        source cur_srcs[] = {
+            { elts_lower, ELTS_LOWER_LEN, 0 },
+            { elts_upper, ELTS_UPPER_LEN, 0 },
+            { elts_special, ELTS_SPECIAL_LEN, 0 },
+            { elts_digits, ELTS_DIGITS_LEN, 0 },
+        };
+        configuration cur_config[1] = {{ cur_srcs, SRC_COUNT }};
         char pubstr[MAX_PUBSTR_LEN];
-        assert(retrieve_public_key(pubstr, args[0], args[1], patch));
-        check_printf("%s\n", pubstr);
+        assert(retrieve_public_key(pubstr, args[0], args[1], patch, cur_config));
+        char sym_distr[8 * config->size];
+        num_t pwd_len;
+        get_distribution_string(sym_distr, cur_config, &pwd_len);
+        if (plain_opt) { assert_printf("%s\n", pubstr); }
+        else assert_printf("\n"
+            " symbol distribution : [%s]\n"
+            "          public key : %s\n\n",
+            sym_distr, pubstr
+        );
     } else if (mode == PRINT_HELP) {
-        check_printf("%s", help_msg);
+        assert_printf("%s", help_msg);
     } else if (mode == PRINT_VERSION) {
-        check_printf(plain_opt ? "%s\n" : "The pshash hash-based password generator, version %s\n", version_str);
+        assert_printf(plain_opt ? "%s\n" : "The pshash hash-based password generator, version %s\n", version_str);
     } else if (mode == PRINT_STATS) {
         char range_str[RANGE_MAX_CHARS];
         size_t range_bits;
         size_t pubstr_len;
         compute_stats(range_str, &range_bits, &pubstr_len, config);
         char sym_distr[8 * config->size];
-        char cur_distr[15];
-        char* ptr = sym_distr;
-        num_t pwd_len = 0;
-        for (num_t i = 0; i < config->size; i++) {
-            sprintf(cur_distr, (i == 0) ? "(%d,%d)" : ",(%d,%d)", config->srcs[i].len, config->srcs[i].amount);
-            strcpy(ptr, cur_distr);
-            ptr += strlen(cur_distr);
-            pwd_len += config->srcs[i].amount;
-        }
-        check_printf(
-            "\n"
+        num_t pwd_len;
+        get_distribution_string(sym_distr, config, &pwd_len);
+        if (plain_opt) { assert_printf("%s\n", range_str); }
+        else assert_printf("\n"
             "   symbol distribution : [%s]\n"
             "       password length : %u symbols\n\n"
             "             key space : %s > 2^%zu\n"

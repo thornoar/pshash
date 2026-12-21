@@ -10,63 +10,63 @@ const char elts_special[] = "=!*@?$%#&-+^";
 const char elts_digits[] = "1952074386";
 
 static source max_srcs[] = {
-    { elts_lower, 26, 26 },
-    { elts_upper, 26, 26 },
-    { elts_special, 12, 12 },
-    { elts_digits, 10, 10 },
+    { elts_lower, ELTS_LOWER_LEN, 26 },
+    { elts_upper, ELTS_UPPER_LEN, 26 },
+    { elts_special, ELTS_SPECIAL_LEN, 12 },
+    { elts_digits, ELTS_DIGITS_LEN, 10 },
 };
 const configuration max_config[1] = {{ max_srcs, 4 }};
 
 static source long_srcs[] = {
-    { elts_lower, 26, 8 },
-    { elts_upper, 26, 8 },
-    { elts_special, 12, 5 },
-    { elts_digits, 10, 4 },
+    { elts_lower, ELTS_LOWER_LEN, 8 },
+    { elts_upper, ELTS_UPPER_LEN, 8 },
+    { elts_special, ELTS_SPECIAL_LEN, 5 },
+    { elts_digits, ELTS_DIGITS_LEN, 4 },
 };
 const configuration long_config[1] = {{ long_srcs, 4 }};
 
 static source medium_srcs[] = {
-    { elts_lower, 26, 5 },
-    { elts_upper, 26, 5 },
-    { elts_special, 12, 5 },
-    { elts_digits, 10, 5 },
+    { elts_lower, ELTS_LOWER_LEN, 5 },
+    { elts_upper, ELTS_UPPER_LEN, 5 },
+    { elts_special, ELTS_SPECIAL_LEN, 5 },
+    { elts_digits, ELTS_DIGITS_LEN, 5 },
 };
 const configuration medium_config[1] = {{ medium_srcs, 4 }};
 
 static source short_srcs[] = {
-    { elts_lower, 26, 4 },
-    { elts_upper, 26, 4 },
-    { elts_special, 12, 4 },
-    { elts_digits, 10, 4 },
+    { elts_lower, ELTS_LOWER_LEN, 4 },
+    { elts_upper, ELTS_UPPER_LEN, 4 },
+    { elts_special, ELTS_SPECIAL_LEN, 4 },
+    { elts_digits, ELTS_DIGITS_LEN, 4 },
 };
 const configuration short_config[1] = {{ short_srcs, 4 }};
 
 static source anlong_srcs[] = {
-    { elts_lower, 26, 7 },
-    { elts_upper, 26, 7 },
-    { elts_digits, 10, 7 },
+    { elts_lower, ELTS_LOWER_LEN, 7 },
+    { elts_upper, ELTS_UPPER_LEN, 7 },
+    { elts_digits, ELTS_DIGITS_LEN, 7 },
 };
 const configuration anlong_config[1] = {{ anlong_srcs, 3 }};
 
 static source anshort_srcs[] = {
-    { elts_lower, 26, 4 },
-    { elts_upper, 26, 4 },
-    { elts_digits, 10, 4 },
+    { elts_lower, ELTS_LOWER_LEN, 4 },
+    { elts_upper, ELTS_UPPER_LEN, 4 },
+    { elts_digits, ELTS_DIGITS_LEN, 4 },
 };
 const configuration anshort_config[1] = {{ anshort_srcs, 3 }};
 
 static source pin_srcs[] = {
-    { elts_digits, 10, 4 },
+    { elts_digits, ELTS_DIGITS_LEN, 4 },
 };
 const configuration pin_config[1] = {{ pin_srcs, 1 }};
 
 static source mediumpin_srcs[] = {
-    { elts_digits, 10, 6 },
+    { elts_digits, ELTS_DIGITS_LEN, 6 },
 };
 const configuration mediumpin_config[1] = {{ mediumpin_srcs, 1 }};
 
 static source longpin_srcs[] = {
-    { elts_digits, 10, 8 },
+    { elts_digits, ELTS_DIGITS_LEN, 8 },
 };
 const configuration longpin_config[1] = {{ longpin_srcs, 1 }};
 
@@ -346,7 +346,7 @@ void select_password (char* to, const configuration* config, mpz_t key) {
     mpz_new(key_mod);
     mpz_fdiv_qr(key, key_mod, key, spr);
     multi_choose_ordered(selections, config->srcs, config->size, key_mod);
-    num_t sel_sizes[MAX_SRC_COUNT];
+    num_t sel_sizes[SRC_COUNT];
     for (num_t i = 0; i < config->size; i++) {
         sel_sizes[i] = config->srcs[i].amount;
     }
@@ -359,7 +359,7 @@ void key_range (mpz_t to, const configuration* config) {
     // mpz_set_ui(to, 1);
     mpz_new(merge_range);
     multi_choose_spr(to, config);
-    num_t sel_sizes[MAX_SRC_COUNT];
+    num_t sel_sizes[SRC_COUNT];
     for (num_t i = 0; i < config->size; i++) {
         sel_sizes[i] = config->srcs[i].amount;
     }
@@ -432,4 +432,16 @@ int unselect_password (mpz_t to, configuration* config, const char* pwd) {
 
     mpz_clears(to_q, to_r, spr, NULL);
     return 0;
+}
+
+void get_distribution_string (char* to, const configuration* config, num_t* pwd_len) {
+    *pwd_len = 0;
+    char cur_distr[15];
+    char* ptr = to;
+    for (num_t i = 0; i < config->size; i++) {
+        sprintf(cur_distr, (i == 0) ? "(%d,%d)" : ",(%d,%d)", config->srcs[i].len, config->srcs[i].amount);
+        strcpy(ptr, cur_distr);
+        ptr += strlen(cur_distr);
+        *pwd_len += config->srcs[i].amount;
+    }
 }

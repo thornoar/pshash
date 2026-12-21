@@ -27,17 +27,11 @@ int retrieve_public_key (
     char* to,
     const char* pwd_str,
     const char* secret_str,
-    unsigned long patch
+    unsigned long patch,
+    configuration* config
 ) {
-    source cur_srcs[] = {
-        { elts_lower, 26, 0 },
-        { elts_upper, 26, 0 },
-        { elts_special, 12, 0 },
-        { elts_digits, 10, 0 },
-    };
-    configuration cur_config[1] = {{ cur_srcs, 4 }};
-    mpz_new(k_enc); check(unselect_password(k_enc, cur_config, pwd_str), k_enc);
-    mpz_new(range); key_range(range, cur_config);
+    mpz_new(k_enc); check(unselect_password(k_enc, config, pwd_str), k_enc);
+    mpz_new(range); key_range(range, config);
     mpz_new(k); check(read_secret_key(k, secret_str, range), k_enc, range, k);
     mpz_patch(k, range, patch);
     mpz_new(p); check(encrypt_number(p, range, k_enc, k, 1), k_enc, range, k, p);

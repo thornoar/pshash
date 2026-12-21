@@ -88,7 +88,7 @@ compare "$cmd -f $tmpdir/overlap.conf a 31434" '05M-^l*wbX%CJn9T+g2FaYqxI'
 
 # wildcard in a multi-key list; earlier non-matching lines are skipped
 cat > "$tmpdir/wildcard-list.conf" << 'CONF'
-nomatch*: -k pin
+nomatch*: -k anlong
 nomatch, as*fg, other: -k pin
 CONF
 compare "$cmd -f $tmpdir/wildcard-list.conf asdfg 31434" '6518'

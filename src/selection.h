@@ -9,7 +9,12 @@
 
 #define RANGE_MAX_CHARS 128
 #define MAX_SRC_SIZE 128
-#define MAX_SRC_COUNT 4
+#define SRC_COUNT 4
+
+#define ELTS_LOWER_LEN 26
+#define ELTS_UPPER_LEN 26
+#define ELTS_SPECIAL_LEN 12
+#define ELTS_DIGITS_LEN 10
 
 typedef struct source {
     const char* elts;
@@ -55,5 +60,9 @@ void select_password (char* to, const configuration* config, mpz_t key);
 //
 // `to` and `config` are output parameters.
 int unselect_password (mpz_t to, configuration* config, const char* pwd);
+
+// Place a shorthand specification of the source distribution of `config`
+// in `to`. E.g. "[(26,8),(26,8),(12,5),(10,4)]"
+void get_distribution_string (char* to, const configuration* config, num_t* pwd_len);
 
 #endif

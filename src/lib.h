@@ -21,7 +21,8 @@ int retrieve_public_key (
     char* to,
     const char* pwd_str,
     const char* secret_str,
-    unsigned long patch
+    unsigned long patch,
+    configuration* config
 );
 
 // Compute the range of a source configuration, and the approximate
