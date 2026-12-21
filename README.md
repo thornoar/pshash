@@ -17,7 +17,7 @@ Apart from this main function, `pshash` offers auxiliary services. In particular
 
 ## Key Parsing
 
-The public key $p$ can contain the following 32 characters: "%abcdefghijklmnopqrstuvwxyz.:/@#". Every string consisting of these characters can therefore be considered a number in base 32. When parsing, the first character is the most significant. Note that under this scheme, leading `%` signs lead to equivalent strings: `%%%abc` is parsed the same as `abc`. The empty string is parsed as `0`.
+The public key $p$ can contain the following 42 characters: "%abcdefghijklmnopqrstuvwxyz.:/@#0123456789". Every string consisting of these characters can therefore be considered a number in base 42. When parsing, the first character is the most significant. Note that under this scheme, leading `%` signs lead to equivalent strings: `%%%abc` is parsed the same as `abc`. The empty string is parsed as `0`.
 
 The secret key $k$ can be entered as a regular decimal number, or a _mnemonic incantation._ The `pshash` program specifies 256 commonly used English 2-letter combinations (digrams), like `an` or `ti` or `gr`. A sequence consisting of these digrams can therefore be considered a number in base 256, each combination containing one byte of information. Such a sequence is parsed into a number, with the first digram being the least significant.
 
@@ -27,4 +27,17 @@ Different websites have different requirements for the type and number of charac
 
 ## Configuration Files
 
+`pshash` can read a configuration file that specifies which arguments should be used with which public keys. Each line of the file should follow the format
+```
+PUBLIC_1, PUBLIC_2, ..., PUBLIC_N : ARGS
+```
+where `ARGS` is a string containing any command-line arguments to `pshash`, except positional arguments and operation-mode options. See `pshash --help` for more information on the types of arguments accepted by `pshash`. The file is read top-to bottom, and the first line with a matching public key is used to modify the program's behavior with the corresponding `ARGS`. A public key may contain the `*` character which will match any string, so `google.*` matches `google.mail`, `google.123234`, etc. In particular, a single `*` matches any public key.
+Note that only one asterisk in a pattern is allowed, otherwise an error is thrown.
 
+The programs ignores all lines in the configuration file that start with `#`, and all blank lines.
+
+## To do
+
+- proper wildcards in config files
+- implement all other modes of operation
+- implement for other platforms
