@@ -53,12 +53,15 @@ static char* mode_name (operation_mode mode) {
     return "unhandled";
 }
 
-int print_error (error_code errcode, bool last) {
+int print_error (error_code errcode, bool last, bool force_full) {
     char msgbuf[512];
     char* msg = msgbuf;
     switch (errcode) {
         case PRINT_FAILURE:
             msg = " \e[33m|\e[0m The `printf` funtion returned a non-zero code.";
+            break;
+        case FGETS_FAILURE:
+            msg = " \e[33m|\e[0m The `fgets` funtion returned NULL.";
             break;
         case BLAKE2_FAILURE:
             msg = " \e[33m|\e[0m BLAKE2 hash function returned a non-zero code.";
@@ -74,6 +77,12 @@ int print_error (error_code errcode, bool last) {
             break;
         case READ_FAILURE:
             msg = " \e[33m|\e[0m Failed to read from standard input.";
+            break;
+        case CLIPBOARD_LINUX_UNSUPPORTED:
+            msg = " \e[33m|\e[0m Clipboard copying on Linux is only supported for Wayland.";
+            break;
+        case FORK_FAILURE:
+            msg = " \e[33m|\e[0m Failed to fork the main process.";
             break;
         case CONFIG_NOT_FOUND:
             msg = " \e[33m|\e[0m No configuration file was found. Try passing a path with `-f`.";
@@ -198,9 +207,9 @@ int print_error (error_code errcode, bool last) {
             sprintf(msgbuf,
                 " \e[33m|\e[0m Unexpected positional argument: `%s`.\n"
                 " \e[33m|\e[0m The maximum number of positional arguments is %d.",
-            errmsg, MAX_ARG_COUNT);
+            errmsg, MAX_POS_ARG_LEN);
             break;
-        case CLIPBOARD_PROGRAM_NOT_FOUND:
+        case CLIPBOARD_EXEC_FAILURE:
             sprintf(msgbuf,
                 " \e[33m|\e[0m Could not set the system clipboard.\n"
                 " \e[33m|\e[0m The `%s` program was not found.",
@@ -281,6 +290,12 @@ int print_error (error_code errcode, bool last) {
                 " \e[33m|\e[0m Found in file `%s`.",
             (int)(MAX_ARG_LEN * MAX_TOTAL_ARG_COUNT), errmsg, erraux);
             break;
+        case INPUT_LINE_TOO_LONG:
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Input line is too long (max %d chars):\n"
+                " \e[33m|>\e[0m `%s`.",
+            INPUT_MAX_LEN, errmsg);
+            break;
         case CONFIG_FILE_GENERIC_ERROR:
             sprintf(msgbuf,
                 " \e[33m|\e[0m Error occured while reading this configuration file:\n"
@@ -289,20 +304,20 @@ int print_error (error_code errcode, bool last) {
             break;
     }
 
-    if (error_printed) { check_fprintf(stderr, "%s\n%s", msg, last ? "\n" : ""); }
+    if (error_printed && !force_full) { check_fprintf(stderr, "%s\n%s", msg, last ? "\n" : ""); }
     else { check_fprintf(stderr, "\n \e[31;1mError:\e[0m\n%s\n%s", msg, last ? "\n" : ""); }
     error_printed = true;
     return 0;
 }
 
 void halt (error_code errcode) {
-    print_error(errcode, true);
+    print_error(errcode, true, false);
     exit(errcode);
 }
 
 void assert (int errcode) {
     if (errcode != 0) {
-        print_error(errcode, true);
+        print_error(errcode, true, false);
         exit(errcode);
     }
 }

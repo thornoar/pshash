@@ -1,4 +1,5 @@
 #include <cipher.h>
+#include <clipboard.h>
 #include <config_file.h>
 #include <integer/lib.h>
 #include <lib.h>
@@ -10,7 +11,20 @@
 #include <stdio.h>
 #include <string.h>
 
+int output (char* str) {
+    if (clip_opt) {
+        return set_clipboard(str);
+    } else {
+        check_printf("%s\n", str);
+    }
+    return 0;
+}
 
+#define assert_output(...) \
+    do { \
+        sprintf(output_buffer, __VA_ARGS__); \
+        assert(output(output_buffer)); \
+    } while (0)
 
 int main (int argc, char** argv) {
     assert(parse_args(argc, argv, true));
@@ -22,7 +36,7 @@ int main (int argc, char** argv) {
         }
         char pwd[MAX_SRC_SIZE];
         assert(generate_password(pwd, args[0], args[1], patch, config));
-        assert_printf("%s\n", pwd);
+        assert(output(pwd));
     } else if (mode == GET_PUBLIC) {
         source cur_srcs[] = {
             { elts_lower, ELTS_LOWER_LEN, 0 },
@@ -36,8 +50,8 @@ int main (int argc, char** argv) {
         char sym_distr[8 * config->size];
         num_t pwd_len;
         get_distribution_string(sym_distr, cur_config, &pwd_len);
-        if (plain_opt) { assert_printf("%s\n", pubstr); }
-        else assert_printf("\n"
+        if (plain_opt) { assert(output(pubstr)); }
+        else assert_output("\n"
             " symbol distribution : [%s]\n"
             "          public key : %s\n\n",
             sym_distr, pubstr
@@ -45,7 +59,10 @@ int main (int argc, char** argv) {
     } else if (mode == PRINT_HELP) {
         assert_printf("%s", help_msg);
     } else if (mode == PRINT_VERSION) {
-        assert_printf(plain_opt ? "%s\n" : "The pshash hash-based password generator, version %s\n", version_str);
+        assert_output(
+            plain_opt ? "%s" : "The pshash hash-based password generator, version %s",
+            version_str
+        );
     } else if (mode == PRINT_STATS) {
         char range_str[RANGE_MAX_CHARS];
         size_t range_bits;
@@ -54,8 +71,8 @@ int main (int argc, char** argv) {
         char sym_distr[8 * config->size];
         num_t pwd_len;
         get_distribution_string(sym_distr, config, &pwd_len);
-        if (plain_opt) { assert_printf("%s\n", range_str); }
-        else assert_printf("\n"
+        if (plain_opt) { assert(output(range_str)); }
+        else assert_output("\n"
             "   symbol distribution : [%s]\n"
             "       password length : %u symbols\n\n"
             "             key space : %s > 2^%zu\n"
@@ -69,6 +86,32 @@ int main (int argc, char** argv) {
     } else if (mode == ENTER_LOOP) {
         mpz_new(range); key_range(range, config);
         mpz_new(k); assert(read_secret_key(k, args[0], range));
+        assert_fprintf(stderr, "\n"
+            " Private keys were pre-supplied.\n"
+            " Enter the public key and additional arguments to generate passwords.\n"
+            " Type \"+exit\" to leave the loop.\n\n"
+        );
+        char input_buffer[INPUT_MAX_LEN];
+        char argv_buf[MAX_TOTAL_ARG_COUNT][MAX_ARG_LEN+1];
+        char* argv[MAX_TOTAL_ARG_COUNT];
+        int argc;
+        for (;;) {
+            assert_fprintf(stderr, "> ");
+            if (fgets(input_buffer, INPUT_MAX_LEN, stdin) == NULL) {
+                return 0;
+            }
+
+            size_t len = strlen(input_buffer);
+            if (len == 0) continue;
+            if (input_buffer[len - 1] != '\n') {
+                copy_errbuf(errmsg, input_buffer);
+                print_error(INPUT_LINE_TOO_LONG, true, true);
+                continue;
+            }
+            input_buffer[len - 1] = '\0';
+
+
+        }
     } else if (mode == GEN_KEY) {
     } else if (mode == GEN_SPELL) {
     } else if (mode == GEN_NUM) {
@@ -83,8 +126,6 @@ int main (int argc, char** argv) {
     } else if (mode == DECRYPT_NUMBER) {
     } else if (mode == BLAKE2_HASH) {
     }
-
-
 
     return 0;
 }

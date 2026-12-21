@@ -1,7 +1,7 @@
 #include <operation_state.h>
 #include <utils.h>
 
-char args[MAX_ARG_COUNT][MAX_ARG_LEN+1] = {};
+char args[MAX_POS_ARG_LEN][MAX_ARG_LEN+1] = {};
 num_t num_args = 0;
 const num_t arg_count[20] =
     {2, 2, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 3, 3, 1, 1, 2, 2, 1};
@@ -17,6 +17,8 @@ bool repeat_opt = false;
 bool pure_opt = false;
 
 bool modified[STATE_VARS_COUNT] = {1};
+
+char output_buffer[OUTPUT_MAX_LEN];
 
 const char* help_msg =
 "Usage: pshash [ --help | --version | --inspect | --loop | --stats ]\n"
@@ -266,7 +268,7 @@ const char* help_msg =
 "                   different passwords with the same public-secret\n"
 "                   keypair. It has effect on the --gen-password,\n"
 "                   --get-public, --enc-num, and --dec-num operation\n"
-"                   modes.\n";
+"                   modes.";
 
 const char* version_str = "1.0.0";
 

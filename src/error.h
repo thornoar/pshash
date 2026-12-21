@@ -10,6 +10,7 @@
 
 typedef enum error_code {
     PRINT_FAILURE = 1,
+    FGETS_FAILURE,
     BLAKE2_FAILURE,
     RANDOM_FAILURE,
     MNEMO_UNREC,
@@ -49,7 +50,10 @@ typedef enum error_code {
     CONFIG_NOT_FOUND,
     CONFIG_FILE_INVALID_PUBKEY_CHAR,
     CONFIG_FILE_GENERIC_ERROR,
-    CLIPBOARD_PROGRAM_NOT_FOUND,
+    CLIPBOARD_EXEC_FAILURE,
+    CLIPBOARD_LINUX_UNSUPPORTED,
+    FORK_FAILURE,
+    INPUT_LINE_TOO_LONG,
 } error_code;
 
 // Return PRINT_FAILURE from the calling function if a printf-family call fails.
@@ -72,7 +76,7 @@ void copy_errbuf(char* dst, const char* src);
 
 // Print an error message corresponding to `errcode`.
 // Returns PRINT_FAILURE if printing to stderr fails, 0 otherwise.
-int print_error (error_code errcode, bool last);
+int print_error (error_code errcode, bool last, bool force_full);
 
 // Print an error message and exit.
 void halt (error_code errcode);

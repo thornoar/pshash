@@ -349,7 +349,7 @@ static int parse_args_internal (int argc, char** argv, bool ovr, bool read_pos_a
         }
 
         if (read_pos_args) {
-            if (num_args >= MAX_ARG_COUNT) {
+            if (num_args >= MAX_POS_ARG_LEN) {
                 copy_errbuf(errmsg, cur_arg);
                 return POS_ARG_COUNT_OVERFLOW;
             }
@@ -404,7 +404,7 @@ int parse_args (int argc, char** argv, bool ovr) {
     int res = parse_args_internal(argc, argv, ovr, true);
 
     if (term_modified && tcsetattr(STDIN_FILENO, TCSANOW, &old_ts) != 0) {
-        if (res != 0) print_error(res, false);
+        if (res != 0) print_error(res, false, false);
         res = TERMINAL_FAILURE;
     }
 
@@ -553,7 +553,7 @@ int parse_config_file_args (const char* pubstr, const char* filepath) {
         int argc;
         res = parse_argv(colon + 1, argv, &argc, argv_buf);
         if (res != 0) {
-            print_error(res, false);
+            print_error(res, false, false);
             copy_errbuf(errmsg, filepath);
             fclose(file);
             return CONFIG_FILE_GENERIC_ERROR;
@@ -561,7 +561,7 @@ int parse_config_file_args (const char* pubstr, const char* filepath) {
 
         res = parse_args_internal(argc, argv, false, false);
         if (res != 0) {
-            print_error(res, false);
+            print_error(res, false, false);
             copy_errbuf(errmsg, filepath);
             res = CONFIG_FILE_GENERIC_ERROR;
         }

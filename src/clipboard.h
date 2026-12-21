@@ -7,6 +7,6 @@
 // On Xorg, `xclip` is used.
 // On Windows, `clip.exe` is used.
 // An error code is returned if the program is not found.
-int set_clipboard (const char* str);
+int set_clipboard (char* str);
 
 #endif
