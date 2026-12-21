@@ -10,6 +10,9 @@
 #define MAX_TOTAL_ARG_COUNT 32
 #define MAX_ARG_LEN BIGNUM_MAX_BYTES*2
 
+#define CONFIG_KEYS_SIZE 4096
+#define CONFIG_LINE_SIZE (MAX_ARG_LEN * MAX_TOTAL_ARG_COUNT + CONFIG_KEYS_SIZE)
+
 #define STATE_VARS_COUNT 9
 
 typedef enum operation_mode {
@@ -39,7 +42,7 @@ typedef enum operation_mode {
 
 extern char args[MAX_ARG_COUNT][MAX_ARG_LEN+1];
 extern num_t num_args;
-extern num_t arg_count[20];
+extern const num_t arg_count[20];
 
 extern operation_mode mode;
 

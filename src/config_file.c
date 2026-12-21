@@ -1,5 +1,7 @@
 #include <config_file.h>
 #include <error.h>
+#include <keys.h>
+#include <parse_args.h>
 #include <utils.h>
 #include <operation_state.h>
 #include <pwd.h>
@@ -14,6 +16,8 @@
 #ifndef PATH_MAX
 #define PATH_MAX 4096
 #endif
+
+#define DUMP_BUFFER_SIZE 4096
 
 static char resolved_config_path[PATH_MAX];
 
@@ -62,8 +66,54 @@ char* find_config_file (void) {
     return NULL;
 }
 
-#define CONFIG_LINE_SIZE (MAX_ARG_LEN * MAX_TOTAL_ARG_COUNT + 2)
-#define DUMP_BUFFER_SIZE 4096
+// Validate every public key in a configuration-file key list. The list is
+// copied, so the caller's string is left untouched. An asterisk (`*`) is
+// allowed once per key and matches any string; all other characters must be
+// valid public-key characters.
+static int validate_config_keys (const char* filepath, const char* keys) {
+    char keys_copy[CONFIG_KEYS_SIZE];
+    size_t len = strlen(keys);
+    if (len >= sizeof(keys_copy)) {
+        copy_errbuf(errmsg, keys);
+        copy_errbuf(erraux, filepath);
+        return CONFIG_FILE_LINE_TOO_LONG;
+    }
+    strcpy(keys_copy, keys);
+
+    char* cur = keys_copy;
+    for (;;) {
+        char* comma = strchr(cur, ',');
+        if (comma != NULL) { *comma = '\0'; }
+        char* key = trim(cur);
+        if (*key == '\0') {
+            copy_errbuf(errmsg, key);
+            copy_errbuf(erraux, filepath);
+            return CONFIG_FILE_FORMAT_ERROR;
+        }
+
+        char* asterisk = strchr(key, '*');
+        if (asterisk != NULL && asterisk != strrchr(key, '*')) {
+            copy_errbuf(errmsg, key);
+            copy_errbuf(erraux, filepath);
+            return CONFIG_FILE_DOUBLE_ASTERISK;
+        }
+
+        for (char* ptr = key; *ptr != '\0'; ptr++) {
+            unsigned char c = (unsigned char)*ptr;
+            if (*ptr != '*' && (c >= 128 || strchr(public_chars, *ptr) == NULL)) {
+                copy_errbuf(errmsg, key);
+                erraux[0] = *ptr;
+                copy_errbuf(erraux+1, filepath);
+                return CONFIG_FILE_INVALID_PUBKEY_CHAR;
+            }
+        }
+
+        if (comma == NULL) { break; }
+        cur = comma + 1;
+    }
+
+    return 0;
+}
 
 // Read the next line into `line` and return a pointer to its trimmed content.
 // Sets `has_line` to false at end of file. Returns an error code on failure.
@@ -88,9 +138,9 @@ static int read_config_line (
     if (len > 0 && line[len - 1] == '\n') {
         line[len - 1] = '\0';
     } else if (!feof(file)) {
-        copy_errbuf(errmsg, filepath);
+        copy_errbuf(erraux, filepath);
         if (len > 0) line[len - 1] = '\0';
-        copy_errbuf(erraux, line);
+        copy_errbuf(errmsg, line);
         return CONFIG_FILE_LINE_TOO_LONG;
     }
 
@@ -170,21 +220,10 @@ static int dump_config_file (FILE* file, const char* filepath) {
     return 0;
 }
 
-static int print_repeat (char c, size_t count) {
-    while (count-- > 0) {
-        if (putchar(c) == EOF) { return PRINT_FAILURE; }
-    }
-    return 0;
-}
-
-// Either measure the widest public key (`print_rows == false`) or print one
-// table row per public key (`print_rows == true`).
-static int process_config_file (
-    FILE* file,
-    const char* filepath
-    // size_t* width,
-    // bool print_rows
-) {
+// Validate the configuration file and print one row per public key.
+// This function checks public key validity, but does not check the
+// validity of the arguments
+static int process_config_file (FILE* file, const char* filepath) {
     char line[CONFIG_LINE_SIZE];
 
     for (;;) {
@@ -198,6 +237,8 @@ static int process_config_file (
         bool configured;
         check(split_config_line(filepath, content, &keys, &args, &configured), NULL);
         if (!configured) { continue; }
+
+        check(validate_config_keys(filepath, keys), NULL);
 
         // Work on a copy so the original line stays intact for error messages.
         char keys_copy[CONFIG_LINE_SIZE];

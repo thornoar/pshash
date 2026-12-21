@@ -28,37 +28,6 @@ static configuration custom_config[1] = {{ custom_srcs, 4 }};
 // terminal setup and the prompt/echo output meant for a human at a TTY.
 static bool interactive = true;
 
-// static num_t pos_arg_count (operation_mode mode) {
-//     switch (mode) {
-//         case PRINT_HELP:
-//         case PRINT_VERSION:
-//         case PRINT_STATS:
-//         case PRINT_CONFIG:
-//         case GEN_KEY:
-//             return 0;
-//         case ENTER_LOOP:
-//         case GEN_SPELL:
-//         case GEN_NUM:
-//         case GEN_MOD:
-//         case SELECT:
-//         case UNSELECT:
-//         case BLAKE2_HASH:
-//         case PARSE_STRING:
-//         case GEN_STRING:
-//             return 1;
-//         case GEN_PASSWORD:
-//         case ENCRYPT_NUMBER:
-//         case DECRYPT_NUMBER:
-//         case GET_PUBLIC:
-//             return 2;
-//         case ENCRYPT:
-//         case DECRYPT:
-//             return 3;
-//     }
-//
-//     return 0;
-// }
-
 static int read_string (char* to, bool show) {
     num_t cc = 0;
     const int del = 127;
@@ -435,7 +404,7 @@ int parse_args (int argc, char** argv, bool ovr) {
     int res = parse_args_internal(argc, argv, ovr, true);
 
     if (term_modified && tcsetattr(STDIN_FILENO, TCSANOW, &old_ts) != 0) {
-        if (res != 0) print_error(res);
+        if (res != 0) print_error(res, false);
         res = TERMINAL_FAILURE;
     }
 
@@ -446,7 +415,13 @@ int parse_args (int argc, char** argv, bool ovr) {
 // Sets `*match` to `true` if at least one public key in the list matches
 // `pubstr`, returns an error on malformed lists.
 // An asterisk (`*`) in the public key will match any key.
-static int match_pubkeys (char* keys, const char* pubstr, bool* match) {
+static int match_pubkeys (
+    const char* filepath,
+    const char* line,
+    char* keys,
+    const char* pubstr,
+    bool* match
+) {
     *match = false;
     char* cur = keys;
     size_t pubstr_len = strlen(pubstr);
@@ -454,12 +429,18 @@ static int match_pubkeys (char* keys, const char* pubstr, bool* match) {
         char* comma = strchr(cur, ',');
         if (comma) { *comma = '\0'; }
         char* key = trim(cur);
-        if (*key == '\0') { return CONFIG_FILE_FORMAT_ERROR; }
+        if (*key == '\0') {
+            copy_errbuf(errmsg, line);
+            copy_errbuf(erraux, filepath);
+            return CONFIG_FILE_FORMAT_ERROR;
+        }
 
         char* asterisk = strchr(key, '*');
         if (asterisk == NULL) {
             if (!strcmp(key, pubstr)) { *match = true; return 0; }
         } else if (asterisk != strrchr(key, '*')) {
+            copy_errbuf(errmsg, key);
+            copy_errbuf(erraux, filepath);
             return CONFIG_FILE_DOUBLE_ASTERISK;
         } else {
             bool cur_match = true;
@@ -528,7 +509,7 @@ int parse_config_file_args (const char* pubstr, const char* filepath) {
         return CONFIG_FILE_OPEN_FAILURE;
     }
 
-    char line[MAX_ARG_LEN * MAX_TOTAL_ARG_COUNT + 2];
+    char line[CONFIG_LINE_SIZE];
     // operation_mode mode;
     while (fgets(line, sizeof(line), file) != NULL) {
         size_t len = strlen(line);
@@ -536,7 +517,7 @@ int parse_config_file_args (const char* pubstr, const char* filepath) {
             line[len-1] = '\0';
         } else if (!feof(file)) {
             copy_errbuf(errmsg, filepath);
-            line[len - 1] = '\0';
+            if (len > 0) line[len - 1] = '\0';
             copy_errbuf(erraux, line);
             fclose(file);
             return CONFIG_FILE_LINE_TOO_LONG;
@@ -545,6 +526,7 @@ int parse_config_file_args (const char* pubstr, const char* filepath) {
         char* content = trim(line);
         if (*content == '\0' || *content == '#') { continue; }
 
+
         char* colon = strchr(content, ':');
         if (!colon) {
             copy_errbuf(errmsg, content);
@@ -552,13 +534,15 @@ int parse_config_file_args (const char* pubstr, const char* filepath) {
             fclose(file);
             return CONFIG_FILE_FORMAT_ERROR;
         }
+
+        char content_copy[CONFIG_LINE_SIZE];
+        strcpy(content_copy, content);
+
         *colon = '\0';
 
         bool match;
-        int res = match_pubkeys(content, pubstr, &match);
+        int res = match_pubkeys(filepath, content_copy, content, pubstr, &match);
         if (res != 0) {
-            copy_errbuf(errmsg, content);
-            copy_errbuf(erraux, filepath);
             fclose(file);
             return res;
         }
@@ -571,6 +555,11 @@ int parse_config_file_args (const char* pubstr, const char* filepath) {
         if (res != 0) { fclose(file); return res; }
 
         res = parse_args_internal(argc, argv, false, false);
+        if (res != 0) {
+            print_error(res, false);
+            copy_errbuf(errmsg, filepath);
+            res = CONFIG_FILE_GENERIC_ERROR;
+        }
         fclose(file);
         return res;
     }

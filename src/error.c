@@ -4,9 +4,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <utils.h>
 
 char errmsg[ERROR_MSG_LEN] = {};
 char erraux[ERROR_AUX_LEN] = {};
+
+bool error_printed = false;
 
 void copy_errbuf(char* dst, const char* src) {
     if (src == NULL) {
@@ -50,7 +53,7 @@ static char* mode_name (operation_mode mode) {
     return "unhandled";
 }
 
-int print_error (error_code errcode) {
+int print_error (error_code errcode, bool last) {
     char msgbuf[512];
     char* msg = msgbuf;
     switch (errcode) {
@@ -119,7 +122,7 @@ int print_error (error_code errcode) {
             break;
         case MNEMO_UNREC:
             sprintf(msgbuf,
-                "\n \e[33m|\e[0m Could not parse the following secret keystring:\n"
+                " \e[33m|\e[0m Could not parse the following secret keystring:\n"
                 " \e[33m|>\e[0m `%s`\n"
                 " \e[33m|\e[0m It is not a valid integer literal.\n"
                 " \e[33m|\e[0m Unrecognized mnemonic syllable: `%c%c`.",
@@ -127,7 +130,7 @@ int print_error (error_code errcode) {
             break;
         case MNEMO_UNFIN:
             sprintf(msgbuf,
-                "\n \e[33m|\e[0m Could not parse the following secret keystring:\n"
+                " \e[33m|\e[0m Could not parse the following secret keystring:\n"
                 " \e[33m|>\e[0m `%s`\n"
                 " \e[33m|\e[0m It is not a valid integer literal.\n"
                 " \e[33m|\e[0m Expected a character after `%c` to complete a mnemonic incantation.",
@@ -135,7 +138,7 @@ int print_error (error_code errcode) {
             break;
         case MNEMO_TOO_BIG:
             sprintf(msgbuf,
-                "\n \e[33m|\e[0m Could not parse the following secret keystring:\n"
+                " \e[33m|\e[0m Could not parse the following secret keystring:\n"
                 " \e[33m|>\e[0m `%s`\n"
                 " \e[33m|\e[0m It is not a valid integer literal.\n"
                 " \e[33m|\e[0m As a mnemonic incantation it is too large.",
@@ -143,7 +146,7 @@ int print_error (error_code errcode) {
             break;
         case PUBLIC_UNREC_CHAR:
             sprintf(msgbuf,
-                "\n \e[33m|\e[0m Could not parse the following public keystring:\n"
+                " \e[33m|\e[0m Could not parse the following public keystring:\n"
                 " \e[33m|>\e[0m `%s`\n"
                 " \e[33m|\e[0m Unrecognized character: `%c`. Available characters:\n"
                 " \e[33m|>\e[0m \"%s\"",
@@ -151,39 +154,39 @@ int print_error (error_code errcode) {
             break;
         case PUBLIC_TOO_BIG:
             sprintf(msgbuf,
-                "\n \e[33m|\e[0m Could not parse the following public keystring:\n"
+                " \e[33m|\e[0m Could not parse the following public keystring:\n"
                 " \e[33m|>\e[0m `%s`\n"
                 " \e[33m|\e[0m Public keystring is too large.",
             errmsg);
             break;
         case PUBLIC_MALFORMED:
             sprintf(msgbuf,
-                "\n \e[33m|\e[0m Could not parse the following public keystring:\n"
+                " \e[33m|\e[0m Could not parse the following public keystring:\n"
                 " \e[33m|>\e[0m `%s`\n"
                 " \e[33m|\e[0m The keystring is not a valid base-32 number.",
             errmsg);
             break;
         case POS_ARG_COUNT_OVERFLOW:
             sprintf(msgbuf,
-                "\n \e[33m|\e[0m Unexpected positional argument: `%s`.\n"
+                " \e[33m|\e[0m Unexpected positional argument: `%s`.\n"
                 " \e[33m|\e[0m The maximum number of positional arguments is %d.",
             errmsg, MAX_ARG_COUNT);
             break;
         case EXTRA_POS_ARG:
             sprintf(msgbuf,
-                "\n \e[33m|\e[0m Unexpected positional argument: `%s`.\n"
+                " \e[33m|\e[0m Unexpected positional argument: `%s`.\n"
                 " \e[33m|\e[0m The selected mode (%s) requires at most %u arguments.",
             errmsg, mode_name(erraux[0]), (byte)erraux[1]);
             break;
         case ARG_TOO_LONG:
             sprintf(msgbuf,
-                "\n \e[33m|\e[0m Argument is too long (max %d chars):\n"
+                " \e[33m|\e[0m Argument is too long (max %d chars):\n"
                 " \e[33m|>\e[0m `%s`",
             (int)MAX_ARG_LEN, errmsg);
             break;
         case INVALID_PWD_CHAR:
             sprintf(msgbuf,
-                "\n \e[33m|\e[0m Invalid character in the following password string:\n"
+                " \e[33m|\e[0m Invalid character in the following password string:\n"
                 " \e[33m|>\e[0m `%s`"
                 " \e[33m|\e[0m The character `%c` does not belong to any of the\n"
                 " \e[33m|\e[0m specified categories of lower-case, upper-case, special\n"
@@ -192,14 +195,14 @@ int print_error (error_code errcode) {
             break;
         case REPEATING_PWD_CHAR:
             sprintf(msgbuf,
-                "\n \e[33m|\e[0m Repeating characters in the following password string:\n"
+                " \e[33m|\e[0m Repeating characters in the following password string:\n"
                 " \e[33m|>\e[0m `%s`"
                 " \e[33m|\e[0m The character `%c` is found in the string more than once.",
             errmsg, erraux[0]);
             break;
         case CONFIG_FILE_OPEN_FAILURE:
             sprintf(msgbuf,
-                "\n \e[33m|\e[0m Could not open configuration file `%s`:\n"
+                " \e[33m|\e[0m Could not open configuration file `%s`:\n"
                 " \e[33m|>\e[0m %s",
             errmsg, erraux);
             break;
@@ -208,7 +211,7 @@ int print_error (error_code errcode) {
             break;
         case CONFIG_FILE_FORMAT_ERROR:
             sprintf(msgbuf,
-                "\n \e[33m|\e[0m Malformed configuration file line:\n"
+                " \e[33m|\e[0m Malformed configuration file line:\n"
                 " \e[33m|>\e[0m `%s`\n"
                 " \e[33m|\e[0m Expected `PUBLIC_1, PUBLIC_2, ... : ARGS`.\n"
                 " \e[33m|\e[0m Found in file `%s`.",
@@ -216,39 +219,56 @@ int print_error (error_code errcode) {
             break;
         case CONFIG_FILE_DOUBLE_ASTERISK:
             sprintf(msgbuf,
-                "\n \e[33m|\e[0m Malformed configuration file line:\n"
+                " \e[33m|\e[0m Invalid public key in configuration file:\n"
                 " \e[33m|>\e[0m `%s`\n"
                 " \e[33m|\e[0m The `*` wildcard can only occur once in a public key.\n"
                 " \e[33m|\e[0m Found in file `%s`.",
             errmsg, erraux);
             break;
+        case CONFIG_FILE_INVALID_PUBKEY_CHAR:
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Invalid public key in configuration file:\n"
+                " \e[33m|>\e[0m `%s`\n"
+                " \e[33m|\e[0m Unrecognized character: `%c`. Allowed characters:\n"
+                " \e[33m|>\e[0m \"%s*\"\n"
+                " \e[33m|\e[0m Found in file `%s`.",
+            errmsg, erraux[0], public_chars, erraux+1);
+            break;
         case TOO_MANY_ARGS:
             sprintf(msgbuf,
-                "\n \e[33m|\e[0m Too many arguments (max %d):\n"
+                " \e[33m|\e[0m Too many arguments (max %d):\n"
                 " \e[33m|>\e[0m `%s`",
             (int)MAX_TOTAL_ARG_COUNT, errmsg);
             break;
         case CONFIG_FILE_LINE_TOO_LONG:
             sprintf(msgbuf,
-                "\n \e[33m|\e[0m Configuration file line is too long (max %d chars):\n"
+                " \e[33m|\e[0m Configuration file line is too long (max %d chars):\n"
                 " \e[33m|>\e[0m `%s`\n"
                 " \e[33m|\e[0m Found in file `%s`.",
-            (int)(MAX_ARG_LEN * MAX_TOTAL_ARG_COUNT), erraux, errmsg);
+            (int)(MAX_ARG_LEN * MAX_TOTAL_ARG_COUNT), errmsg, erraux);
+            break;
+        case CONFIG_FILE_GENERIC_ERROR:
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Error occured while reading this configuration file:\n"
+                " \e[33m|>\e[0m `%s`",
+            errmsg);
             break;
     }
 
-    check_fprintf(stderr, "\n \e[31;1mError:\e[0m%s\n\n", msg);
+    if (error_printed) { check_fprintf(stderr, "%s\n%s", msg, last ? "\n" : ""); }
+    else { check_fprintf(stderr, "\n \e[31;1mError:\e[0m%s\n%s", msg, last ? "\n" : ""); }
+    error_printed = true;
     return 0;
 }
 
 void halt (error_code errcode) {
-    print_error(errcode);
+    print_error(errcode, true);
     exit(errcode);
 }
 
 void assert (int errcode) {
     if (errcode != 0) {
-        print_error(errcode);
+        print_error(errcode, true);
         exit(errcode);
     }
 }

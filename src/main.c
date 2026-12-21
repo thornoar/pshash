@@ -59,6 +59,8 @@ int main (int argc, char** argv) {
         if (config_filepath == NULL) halt(CONFIG_NOT_FOUND);
         assert(print_config_file(config_filepath));
     } else if (mode == ENTER_LOOP) {
+        mpz_new(range); key_range(range, config);
+        mpz_new(k); assert(read_secret_key(k, args[0], range));
     } else if (mode == GEN_KEY) {
     } else if (mode == GEN_SPELL) {
     } else if (mode == GEN_NUM) {

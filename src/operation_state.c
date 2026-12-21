@@ -3,7 +3,7 @@
 
 char args[MAX_ARG_COUNT][MAX_ARG_LEN+1] = {};
 num_t num_args = 0;
-num_t arg_count[20] =
+const num_t arg_count[20] =
     {2, 2, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 3, 3, 1, 1, 2, 2, 1};
 
 const configuration* config = long_config;

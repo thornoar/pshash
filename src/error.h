@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 #include "integer/lib.h"
+#include "utils.h"
 
 #define ERROR_MSG_LEN 70
 #define ERROR_AUX_LEN 70
@@ -46,6 +47,8 @@ typedef enum error_code {
     CONFIG_FILE_LINE_TOO_LONG,
     CONFIG_FILE_DOUBLE_ASTERISK,
     CONFIG_NOT_FOUND,
+    CONFIG_FILE_INVALID_PUBKEY_CHAR,
+    CONFIG_FILE_GENERIC_ERROR,
 } error_code;
 
 // Return PRINT_FAILURE from the calling function if a printf-family call fails.
@@ -65,7 +68,7 @@ void copy_errbuf(char* dst, const char* src);
 
 // Print an error message corresponding to `errcode`.
 // Returns PRINT_FAILURE if printing to stderr fails, 0 otherwise.
-int print_error (error_code errcode);
+int print_error (error_code errcode, bool last);
 
 // Print an error message and exit.
 void halt (error_code errcode);
