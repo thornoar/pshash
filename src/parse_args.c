@@ -442,27 +442,54 @@ int parse_args (int argc, char** argv, bool ovr) {
     return res;
 }
 
-// Parse the public-key list on the left of the colon. Returns 1 if `pubstr`
-// is listed (or `+all` is listed), 0 otherwise, and a negative value on a
-// malformed list.
-static int match_pubkeys (char* keys, const char* pubstr) {
-    bool match = false;
+// Parse the public-key list on the left of the colon.
+// Sets `*match` to `true` if at least one public key in the list matches
+// `pubstr`, returns an error on malformed lists.
+// An asterisk (`*`) in the public key will match any key.
+static int match_pubkeys (char* keys, const char* pubstr, bool* match) {
+    *match = false;
     char* cur = keys;
+    size_t pubstr_len = strlen(pubstr);
     for (;;) {
         char* comma = strchr(cur, ',');
         if (comma) { *comma = '\0'; }
         char* key = trim(cur);
-        if (*key == '\0') { return -1; }
-        if (!strcmp(key, "+all") || !strcmp(key, pubstr)) { match = true; }
+        if (*key == '\0') { return CONFIG_FILE_FORMAT_ERROR; }
+
+        char* asterisk = strchr(key, '*');
+        if (asterisk == NULL) {
+            if (!strcmp(key, pubstr)) { *match = true; return 0; }
+        } else if (asterisk != strrchr(key, '*')) {
+            return CONFIG_FILE_DOUBLE_ASTERISK;
+        } else {
+            bool cur_match = true;
+            num_t i;
+            for (i = 0; key[i] != '*'; i++) {
+                if (key[i] != pubstr[i]) { cur_match = false; break; }
+            }
+            if (cur_match) {
+                char* key_post = asterisk+1;
+                size_t postfix_len = strlen(key_post);
+                if (postfix_len <= (pubstr_len - i)) {
+                    const char* pub_post = pubstr + pubstr_len - postfix_len;
+                    for (num_t j = 0; j < postfix_len; j++) {
+                        if (key_post[j] != pub_post[j]) { cur_match = false; break; }
+                    }
+                    if (cur_match) { *match = true; return 0; }
+                }
+            }
+        }
+
         if (!comma) { break; }
         cur = comma + 1;
     }
-    return match ? 1 : 0;
+
+    return 0;
 }
 
-// Split the argument text on the right of the colon into an argv-style array.
-// Returns 0 on success, or a positive error code on failure. `argv[0]` is a
-// dummy program name; the parsed arguments start at `argv[1]`. Tokens are
+// Split the argument text into an argv-style array.
+// Returns 0 on success, or a positive error code on failure. `argv[0]` is set
+// to the empty string; the parsed arguments start at `argv[1]`. Tokens are
 // stored in caller-owned `buf`.
 static int parse_argv (char* text, char** argv, int* argc, char (*buf)[MAX_ARG_LEN+1]) {
     *argc = 1;
@@ -527,19 +554,20 @@ int parse_config_file_args (const char* pubstr, const char* filepath) {
         }
         *colon = '\0';
 
-        int match = match_pubkeys(content, pubstr);
-        if (match < 0) {
+        bool match;
+        int res = match_pubkeys(content, pubstr, &match);
+        if (res != 0) {
             copy_errbuf(errmsg, content);
             copy_errbuf(erraux, filepath);
             fclose(file);
-            return CONFIG_FILE_FORMAT_ERROR;
+            return res;
         }
         if (!match) { continue; }
 
         char argv_buf[MAX_TOTAL_ARG_COUNT][MAX_ARG_LEN+1];
         char* argv[MAX_TOTAL_ARG_COUNT];
         int argc;
-        int res = parse_argv(colon + 1, argv, &argc, argv_buf);
+        res = parse_argv(colon + 1, argv, &argc, argv_buf);
         if (res != 0) { fclose(file); return res; }
 
         res = parse_args_internal(argc, argv, false, false);

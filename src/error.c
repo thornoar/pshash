@@ -214,6 +214,14 @@ int print_error (error_code errcode) {
                 " \e[33m|\e[0m Found in file `%s`.",
             errmsg, erraux);
             break;
+        case CONFIG_FILE_DOUBLE_ASTERISK:
+            sprintf(msgbuf,
+                "\n \e[33m|\e[0m Malformed configuration file line:\n"
+                " \e[33m|>\e[0m `%s`\n"
+                " \e[33m|\e[0m The `*` wildcard can only occur once in a public key.\n"
+                " \e[33m|\e[0m Found in file `%s`.",
+            errmsg, erraux);
+            break;
         case TOO_MANY_ARGS:
             sprintf(msgbuf,
                 "\n \e[33m|\e[0m Too many arguments (max %d):\n"

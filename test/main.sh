@@ -47,15 +47,19 @@ compare "$cmd -f $tmpdir/pshash.conf nomatch 31434" '1M*PdL?SmgGUsF-+I2&8tehr7'
 cat > "$tmpdir/override.conf" << 'CONF'
 asdfg: -k pin
 CONF
-compare "$cmd -f $tmpdir/override.conf -k short asdfg 31434" '5liQ7S8qX3fN%+*?'
+compare "$cmd -f $tmpdir/override.conf -k short asdfg 31434678876" '3mwEbTgO$^-4X!20'
 compare "$cmd -k mediumpin -f $tmpdir/override.conf asdfg 31434" '157603'
 
-# 3. +all wildcard works correctly
+# 3. `*` wildcard works correctly
 cat > "$tmpdir/all.conf" << 'CONF'
-+all: -k anshort
+haha* : -k mediumpin
+as*fg : -n 1,1,1,1
+*death: -k anlong
+*: -k anshort
 CONF
-compare "$cmd -f $tmpdir/all.conf asdfg 31434" 'M819tgeEc4RS'
-compare "$cmd -f $tmpdir/all.conf hahaha..death mufasagrul" 'J5du082PVoaD'
+compare "$cmd -f $tmpdir/all.conf asdfg 60000000000000" 'b6D$'
+compare "$cmd -f $tmpdir/all.conf hahaha..death ulululululul" '960823'
+compare "$cmd -f $tmpdir/all.conf death mufasagrul" 'z19DqmaEcFG0hn482UL7H'
 compare "$cmd -f $tmpdir/all.conf zzzzz 99999" 'dcUNgKfS2510'
 
 exit 0

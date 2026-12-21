@@ -89,7 +89,7 @@ static int read_config_line (
         line[len - 1] = '\0';
     } else if (!feof(file)) {
         copy_errbuf(errmsg, filepath);
-        line[len - 1] = '\0';
+        if (len > 0) line[len - 1] = '\0';
         copy_errbuf(erraux, line);
         return CONFIG_FILE_LINE_TOO_LONG;
     }
@@ -127,6 +127,9 @@ static int split_config_line (
         copy_errbuf(erraux, filepath);
         return CONFIG_FILE_FORMAT_ERROR;
     }
+    if (**args == '\0') {
+        *args = "(none)";
+    }
     *configured = true;
     return 0;
 }
@@ -147,7 +150,7 @@ static bool next_config_key (char** cursor, char** key) {
 
     char* trimmed = trim(cur);
     if (*trimmed == '\0') { return false; }
-    *key = (!strcmp(trimmed, "+all")) ? "*" : trimmed;
+    *key = trimmed;
     return true;
 }
 
@@ -174,42 +177,26 @@ static int print_repeat (char c, size_t count) {
     return 0;
 }
 
-static int print_config_header (size_t width) {
-    check_printf("\n %-*s | arguments\n ", (int)width, "public key");
-
-    check(print_repeat('-', width+1), NULL);
-    if (putchar('+') == EOF) { return PRINT_FAILURE; }
-    check(print_repeat('-', 20), NULL);
-    check_printf("\n");
-
-    return 0;
-}
-
 // Either measure the widest public key (`print_rows == false`) or print one
 // table row per public key (`print_rows == true`).
 static int process_config_file (
     FILE* file,
-    const char* filepath,
-    size_t* width,
-    bool print_rows
+    const char* filepath
+    // size_t* width,
+    // bool print_rows
 ) {
     char line[CONFIG_LINE_SIZE];
 
     for (;;) {
         char* content = NULL;
         bool has_line;
-        int res = read_config_line(file, filepath, line, sizeof(line), &content, &has_line);
-        if (res != 0) { return res; }
+        check(read_config_line(file, filepath, line, sizeof(line), &content, &has_line), NULL);
         if (!has_line) { return 0; }
 
         char* keys = NULL;
         char* args = NULL;
         bool configured;
-        res = split_config_line(filepath, content, &keys, &args, &configured);
-        if (res != 0) {
-            copy_errbuf(errmsg, line);
-            return res;
-        }
+        check(split_config_line(filepath, content, &keys, &args, &configured), NULL);
         if (!configured) { continue; }
 
         // Work on a copy so the original line stays intact for error messages.
@@ -224,13 +211,7 @@ static int process_config_file (
                 copy_errbuf(erraux, filepath);
                 return CONFIG_FILE_FORMAT_ERROR;
             }
-
-            if (print_rows) {
-                check_printf(" %-*s | %s\n", (int)*width, key, args);
-            } else {
-                size_t len = strlen(key);
-                if (len > *width) { *width = len; }
-            }
+            check_printf(" %s : %s\n", key, args);
         }
     }
 }
@@ -249,27 +230,8 @@ int print_config_file (char* filepath) {
         return res;
     }
 
-    size_t width = 10; // Width of the `public key` header.
-    int res = process_config_file(file, filepath, &width, false);
-    if (res != 0) {
-        fclose(file);
-        return res;
-    }
-
-    if (fseek(file, 0, SEEK_SET) != 0) {
-        copy_errbuf(errmsg, filepath);
-        fclose(file);
-        return CONFIG_FILE_READ_FAILURE;
-    }
-    clearerr(file);
-
-    res = print_config_header(width);
-    if (res != 0) {
-        fclose(file);
-        return res;
-    }
-
-    res = process_config_file(file, filepath, &width, true);
+    check_printf("\n");
+    int res = process_config_file(file, filepath);
     if (res != 0) {
         fclose(file);
         return res;
