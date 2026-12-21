@@ -468,11 +468,7 @@ static int match_pubkeys (
     return 0;
 }
 
-// Split the argument text into an argv-style array.
-// Returns 0 on success, or a positive error code on failure. `argv[0]` is set
-// to the empty string; the parsed arguments start at `argv[1]`. Tokens are
-// stored in caller-owned `buf`.
-static int parse_argv (char* text, char** argv, int* argc, char (*buf)[MAX_ARG_LEN+1]) {
+int parse_argv (char* text, char** argv, int* argc, char (*buf)[MAX_ARG_LEN+1]) {
     *argc = 1;
     argv[0] = "";
     num_t argidx = 0;

@@ -17,7 +17,7 @@ in stdenv.mkDerivation (extraArgs // {
     echo "library flags: ${sources.libflags}"
     echo "source files: ${sources.srcfiles}"
 
-    $CC -O2 -std=c11 -Wall -Wextra \
+    $CC -O2 -Wall -Wextra \
       ${ccFlags} \
       ${sources.libflags} \
       -o pshash \

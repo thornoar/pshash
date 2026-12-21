@@ -10,6 +10,7 @@
 #include <selection.h>
 #include <stdio.h>
 #include <string.h>
+#include <linenoise/lib.h>
 
 int output (char* str) {
     if (clip_opt) {
@@ -91,27 +92,35 @@ int main (int argc, char** argv) {
             " Enter the public key and additional arguments to generate passwords.\n"
             " Type \"+exit\" to leave the loop.\n\n"
         );
-        char input_buffer[INPUT_MAX_LEN];
+        // char input_buffer[INPUT_MAX_LEN];
+        char* input;
         char argv_buf[MAX_TOTAL_ARG_COUNT][MAX_ARG_LEN+1];
         char* argv[MAX_TOTAL_ARG_COUNT];
         int argc;
-        for (;;) {
-            assert_fprintf(stderr, "> ");
-            if (fgets(input_buffer, INPUT_MAX_LEN, stdin) == NULL) {
-                return 0;
-            }
-
-            size_t len = strlen(input_buffer);
-            if (len == 0) continue;
-            if (input_buffer[len - 1] != '\n') {
-                copy_errbuf(errmsg, input_buffer);
-                print_error(INPUT_LINE_TOO_LONG, true, true);
+        while ((input = linenoise("> ")) != NULL) {
+            int res = parse_argv(input, argv, &argc, argv_buf);
+            if (res != 0) {
+                print_error(res, false, true);
                 continue;
             }
-            input_buffer[len - 1] = '\0';
-
-
         }
+        // for (;;) {
+        //     assert_fprintf(stderr, "> ");
+        //     if (fgets(input_buffer, INPUT_MAX_LEN, stdin) == NULL) {
+        //         return 0;
+        //     }
+        //
+        //     size_t len = strlen(input_buffer);
+        //     if (len == 0) continue;
+        //     if (input_buffer[len - 1] != '\n') {
+        //         copy_errbuf(errmsg, input_buffer);
+        //         print_error(INPUT_LINE_TOO_LONG, true, true);
+        //         continue;
+        //     }
+        //     input_buffer[len - 1] = '\0';
+        //
+        //
+        // }
     } else if (mode == GEN_KEY) {
     } else if (mode == GEN_SPELL) {
     } else if (mode == GEN_NUM) {
