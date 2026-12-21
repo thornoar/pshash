@@ -2,7 +2,7 @@
 #define _CLIPBOARD_H
 
 // Set the system clipboard content to `str` by calling `exec`
-// with a program depending on the platform.
+// with a program depending on the platform and window system.
 // On Wayland, `wl-copy` is used.
 // On Xorg, `xclip` is used.
 // On Windows, `clip.exe` is used.
