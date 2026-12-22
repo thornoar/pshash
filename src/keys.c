@@ -16,15 +16,15 @@ const char syllables[2 * 256 + 1] =
     "ugakazebiaizozukaaaveheyibipuzwuypudyiayeziqucybiiivixohuhydyryt"
     "bkcfchclcmcsctfrgrhfjrksmgmsmtpdplpmprptrdsqsttbdbkwbrblcdcrdrfm";
 
-const char public_chars[PUBLIC_CHARS_NUM+1] = "\%abcdefghijklmnopqrstuvwxyz.:/@#0123456789";
+const char public_chars[PUBLIC_CHARS_NUM+1] = "\%abcdefghijklmnopqrstuvwxyz.!/@#0123456789";
 //               base PUBLIC_CHARS_NUM digits: "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef";
 
 const char public_to_base42[128] =
 {
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0, // <- position 31
-    0,0,0,'V',0,'0',0,0,0,0,0,0,0,0,'R','T', // <- position 47
+    0,'S',0,'V',0,'0',0,0,0,0,0,0,0,0,'R','T', // <- position 47
     'W','X','Y','Z','a','b','c','d','e','f', // <- position 57
-    'S',0,0,0,0,0, // <- position 63
+    0,0,0,0,0,0, // <- position 63
     'U',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
     0, // <- position 96, after which we have 'a', 'b', ...
     '1','2','3','4','5','6','7','8','9', // <- first 9 letters map to digits. last position -- 105
@@ -38,7 +38,7 @@ const char base42_to_public[128] =
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0, // <- position 47
     '%','a','b','c','d','e','f','g','h','i',0,0,0,0,0,0, // <- position 63
     0, // <- position 64
-    'j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z','.',':','/','@','#','0','1','2','3', // <- position 90
+    'j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z','.','!','/','@','#','0','1','2','3', // <- position 90
     0,0,0,0,0,0, // <- position 96
     '4','5','6','7','8','9',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
     0, // <- position 96

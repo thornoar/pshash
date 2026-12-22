@@ -117,7 +117,7 @@ int execute () {
         check_fprintf(stderr, "\n"
             " The secret key was pre-supplied.\n"
             " Enter additional arguments to determine the mode of operation.\n\n"
-            " Type \"+exit\" or press Ctrl+D to leave the loop.\n\n"
+            " Type \":exit\" to leave the loop.\n\n"
             " The secret key can be re-entered by passing the `--loop`\n"
             " option again.\n\n"
         );
@@ -133,9 +133,12 @@ int execute () {
         save_state();
         linenoiseHistorySetMaxLen(100);
 
-        while ((input = linenoise("pshash> ")) != NULL) {
+        for (;;) {
+        // while ((input = linenoise("pshash> ")) != NULL) {
+            input = linenoise("pshash> ");
+            if (input == NULL) continue;
             if (*input == '\0') continue;
-            if (!strcmp(input, "+exit")) break;
+            if (!strcmp(input, ":exit")) break;
             linenoiseHistoryAdd(input);
 
             check_continue(parse_argv(input, argv, &argc, argv_buf));
