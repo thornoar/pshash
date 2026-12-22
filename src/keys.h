@@ -1,10 +1,12 @@
 #ifndef _KEYS_H
 #define _KEYS_H
 
+#include <stdbool.h>
 #include "selection.h"
 
 #define MNEM_MAX_LEN 128
 #define NUM_MAX_LEN 128
+#define KEYSTR_MAX_LEN 128
 #define MAX_PUBSTR_LEN 75
 
 #define PUBLIC_CHARS_NUM 42
@@ -26,7 +28,7 @@ int read_public_key (mpz_t to, const char* str, const mpz_t range);
 // The inverse of `read_key_mnemonic`: produce a mnemonic incantation
 // from `key` and place it in `to`, inserting spaces after each 6
 // characters.
-void show_key_mnemonic (char* to, const mpz_t key);
+void show_key_mnemonic (char* to, const mpz_t key, bool insert_spaces);
 
 // The inverse of `read_public_key`: convert `key` to a string and
 // place it in `to`.

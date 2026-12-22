@@ -7,7 +7,7 @@
 char args[MAX_POS_ARG_LEN][MAX_ARG_LEN+1] = {};
 num_t num_args = 0;
 const num_t arg_count[20] =
-    {2, 2, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 3, 3, 1, 1, 2, 2, 1};
+    {2, 2, 0, 0, 0, 0, 1, 0, 1, 1, 1, 3, 3, 1, 1, 2, 2, 1};
 
 char output_buffer[OUTPUT_MAX_LEN];
 
@@ -66,8 +66,7 @@ void restore_state () {
 
 const char* help_msg =
 "Usage: pshash [ --help | --version | --inspect | --loop | --stats ]\n"
-"              [ --gen-key | --gen-spell | --gen-num | --gen-mod ]\n"
-"              [ --select | --unselect ]\n"
+"              [ --gen-key | --gen-mod | --select | --unselect ]\n"
 "              [ --parse-string | --gen-string ]\n"
 "              [ --blake2 | --enc-num | --dec-num ]\n"
 "              [ --encrypt | --decrypt ]\n"
@@ -134,16 +133,6 @@ const char* help_msg =
 "                   configuration. The key is printed both in numeric\n"
 "                   and mnemonic format, unless the --plain option is\n"
 "                   used.\n"
-"\n"
-"  --gen-spell      Generate a mnemonic incantation from a secret key.\n"
-"                   This mode accepts one argument -- the secret key,\n"
-"                   which may be given in numeric or mnemonic form\n"
-"                   (in the latter case, the program will return the\n"
-"                   same incantation).\n"
-"\n"
-"  --gen-num        Print the numeric value of a secret key. This mode\n"
-"                   accepts one argument -- the secret key, which may\n"
-"                   be given in numeric or mnemonic form.\n"
 "\n"
 "  --gen-mod        Reduce a secret key modulo the range of the\n"
 "                   currently used source configuration. Both the\n"
@@ -340,8 +329,6 @@ bool supports_secret () {
         case PRINT_CONFIG:
         case ENTER_LOOP:
         case GEN_KEY:
-        case GEN_SPELL:
-        case GEN_NUM:
         case PARSE_STRING:
         case GEN_STRING:
         case SELECT:

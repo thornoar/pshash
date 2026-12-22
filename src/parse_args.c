@@ -96,8 +96,6 @@ static int read_arg (char* to, num_t argidx, operation_mode mode) {
         case DECRYPT:
             if (argidx == 2) secret = true;
             break;
-        case GEN_SPELL:
-        case GEN_NUM:
         case GEN_MOD:
         case SELECT:
         case UNSELECT:
@@ -115,8 +113,6 @@ static int read_arg (char* to, num_t argidx, operation_mode mode) {
     char* prompt = "";
     if (display) switch (mode) {
         case ENTER_LOOP: prompt = "SECRET KEY: "; break;
-        case GEN_SPELL: prompt = "KEY: "; break;
-        case GEN_NUM: prompt = "KEY: "; break;
         case GEN_MOD: prompt = "SECRET KEY: "; break;
         case SELECT: prompt = "KEY: "; break;
         case UNSELECT: prompt = "PASSWORD STRING: "; break;
@@ -215,8 +211,6 @@ static int parse_args_internal (int argc, char** argv, bool ovr, bool skip_secre
                 if (!strcmp(cur_arg, "gen-key")) { set(0, ovr, mode, GEN_KEY); continue; }
 
                 if (!strcmp(cur_arg, "loop")) { set(0, ovr, mode, ENTER_LOOP); continue; }
-                if (!strcmp(cur_arg, "gen-spell")) { set(0, ovr, mode, GEN_SPELL); continue; }
-                if (!strcmp(cur_arg, "gen-num")) { set(0, ovr, mode, GEN_NUM); continue; }
                 if (!strcmp(cur_arg, "gen-mod")) { set(0, ovr, mode, GEN_MOD); continue; }
                 if (!strcmp(cur_arg, "select")) { set(0, ovr, mode, SELECT); continue; }
                 if (!strcmp(cur_arg, "unselect")) { set(0, ovr, mode, UNSELECT); continue; }

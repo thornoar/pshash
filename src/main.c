@@ -80,10 +80,10 @@ int execute () {
         get_distribution_string(sym_distr, config, &pwd_len);
         if (plain_opt) { check(output(range_str)); }
         else check_output("\n"
-            "   symbol distribution : [%s]\n"
-            "       password length : %u symbols\n\n"
-            "             key space : %s > 2^%zu\n"
-            " max public key length : %zu symbols\n\n",
+            " symbol distribution : [%s]\n"
+            "     password length : %u symbols\n\n"
+            "           key space : %s > 2^%zu\n"
+            "   public key length : at most %zu symbols\n",
             sym_distr, pwd_len, range_str, range_bits, pubstr_len
         );
     } else if (mode == PRINT_CONFIG) {
@@ -140,29 +140,32 @@ int execute () {
             check_continue(execute());
             linenoiseFree(input);
         }
-    } else if (mode == GEN_KEY) {
+    } else if (mode == GEN_KEY || mode == GEN_MOD) {
         mpz_new(range); key_range(range, config);
-        mpz_new(k); check(random_key(k, range));
+        mpz_new(k);
+        if (mode == GEN_KEY) { check_clear(random_key(k, range), range, k); }
+        else { check_clear(read_secret_key(k, args[0], range), range, k); }
+        char range_str[NUM_MAX_LEN];
         char k_num_str[NUM_MAX_LEN];
+        mpz_get_str(range_str, 10, range);
         mpz_get_str(k_num_str, 10, k);
-        if (plain_opt) { check(output(k_num_str)); }
+        if (plain_opt) { check_clear(output(k_num_str), range, k); }
         else {
             char k_mnem_str[MNEM_MAX_LEN];
-            show_key_mnemonic(k_mnem_str, k);
-            check_output("\n"
-                "           secret key : %s\n"
+            show_key_mnemonic(k_mnem_str, k, true);
+            sprintf(output_buffer, "\n"
+                "            key range : %s\n"
+                "    key numeric value : %s\n"
                 " mnemonic incantation : %s\n",
-            k_num_str, k_mnem_str);
+            range_str, k_num_str, k_mnem_str);
+            check_clear(output(output_buffer), range, k);
         }
-    } else if (mode == GEN_SPELL) {
-    } else if (mode == GEN_NUM) {
-    } else if (mode == GEN_MOD) {
+    } else if (mode == SELECT) {
+    } else if (mode == UNSELECT) {
     } else if (mode == PARSE_STRING) {
     } else if (mode == GEN_STRING) {
     } else if (mode == ENCRYPT) {
     } else if (mode == DECRYPT) {
-    } else if (mode == SELECT) {
-    } else if (mode == UNSELECT) {
     } else if (mode == ENCRYPT_NUMBER) {
     } else if (mode == DECRYPT_NUMBER) {
     } else if (mode == BLAKE2_HASH) {

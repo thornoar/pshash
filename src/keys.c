@@ -104,7 +104,7 @@ int read_secret_key (mpz_t to, const char* str, const mpz_t range) {
     return code_mnem;
 }
 
-void show_key_mnemonic (char* to, const mpz_t key) {
+void show_key_mnemonic (char* to, const mpz_t key, bool insert_spaces) {
     byte buf[KEY_MAX_BYTES];
     size_t size;
     mpz_export(buf, &size, -1, 1, 0, 0, key);
@@ -113,7 +113,7 @@ void show_key_mnemonic (char* to, const mpz_t key) {
         num_t ind = 2 * (num_t)buf[i];
         *(to_ptr++) = syllables[ind];
         *(to_ptr++) = syllables[ind+1];
-        if (i % 3 == 2 && i < size-1) {
+        if (insert_spaces && i % 3 == 2 && i < size-1) {
             *(to_ptr++) = ' ';
         }
     }

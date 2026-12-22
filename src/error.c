@@ -32,8 +32,6 @@ static char* mode_name (operation_mode mode) {
         case PRINT_CONFIG: return "config printing";
         case GEN_KEY: return "key generation";
         case ENTER_LOOP: return "loop";
-        case GEN_SPELL: return "secret key conversion";
-        case GEN_NUM: return "secret key conversion";
         case GEN_MOD: return "secret key reduction";
         case SELECT: return "password selection";
         case UNSELECT: return "selection reversal";

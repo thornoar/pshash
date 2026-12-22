@@ -25,8 +25,6 @@ typedef enum operation_mode {
     PRINT_CONFIG,
     ENTER_LOOP,
     GEN_KEY,
-    GEN_SPELL,
-    GEN_NUM,
     GEN_MOD,
     PARSE_STRING,
     GEN_STRING,
