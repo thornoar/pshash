@@ -213,9 +213,8 @@ const char* help_msg =
 "  --clip           Send output to the system clipboard instead of\n"
 "                   standard output. This option invokes different\n"
 "                   programs based on the host platform, and is thus\n"
-"                   disabled under --pure. On Wayland, it calls\n"
-"                   `wl-copy`. On Xorg, it calls `xclip`. On MSW, it\n"
-"                   calls `clip.exe`.\n"
+"                   disabled under --pure. On Linux, it calls\n"
+"                   `wl-copy`. On Windows, it calls `clip.exe`.\n"
 "\n"
 "Short options (of the form `-{character}`) require an argument to\n"
 "follow them, and they provide additional inputs to the program.\n"
@@ -268,7 +267,7 @@ const char* help_msg =
 "                   different passwords with the same public-secret\n"
 "                   keypair. It has effect on the --gen-password,\n"
 "                   --get-public, --enc-num, and --dec-num operation\n"
-"                   modes.";
+"                   modes.\n";
 
 const char* version_str = "1.0.0";
 

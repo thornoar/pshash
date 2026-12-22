@@ -1,3 +1,4 @@
+#include <operation_state.h>
 #include <parse_args.h>
 #include <error.h>
 #include <errno.h>
@@ -77,7 +78,7 @@ static int read_string (char* to, bool show) {
     return 0;
 }
 
-int read_arg (char* to, num_t argidx, operation_mode mode) {
+static int read_arg (char* to, num_t argidx, operation_mode mode) {
     bool secret = false;
     bool display = !plain_opt && interactive;
 
@@ -114,14 +115,14 @@ int read_arg (char* to, num_t argidx, operation_mode mode) {
     char* prompt = "";
     if (display) switch (mode) {
         case ENTER_LOOP: prompt = "SECRET KEY: "; break;
-        case GEN_SPELL: prompt = "NUMERIC KEY: "; break;
-        case GEN_NUM: prompt = "MNEMONIC KEY: "; break;
+        case GEN_SPELL: prompt = "KEY: "; break;
+        case GEN_NUM: prompt = "KEY: "; break;
         case GEN_MOD: prompt = "SECRET KEY: "; break;
         case SELECT: prompt = "KEY: "; break;
         case UNSELECT: prompt = "PASSWORD STRING: "; break;
         case BLAKE2_HASH: prompt = "MESSAGE: "; break;
         case PARSE_STRING: prompt = "PUBLIC KEYSTRING: "; break;
-        case GEN_STRING: prompt = "NUMERIC KEY: "; break;
+        case GEN_STRING: prompt = "PUBLIC KEY: "; break;
         case GEN_PASSWORD:
             switch (argidx) {
                 case 0: prompt = "PUBLIC KEY: "; break;
@@ -199,7 +200,8 @@ int read_arg (char* to, num_t argidx, operation_mode mode) {
     return 0;
 }
 
-static int parse_args_internal (int argc, char** argv, bool ovr, bool read_pos_args) {
+static int parse_args_internal (int argc, char** argv, bool ovr, bool read_pos_args, bool skip_secret) {
+    if (read_pos_args) num_args = 0;
     for (num_t i = 1; i < argc; i++) {
         char* cur_arg = argv[i];
         if (*cur_arg == '-') {
@@ -366,7 +368,17 @@ static int parse_args_internal (int argc, char** argv, bool ovr, bool read_pos_a
     }
 
     if (read_pos_args) {
-        num_t cur_arg_count = arg_count[mode];
+        bool skip_last = skip_secret && 
+            (mode == GEN_MOD
+             || mode == GEN_PASSWORD
+             || mode == GET_PUBLIC
+             || mode == ENCRYPT_NUMBER
+             || mode == DECRYPT_NUMBER
+             || mode == ENCRYPT
+             || mode == DECRYPT
+            );
+
+        num_t cur_arg_count = (skip_last && arg_count[mode] > 0) ? (arg_count[mode] - 1) : arg_count[mode];
         if (num_args > cur_arg_count) {
             copy_errbuf(errmsg, args[cur_arg_count]);
             erraux[0] = (char)(mode);
@@ -384,7 +396,7 @@ static int parse_args_internal (int argc, char** argv, bool ovr, bool read_pos_a
     return 0;
 }
 
-int parse_args (int argc, char** argv, bool ovr) {
+int parse_args (int argc, char** argv, bool skip_secret) {
     struct termios old_ts;
     bool term_modified = false;
 
@@ -401,7 +413,7 @@ int parse_args (int argc, char** argv, bool ovr) {
         term_modified = true;
     }
 
-    int res = parse_args_internal(argc, argv, ovr, true);
+    int res = parse_args_internal(argc, argv, true, true, skip_secret);
 
     if (term_modified && tcsetattr(STDIN_FILENO, TCSANOW, &old_ts) != 0) {
         if (res != 0) print_error(res, false, false);
@@ -555,7 +567,7 @@ int parse_config_file_args (const char* pubstr, const char* filepath) {
             return CONFIG_FILE_GENERIC_ERROR;
         }
 
-        res = parse_args_internal(argc, argv, false, false);
+        res = parse_args_internal(argc, argv, false, false, 0);
         if (res != 0) {
             print_error(res, false, false);
             copy_errbuf(errmsg, filepath);

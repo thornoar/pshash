@@ -87,6 +87,9 @@ int print_error (error_code errcode, bool last, bool force_full) {
         case CONFIG_NOT_FOUND:
             msg = " \e[33m|\e[0m No configuration file was found. Try passing a path with `-f`.";
             break;
+        case NESTED_LOOP:
+            msg = " \e[33m|\e[0m Nested loops are not allowed.";
+            break;
         case UNREC_LONG_OPT:
             sprintf(msgbuf,
                 " \e[33m|\e[0m Unrecognized long option: `--%s`. See `pshash --help`.",

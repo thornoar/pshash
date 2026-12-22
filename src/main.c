@@ -29,8 +29,7 @@ int output (char* str) {
 
 #define check_continue(expr) \
     res = (expr); \
-    if (res != 0) { print_error(res, false, true); continue; }
-    
+    if (res != 0) { print_error(res, true, true); continue; }
 
 int execute () {
     if (mode == GEN_PASSWORD) {
@@ -88,14 +87,15 @@ int execute () {
         if (config_filepath == NULL) halt(CONFIG_NOT_FOUND);
         check(print_config_file(config_filepath));
     } else if (mode == ENTER_LOOP) {
-        mpz_new(range); key_range(range, config);
-        mpz_new(k); check(read_secret_key(k, args[0], range));
+        char secret_buf[MAX_ARG_LEN];
+        strcpy(secret_buf, args[0]);
         check_fprintf(stderr, "\n"
-            " Private keys were pre-supplied.\n"
-            " Enter the public key and additional arguments to generate passwords.\n"
-            " Type \"+exit\" to leave the loop.\n\n"
+            " The secret key was pre-supplied.\n"
+            " Enter additional arguments to determine the mode of operation.\n\n"
+            " Type \"+exit\" or press Ctrl+D to leave the loop.\n\n"
+            " The secret key can be re-entered by passing the `--loop`\n"
+            " option again.\n\n"
         );
-        // char input_buffer[INPUT_MAX_LEN];
         char* input;
         char argv_buf[MAX_TOTAL_ARG_COUNT][MAX_ARG_LEN+1];
         char* argv[MAX_TOTAL_ARG_COUNT];
@@ -103,9 +103,21 @@ int execute () {
         int res;
         linenoiseHistorySetMaxLen(100);
         while ((input = linenoise("pshash> ")) != NULL) {
+            if (*input == '\0') continue;
+            if (!strcmp(input, "+exit")) break;
+
             check_continue(parse_argv(input, argv, &argc, argv_buf));
 
-            parse_args(argc, argv, true);
+            mode = GEN_PASSWORD;
+            check_continue(parse_args(argc, argv, true));
+            if (mode == ENTER_LOOP) {
+                strcpy(secret_buf, args[0]);
+                check_fprintf(stderr, "\n The secret key was updated.\n\n");
+                continue;
+            }
+            strcpy(args[num_args], secret_buf);
+            num_args++;
+
             char* config_filepath;
             if (!pure_opt && (config_filepath = find_config_file()) != NULL) {
                 check_continue(parse_config_file_args(args[0], config_filepath));
@@ -135,6 +147,6 @@ int execute () {
 }
 
 int main (int argc, char** argv) {
-    assert(parse_args(argc, argv, true));
+    assert(parse_args(argc, argv, false));
     assert(execute());
 }
