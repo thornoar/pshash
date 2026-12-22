@@ -1,10 +1,18 @@
 #include <operation_state.h>
 #include <utils.h>
 
+#define FLAG_OPT_COUNT 5
+
+// Input/output buffers
+
 char args[MAX_POS_ARG_LEN][MAX_ARG_LEN+1] = {};
 num_t num_args = 0;
 const num_t arg_count[20] =
     {2, 2, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 3, 3, 1, 1, 2, 2, 1};
+
+char output_buffer[OUTPUT_MAX_LEN];
+
+// State initial values
 
 const configuration* config = long_config;
 operation_mode mode = GEN_PASSWORD;
@@ -15,10 +23,47 @@ bool show_opt = false;
 bool plain_opt = false;
 bool repeat_opt = false;
 bool pure_opt = false;
-
 bool modified[STATE_VARS_COUNT] = {1};
 
-char output_buffer[OUTPUT_MAX_LEN];
+// Saving/restoring state
+
+const configuration* config_backup;
+operation_mode mode_backup;
+char* config_filepath_backup;
+unsigned long patch_backup;
+bool flag_backup[FLAG_OPT_COUNT + STATE_VARS_COUNT];
+
+void save_state () {
+    config_backup = config;
+    mode_backup = mode;
+    config_filepath_backup = config_filepath;
+    patch_backup = patch;
+    flag_backup[0] = clip_opt;
+    flag_backup[1] = show_opt;
+    flag_backup[2] = plain_opt;
+    flag_backup[3] = repeat_opt;
+    flag_backup[4] = pure_opt;
+    for (int i = 0; i < STATE_VARS_COUNT; i++) {
+        flag_backup[FLAG_OPT_COUNT+i] = modified[i];
+    }
+}
+
+void restore_state () {
+    config = config_backup;
+    mode = mode_backup;
+    config_filepath = config_filepath_backup;
+    patch = patch_backup;
+    clip_opt = flag_backup[0];
+    show_opt = flag_backup[1];
+    plain_opt = flag_backup[2];
+    repeat_opt = flag_backup[3];
+    pure_opt = flag_backup[4];
+    for (int i = 0; i < STATE_VARS_COUNT; i++) {
+        modified[i] = flag_backup[FLAG_OPT_COUNT+i];
+    }
+}
+
+// Constants
 
 const char* help_msg =
 "Usage: pshash [ --help | --version | --inspect | --loop | --stats ]\n"

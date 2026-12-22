@@ -46,28 +46,32 @@ typedef enum operation_mode {
 // Check if the current mode of operation requires a secret key.
 bool supports_secret ();
 
-// State variables
+// Save current state
+void save_state ();
+
+// Restore from saved state
+void restore_state ();
+
+// Input/output buffers
 
 extern char args[MAX_POS_ARG_LEN][MAX_ARG_LEN+1];
 extern num_t num_args;
 extern const num_t arg_count[20];
 
+extern char output_buffer[OUTPUT_MAX_LEN];
+
+// State variables
+
 extern operation_mode mode;
-
 extern const configuration* config;
-
 extern char* config_filepath;
 extern unsigned long patch;
-
 extern bool clip_opt;
 extern bool show_opt;
 extern bool plain_opt;
 extern bool repeat_opt;
 extern bool pure_opt;
-
 extern bool modified[STATE_VARS_COUNT];
-
-extern char output_buffer[OUTPUT_MAX_LEN];
 
 // Constants
 

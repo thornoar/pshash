@@ -96,23 +96,31 @@ int execute () {
             " The secret key can be re-entered by passing the `--loop`\n"
             " option again.\n\n"
         );
+
         char* input;
         char argv_buf[MAX_TOTAL_ARG_COUNT][MAX_ARG_LEN+1];
         char* argv[MAX_TOTAL_ARG_COUNT];
         int argc;
         int res;
+
+        mode = GEN_PASSWORD;
+        save_state();
         linenoiseHistorySetMaxLen(100);
+
         while ((input = linenoise("pshash> ")) != NULL) {
             if (*input == '\0') continue;
             if (!strcmp(input, "+exit")) break;
+            linenoiseHistoryAdd(input);
 
             check_continue(parse_argv(input, argv, &argc, argv_buf));
 
-            mode = GEN_PASSWORD;
+            restore_state();
             check_continue(parse_args(argc, argv, true));
             if (mode == ENTER_LOOP) {
                 strcpy(secret_buf, args[0]);
-                check_fprintf(stderr, "\n The secret key was updated.\n\n");
+                mode = GEN_PASSWORD;
+                save_state();
+                check_fprintf(stderr, "\n The secret key and arguments were updated.\n\n");
                 continue;
             }
             if (supports_secret()) {
@@ -126,8 +134,6 @@ int execute () {
             }
 
             check_continue(execute());
-
-            linenoiseHistoryAdd(input);
             linenoiseFree(input);
         }
     } else if (mode == GEN_KEY) {
