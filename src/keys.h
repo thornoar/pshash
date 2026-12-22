@@ -38,4 +38,8 @@ void show_public_key (char* to, const mpz_t key);
 // that guarantees the corresponding public key to be within `range`.
 size_t effective_pubstr_length (const mpz_t range);
 
+// Check the validity of a secret key string, returning an error code
+// on invalid strings.
+int valid_secret_key (const char* keystr, const configuration* config);
+
 #endif

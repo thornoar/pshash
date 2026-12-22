@@ -2,6 +2,7 @@
 #include <error.h>
 #include <randombytes/lib.h>
 #include <integer/mini-gmp.h>
+#include <selection.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -193,5 +194,12 @@ int random_key (mpz_t to, const mpz_t range) {
         mpz_import(to, nbytes, -1, 1, 0, 0, buf);
     } while (mpz_cmp(to, range) >= 0);
 
+    return 0;
+}
+
+int valid_secret_key (const char* keystr, const configuration* config) {
+    mpz_new(range); key_range(range, config);
+    mpz_new(tmp); check_clear(read_secret_key(tmp, keystr, range), range, tmp);
+    mpz_clears(range, tmp, NULL);
     return 0;
 }

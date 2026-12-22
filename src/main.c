@@ -1,5 +1,6 @@
 #include <integer/mini-gmp.h>
 #include <selection.h>
+#include <signal.h>
 #include <time.h>
 #include <stdbool.h>
 #include <cipher.h>
@@ -109,8 +110,10 @@ int execute () {
         if (config_filepath == NULL) return CONFIG_NOT_FOUND;
         check(print_config_file(config_filepath));
     } else if (mode == ENTER_LOOP) {
+        check(valid_secret_key(args[0], config));
         char secret_buf[MAX_ARG_LEN];
         strcpy(secret_buf, args[0]);
+
         check_fprintf(stderr, "\n"
             " The secret key was pre-supplied.\n"
             " Enter additional arguments to determine the mode of operation.\n\n"
@@ -140,6 +143,7 @@ int execute () {
             restore_state();
             check_continue(parse_args(argc, argv, true, &num_args));
             if (mode == ENTER_LOOP) {
+                check_continue(valid_secret_key(args[0], config));
                 strcpy(secret_buf, args[0]);
                 mode = GEN_PASSWORD;
                 save_state();
@@ -220,7 +224,13 @@ int execute () {
     return 0;
 }
 
+// void ignore (int _signo) {
+//     signal(SIGINT, ignore);
+//     return;
+// }
+
 int main (int argc, char** argv) {
+    signal(SIGINT, SIG_IGN);
     num_t num_args;
     ensure(parse_args(argc, argv, false, &num_args));
     ensure(execute());
