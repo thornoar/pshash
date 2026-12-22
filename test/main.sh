@@ -7,7 +7,7 @@ width="50"
 
 function compare {
     printf "Test \033[34m#%02d: \033[0m%-${width}.${width}s\033[34m -- \033[0m" "$test_number" "$1"
-    output="$($1)"
+    output="$(eval "$1")"
     if [[ "$output" == "$2" ]]; then
         printf "\033[1;32mPASSED\033[0m\n"
         test_number=$((test_number+1))
@@ -22,6 +22,45 @@ function compare {
 # Hash generation tests (--pure avoids picking up the user's config file)
 compare "$cmd --pure asdfg 31434" 'ENYD1kgRv^Wr0!z9d7?eTOn=&'
 compare "$cmd --pure hahaha..death mufasagrul" 'pbM+rs92WzcU^NXD6Zqo&7#@Q'
+
+# Explicit --gen-password mode
+compare "$cmd --pure --gen-password asdfg 31434" 'ENYD1kgRv^Wr0!z9d7?eTOn=&'
+
+# Patch (-p) shifts the secret key and is reversible via --get-public
+compare "$cmd --pure -p 0 asdfg 31434" 'ENYD1kgRv^Wr0!z9d7?eTOn=&'
+compare "$cmd --pure -p 1 asdfg 31434" '2Z8UI#e@4!=9RditbOC*TDxhv'
+compare "$cmd --pure -p 2 asdfg 31434" 'lx2a3BrIQ-H0E@6kT^b=tO#fK'
+
+# Built-in -k presets
+compare "$cmd --pure -k max asdfg 31434" '4qKitAEUcP23ykIWRpT-sbVB0#O?*xg%w^r8uD6@J!MYm9+vze$5hLl&GXSjFNZ=na7QoHC1fd'
+compare "$cmd --pure -k medium asdfg 31434" '6&39GMAe78cXlC?=@^br'
+compare "$cmd --pure -k short asdfg 31434" '5liQ7S8qX3fN%+*?'
+compare "$cmd --pure -k anlong asdfg 31434" 'fTjER8Y6C7rgmu5Zh3G90'
+compare "$cmd --pure -k anshort asdfg 31434" 'M819tgeEc4RS'
+compare "$cmd --pure -k longpin asdfg 31434" '92786304'
+compare "$cmd --pure -k mediumpin asdfg 31434" '157603'
+compare "$cmd --pure -k pin asdfg 31434" '6518'
+
+# --get-public retrieves the (canonical) public key from a password + secret key
+compare "$cmd --pure --get-public --plain 'ENYD1kgRv^Wr0!z9d7?eTOn=&' 31434" 'asdfg'
+compare "$cmd --pure -p 1 --get-public --plain '2Z8UI#e@4!=9RditbOC*TDxhv' 31434" 'asdfg'
+# get-public infers the source configuration from the password
+compare "$cmd --pure --get-public --plain '6518' 31434" 'rg'
+
+# --version / --help
+compare "$cmd --version" 'The pshash hash-based password generator, version 1.0.0'
+
+# --stats (plain prints the key space)
+compare "$cmd --pure --stats --plain" '6296585738425733189152569035980800000000000'
+compare "$cmd --pure --stats -k max --plain" '330788544151938641225953028221253782145683251820934971170611926835411235700971565459250872320000000000000000'
+compare "$cmd --pure --stats -k medium --plain" '2101058175182323001730269184000000'
+compare "$cmd --pure --stats -k short --plain" '486100953289695744000000000'
+compare "$cmd --pure --stats -k anlong --plain" '2652851231290811870871552000000000'
+compare "$cmd --pure --stats -k anshort --plain" '22482191571840000000'
+compare "$cmd --pure --stats -k longpin --plain" '1814400'
+compare "$cmd --pure --stats -k mediumpin --plain" '151200'
+compare "$cmd --pure --stats -k pin --plain" '5040'
+compare "$cmd --pure --stats -n 1,2,3,4 --plain" '1416647232000000'
 
 # Config file tests
 tmpdir="$(mktemp -d)"
@@ -96,5 +135,19 @@ compare "$cmd -f $tmpdir/wildcard-list.conf asdfg 31434" '6518'
 # command-line arguments still supersede wildcard config arguments
 printf '* : -k pin\n' > "$tmpdir/wildcard-override.conf"
 compare "$cmd -f $tmpdir/wildcard-override.conf -k short asdfg 31434" '5liQ7S8qX3fN%+*?'
+
+# --pure ignores configuration files (even when -f is provided)
+cat > "$tmpdir/pure.conf" << 'CONF'
+asdfg : -k pin
+CONF
+compare "$cmd --pure -f $tmpdir/pure.conf asdfg 31434" 'ENYD1kgRv^Wr0!z9d7?eTOn=&'
+
+# --inspect prints parsed config entries
+expected_inspect="$(printf '\n google : -k short\n asdfg : -k short\n github : -k short\n other : -k pin\n custom : -n 3,3,3,3')"
+compare "$cmd --inspect -f $tmpdir/pshash.conf" "$expected_inspect"
+
+# --inspect --plain dumps the config file as-is
+expected_inspect_plain="$(printf '# sample configuration\n# blank lines and comments should be ignored\n\ngoogle, asdfg, github : -k short\nother : -k pin\ncustom : -n 3,3,3,3')"
+compare "$cmd --inspect --plain -f $tmpdir/pshash.conf" "$expected_inspect_plain"
 
 exit 0
