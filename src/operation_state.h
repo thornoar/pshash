@@ -9,7 +9,7 @@
 // Maximum number of argv entries (including argv[0]) for parsed argument lists.
 #define MAX_TOTAL_ARG_COUNT 32
 #define MAX_ARG_LEN 2048
-#define OUTPUT_MAX_LEN 512
+#define OUTPUT_MAX_LEN 4096
 
 #define CONFIG_KEYS_SIZE 4096
 #define CONFIG_LINE_SIZE (MAX_ARG_LEN * MAX_TOTAL_ARG_COUNT + CONFIG_KEYS_SIZE)

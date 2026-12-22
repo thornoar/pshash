@@ -1,4 +1,5 @@
 #include <integer/mini-gmp.h>
+#include <selection.h>
 #include <time.h>
 #include <stdbool.h>
 #include <cipher.h>
@@ -175,12 +176,38 @@ int execute () {
             get_distribution_string(sym_distr, config, &pwd_len);
             check_output("\n"
                 " symbol distribution : [%s]\n"
-                "     password length : %u symbols\n"
+                "       string length : %u symbols\n"
                 "     selected string : %s\n",
                 sym_distr, pwd_len, buf
             );
         }
     } else if (mode == UNSELECT) {
+        source cur_srcs[] = {
+            { elts_lower, ELTS_LOWER_LEN, 0 },
+            { elts_upper, ELTS_UPPER_LEN, 0 },
+            { elts_special, ELTS_SPECIAL_LEN, 0 },
+            { elts_digits, ELTS_DIGITS_LEN, 0 },
+        };
+        configuration cur_config[1] = {{ cur_srcs, SRC_COUNT }};
+        mpz_new(k); check_clear(unmultiselect(k, cur_config, args[0]), k);
+        char k_num_str[NUM_MAX_LEN];
+        mpz_get_str(k_num_str, 10, k);
+        if (plain_opt) { check_clear(output(k_num_str), k); }
+        else {
+            char k_mnem_str[MNEM_MAX_LEN];
+            show_key_mnemonic(k_mnem_str, k, true);
+            char sym_distr[MAX_DISTR_SIZE];
+            num_t pwd_len;
+            get_distribution_string(sym_distr, cur_config, &pwd_len);
+            sprintf(output_buffer, "\n"
+                "  symbol distribution : [%s]\n"
+                "      selected string : %s\n\n"
+                "    corresponding key : %s\n"
+                " mnemonic incantation : %s\n",
+                sym_distr, args[0], k_num_str, k_mnem_str
+            );
+            check_clear(output(output_buffer), k);
+        }
     } else if (mode == PARSE_STRING) {
     } else if (mode == GEN_STRING) {
     } else if (mode == ENCRYPT) {

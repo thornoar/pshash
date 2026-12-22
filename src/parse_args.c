@@ -115,7 +115,7 @@ static int read_arg (char* to, num_t argidx, operation_mode mode) {
         case ENTER_LOOP: prompt = "SECRET KEY: "; break;
         case GEN_MOD: prompt = "SECRET KEY: "; break;
         case SELECT: prompt = "KEY: "; break;
-        case UNSELECT: prompt = "PASSWORD STRING: "; break;
+        case UNSELECT: prompt = "STRING: "; break;
         case BLAKE2_HASH: prompt = "MESSAGE: "; break;
         case PARSE_STRING: prompt = "PUBLIC KEYSTRING: "; break;
         case GEN_STRING: prompt = "PUBLIC KEY: "; break;
