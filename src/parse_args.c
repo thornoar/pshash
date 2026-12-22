@@ -368,15 +368,7 @@ static int parse_args_internal (int argc, char** argv, bool ovr, bool read_pos_a
     }
 
     if (read_pos_args) {
-        bool skip_last = skip_secret && 
-            (mode == GEN_MOD
-             || mode == GEN_PASSWORD
-             || mode == GET_PUBLIC
-             || mode == ENCRYPT_NUMBER
-             || mode == DECRYPT_NUMBER
-             || mode == ENCRYPT
-             || mode == DECRYPT
-            );
+        bool skip_last = skip_secret && supports_secret();
 
         num_t cur_arg_count = (skip_last && arg_count[mode] > 0) ? (arg_count[mode] - 1) : arg_count[mode];
         if (num_args > cur_arg_count) {

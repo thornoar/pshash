@@ -279,3 +279,32 @@ const char* default_config_files[6] = {
     "/etc/pshash/pshash.conf",
     "C:\\pshash.conf"
 };
+
+bool supports_secret () {
+    switch (mode) {
+        case GEN_PASSWORD:
+        case GET_PUBLIC:
+        case GEN_MOD:
+        case ENCRYPT_NUMBER:
+        case DECRYPT_NUMBER:
+        case ENCRYPT:
+        case DECRYPT:
+            return true;
+        case PRINT_HELP:
+        case PRINT_VERSION:
+        case PRINT_STATS:
+        case PRINT_CONFIG:
+        case ENTER_LOOP:
+        case GEN_KEY:
+        case GEN_SPELL:
+        case GEN_NUM:
+        case PARSE_STRING:
+        case GEN_STRING:
+        case SELECT:
+        case UNSELECT:
+        case BLAKE2_HASH:
+            return false;
+    }
+
+    return false;
+}

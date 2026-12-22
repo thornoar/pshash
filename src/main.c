@@ -115,8 +115,10 @@ int execute () {
                 check_fprintf(stderr, "\n The secret key was updated.\n\n");
                 continue;
             }
-            strcpy(args[num_args], secret_buf);
-            num_args++;
+            if (supports_secret()) {
+                strcpy(args[num_args], secret_buf);
+                num_args++;
+            }
 
             char* config_filepath;
             if (!pure_opt && (config_filepath = find_config_file()) != NULL) {

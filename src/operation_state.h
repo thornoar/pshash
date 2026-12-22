@@ -41,6 +41,11 @@ typedef enum operation_mode {
     BLAKE2_HASH,
 } operation_mode;
 
+// Functions
+
+// Check if the current mode of operation requires a secret key.
+bool supports_secret ();
+
 // State variables
 
 extern char args[MAX_POS_ARG_LEN][MAX_ARG_LEN+1];
