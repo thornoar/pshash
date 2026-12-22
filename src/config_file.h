@@ -6,8 +6,8 @@
 // The returned pointer may refer to a static buffer.
 char* find_config_file (void);
 
-// Print the contents of a configuration file. It is assumed that said
-// file exists, however it may not be valid.
+// Print the contents of a configuration file.
+// Return an error code on a non-existent or malformes file.
 int print_config_file (char* filepath);
 
 #endif

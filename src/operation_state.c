@@ -1,5 +1,4 @@
 #include <operation_state.h>
-#include <utils.h>
 
 #define FLAG_OPT_COUNT 5
 

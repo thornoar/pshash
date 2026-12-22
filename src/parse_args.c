@@ -200,8 +200,8 @@ static int read_arg (char* to, num_t argidx, operation_mode mode) {
     return 0;
 }
 
-static int parse_args_internal (int argc, char** argv, bool ovr, bool read_pos_args, bool skip_secret) {
-    if (read_pos_args) num_args = 0;
+static int parse_args_internal (int argc, char** argv, bool ovr, bool skip_secret, num_t* num_args) {
+    if (num_args != NULL) *num_args = 0;
     for (num_t i = 1; i < argc; i++) {
         char* cur_arg = argv[i];
         if (*cur_arg == '-') {
@@ -350,8 +350,8 @@ static int parse_args_internal (int argc, char** argv, bool ovr, bool read_pos_a
             return UNREC_SHORT_OPT;
         }
 
-        if (read_pos_args) {
-            if (num_args >= MAX_POS_ARG_LEN) {
+        if (num_args != NULL) {
+            if (*num_args >= MAX_POS_ARG_LEN) {
                 copy_errbuf(errmsg, cur_arg);
                 return POS_ARG_COUNT_OVERFLOW;
             }
@@ -361,34 +361,34 @@ static int parse_args_internal (int argc, char** argv, bool ovr, bool read_pos_a
                 copy_errbuf(errmsg, cur_arg);
                 return ARG_TOO_LONG;
             }
-            strcpy(args[num_args], cur_arg);
-            args[num_args][arg_len] = '\0';
-            num_args++;
+            strcpy(args[*num_args], cur_arg);
+            args[*num_args][arg_len] = '\0';
+            (*num_args)++;
         }
     }
 
-    if (read_pos_args) {
+    if (num_args != NULL) {
         bool skip_last = skip_secret && supports_secret();
 
         num_t cur_arg_count = (skip_last && arg_count[mode] > 0) ? (arg_count[mode] - 1) : arg_count[mode];
-        if (num_args > cur_arg_count) {
+        if (*num_args > cur_arg_count) {
             copy_errbuf(errmsg, args[cur_arg_count]);
             erraux[0] = (char)(mode);
             erraux[1] = (char)cur_arg_count;
             return EXTRA_POS_ARG;
         }
 
-        while (num_args < cur_arg_count) {
-            int res = read_arg(args[num_args], num_args, mode);
+        while (*num_args < cur_arg_count) {
+            int res = read_arg(args[*num_args], *num_args, mode);
             if (res != 0) { return res; }
-            num_args++;
+            (*num_args)++;
         }
     }
 
     return 0;
 }
 
-int parse_args (int argc, char** argv, bool skip_secret) {
+int parse_args (int argc, char** argv, bool skip_secret, num_t* num_args) {
     struct termios old_ts;
     bool term_modified = false;
 
@@ -405,7 +405,7 @@ int parse_args (int argc, char** argv, bool skip_secret) {
         term_modified = true;
     }
 
-    int res = parse_args_internal(argc, argv, true, true, skip_secret);
+    int res = parse_args_internal(argc, argv, true, skip_secret, num_args);
 
     if (term_modified && tcsetattr(STDIN_FILENO, TCSANOW, &old_ts) != 0) {
         if (res != 0) print_error(res, false, false);
@@ -559,7 +559,7 @@ int parse_config_file_args (const char* pubstr, const char* filepath) {
             return CONFIG_FILE_GENERIC_ERROR;
         }
 
-        res = parse_args_internal(argc, argv, false, false, 0);
+        res = parse_args_internal(argc, argv, false, false, NULL);
         if (res != 0) {
             print_error(res, false, false);
             copy_errbuf(errmsg, filepath);

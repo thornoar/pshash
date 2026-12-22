@@ -7,13 +7,13 @@
 
 const char syllables[2 * 256 + 1] =
     "lyretilileteraderilacanasetamaveinnerodisimilocenitounmetymocoge"
-	"pesapaponorygatuhecihosovifivabibecupihadabadosubohikegiluenexan"
-	"muimgofewafapuhyalfoacvodubuascyadrukaargydynykifuwijunusyabhuau"
-	"guwopyobxiatbyzekyesmyapjaemfyupaforiramjowezaefzixaopkoeliloczo"
-	"ofeuosjexeaeagzyeaxoerisedvyeconiouretjixyigaiyovuxuyakuomulzuyu"
-	"olouumogotoawyegeiepoxutyeoeawidowoooiusokquaheoqaiteeifqiaxicod"
-	"ugakazebiaizozukaaaveheyibipuzwuypudyiayeziqucybiiivixohuhydyryt"
-	"bkcfchclcmcsctfrgrhfjrksmgmsmtpdplpmprptrdsqsttbdbkwbrcbcdcrdrfm";
+    "pesapaponorygatuhecihosovifivabibecupihadabadosubohikegiluenexan"
+    "muimgofewafapuhyalfoacvodubuascyadrukaargydynykifuwijunusyabhuau"
+    "guwopyobxiatbyzekyesmyapjaemfyupaforiramjowezaefzixaopkoeliloczo"
+    "ofeuosjexeaeagzyeaxoerisedvyeconiouretjixyigaiyovuxuyakuomulzuyu"
+    "olouumogotoawyegeiepoxutyeoeawidowoooiusokquaheoqaiteeifqiaxicod"
+    "ugakazebiaizozukaaaveheyibipuzwuypudyiayeziqucybiiivixohuhydyryt"
+    "bkcfchclcmcsctfrgrhfjrksmgmsmtpdplpmprptrdsqsttbdbkwbrblcdcrdrfm";
 
 const char public_chars[PUBLIC_CHARS_NUM+1] = "\%abcdefghijklmnopqrstuvwxyz.:/@#0123456789";
 //               base PUBLIC_CHARS_NUM digits: "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef";

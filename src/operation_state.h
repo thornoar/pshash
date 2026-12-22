@@ -1,17 +1,15 @@
 #ifndef _OPERATION_STATE_H
 #define _OPERATION_STATE_H
 
+#include <stdbool.h>
 #include "selection.h"
-#include "utils.h"
 
 // Maximum number of positional arguments; this is not an argv length limit.
 #define MAX_POS_ARG_LEN 3
 // Maximum number of argv entries (including argv[0]) for parsed argument lists.
 #define MAX_TOTAL_ARG_COUNT 32
-#define MAX_ARG_LEN BIGNUM_MAX_BYTES*2
+#define MAX_ARG_LEN 2048
 #define OUTPUT_MAX_LEN 512
-// #define INPUT_MAX_LEN MAX_TOTAL_ARG_COUNT * MAX_ARG_LEN
-#define INPUT_MAX_LEN 10
 
 #define CONFIG_KEYS_SIZE 4096
 #define CONFIG_LINE_SIZE (MAX_ARG_LEN * MAX_TOTAL_ARG_COUNT + CONFIG_KEYS_SIZE)
@@ -55,7 +53,7 @@ void restore_state ();
 // Input/output buffers
 
 extern char args[MAX_POS_ARG_LEN][MAX_ARG_LEN+1];
-extern num_t num_args;
+// extern num_t num_args;
 extern const num_t arg_count[20];
 
 extern char output_buffer[OUTPUT_MAX_LEN];

@@ -1,3 +1,6 @@
+#include <integer/mini-gmp.h>
+#include <time.h>
+#include <stdbool.h>
 #include <cipher.h>
 #include <clipboard.h>
 #include <config_file.h>
@@ -9,6 +12,7 @@
 #include <keys.h>
 #include <selection.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <linenoise/lib.h>
 
@@ -84,7 +88,7 @@ int execute () {
         );
     } else if (mode == PRINT_CONFIG) {
         char* config_filepath = find_config_file();
-        if (config_filepath == NULL) halt(CONFIG_NOT_FOUND);
+        if (config_filepath == NULL) return CONFIG_NOT_FOUND;
         check(print_config_file(config_filepath));
     } else if (mode == ENTER_LOOP) {
         char secret_buf[MAX_ARG_LEN];
@@ -102,6 +106,7 @@ int execute () {
         char* argv[MAX_TOTAL_ARG_COUNT];
         int argc;
         int res;
+        num_t num_args;
 
         mode = GEN_PASSWORD;
         save_state();
@@ -115,7 +120,7 @@ int execute () {
             check_continue(parse_argv(input, argv, &argc, argv_buf));
 
             restore_state();
-            check_continue(parse_args(argc, argv, true));
+            check_continue(parse_args(argc, argv, true, &num_args));
             if (mode == ENTER_LOOP) {
                 strcpy(secret_buf, args[0]);
                 mode = GEN_PASSWORD;
@@ -125,7 +130,6 @@ int execute () {
             }
             if (supports_secret()) {
                 strcpy(args[num_args], secret_buf);
-                num_args++;
             }
 
             char* config_filepath;
@@ -137,6 +141,19 @@ int execute () {
             linenoiseFree(input);
         }
     } else if (mode == GEN_KEY) {
+        mpz_new(range); key_range(range, config);
+        mpz_new(k); check(random_key(k, range));
+        char k_num_str[NUM_MAX_LEN];
+        mpz_get_str(k_num_str, 10, k);
+        if (plain_opt) { check(output(k_num_str)); }
+        else {
+            char k_mnem_str[MNEM_MAX_LEN];
+            show_key_mnemonic(k_mnem_str, k);
+            check_output("\n"
+                "           secret key : %s\n"
+                " mnemonic incantation : %s\n",
+            k_num_str, k_mnem_str);
+        }
     } else if (mode == GEN_SPELL) {
     } else if (mode == GEN_NUM) {
     } else if (mode == GEN_MOD) {
@@ -155,6 +172,7 @@ int execute () {
 }
 
 int main (int argc, char** argv) {
-    assert(parse_args(argc, argv, false));
-    assert(execute());
+    num_t num_args;
+    ensure(parse_args(argc, argv, false, &num_args));
+    ensure(execute());
 }

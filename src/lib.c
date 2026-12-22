@@ -1,3 +1,4 @@
+#include <stdbool.h>
 #include "lib.h"
 #include <cipher.h>
 #include <error.h>

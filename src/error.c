@@ -1,10 +1,8 @@
-#include <error.h>
 #include <operation_state.h>
 #include <keys.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <utils.h>
+#include <error.h>
 
 char errmsg[ERROR_MSG_LEN] = {};
 char erraux[ERROR_AUX_LEN] = {};
@@ -293,12 +291,6 @@ int print_error (error_code errcode, bool last, bool force_full) {
                 " \e[33m|\e[0m Found in file `%s`.",
             (int)(MAX_ARG_LEN * MAX_TOTAL_ARG_COUNT), errmsg, erraux);
             break;
-        case INPUT_LINE_TOO_LONG:
-            sprintf(msgbuf,
-                " \e[33m|\e[0m Input line is too long (max %d chars):\n"
-                " \e[33m|>\e[0m `%s`.",
-            INPUT_MAX_LEN, errmsg);
-            break;
         case CONFIG_FILE_GENERIC_ERROR:
             sprintf(msgbuf,
                 " \e[33m|\e[0m Error occured while reading this configuration file:\n"
@@ -313,12 +305,7 @@ int print_error (error_code errcode, bool last, bool force_full) {
     return 0;
 }
 
-void halt (error_code errcode) {
-    print_error(errcode, true, false);
-    exit(errcode);
-}
-
-void assert (int errcode) {
+void ensure (int errcode) {
     if (errcode != 0) {
         print_error(errcode, true, false);
         exit(errcode);

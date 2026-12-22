@@ -6,7 +6,7 @@
 // Parse command-line arguments, setting global variables.
 // An error code may be returned, in which case the values of
 // the above global variables should be considered garbage.
-int parse_args (int argc, char** argv, bool skip_secret);
+int parse_args (int argc, char** argv, bool skip_secret, num_t* num_args);
 
 // Read a configuration file and apply the arguments of the first line whose
 // public-key list matches `pubstr`. An error code is returned on

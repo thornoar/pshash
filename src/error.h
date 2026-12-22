@@ -1,9 +1,8 @@
 #ifndef _ERROR_H
 #define _ERROR_H
 
+#include <stdbool.h>
 #include <stdio.h>
-#include "integer/lib.h"
-#include "utils.h"
 
 #define ERROR_MSG_LEN 70
 #define ERROR_AUX_LEN 70
@@ -53,7 +52,6 @@ typedef enum error_code {
     CLIPBOARD_EXEC_FAILURE,
     CLIPBOARD_LINUX_UNSUPPORTED,
     FORK_FAILURE,
-    INPUT_LINE_TOO_LONG,
     NESTED_LOOP,
 } error_code;
 
@@ -66,9 +64,6 @@ typedef enum error_code {
 #define check_printf(...) if (printf(__VA_ARGS__) < 0) { return PRINT_FAILURE; }
 #define check_fprintf(...) if (fprintf(__VA_ARGS__) < 0) { return PRINT_FAILURE; }
 
-#define assert_printf(...) if (printf(__VA_ARGS__) < 0) { halt(PRINT_FAILURE); }
-#define assert_fprintf(...) if (fprintf(__VA_ARGS__) < 0) { halt(PRINT_FAILURE); }
-
 extern char errmsg[ERROR_MSG_LEN];
 extern char erraux[ERROR_MSG_LEN];
 
@@ -80,11 +75,8 @@ void copy_errbuf(char* dst, const char* src);
 // Returns PRINT_FAILURE if printing to stderr fails, 0 otherwise.
 int print_error (error_code errcode, bool last, bool force_full);
 
-// Print an error message and exit.
-void halt (error_code errcode);
-
 // Check if `errcode` is greater than zero, in which case print an error
 // message and terminate the program
-void assert (int errcode);
+void ensure (int errcode);
 
 #endif
