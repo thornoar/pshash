@@ -77,7 +77,7 @@ const char* help_msg =
 "                   (this option does not support --clip)\n"
 "\n"
 "  --loop           Pre-supply the secret key and enter a loop where\n"
-"                   different public keys can be entered. This\n"
+"                   different arguments can be entered. This\n"
 "                   mode accepts one argument -- the secret key.\n"
 "\n"
 "  --stats          Print stistics for the current source\n"
