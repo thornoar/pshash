@@ -35,4 +35,14 @@ void compute_stats (
     const configuration* config
 );
 
+// Select a password from `config` based on the key stored in `keystr`,
+// and place the result in `to`. This is not a cryptographically secure
+// operation, so it should NOT be used by itself to produce actual
+// passwords. Use `generate_password` instead.
+int select_password (
+    char* to,
+    const char* keystr,
+    const configuration* config
+);
+
 #endif

@@ -6,13 +6,10 @@
 #include <config_file.h>
 #include <integer/lib.h>
 #include <lib.h>
-#include <operation_state.h>
 #include <parse_args.h>
 #include <error.h>
 #include <keys.h>
-#include <selection.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 #include <linenoise/lib.h>
 
@@ -22,6 +19,26 @@ int output (char* str) {
     } else {
         check_printf("%s\n", str);
     }
+    return 0;
+}
+
+int print_key (const mpz_t k, const mpz_t range) {
+    char range_str[NUM_MAX_LEN];
+    char k_num_str[NUM_MAX_LEN];
+    mpz_get_str(range_str, 10, range);
+    mpz_get_str(k_num_str, 10, k);
+    if (plain_opt) { check(output(k_num_str)); }
+    else {
+        char k_mnem_str[MNEM_MAX_LEN];
+        show_key_mnemonic(k_mnem_str, k, true);
+        sprintf(output_buffer, "\n"
+            "            key range : %s\n"
+            "    key numeric value : %s\n"
+            " mnemonic incantation : %s\n",
+        range_str, k_num_str, k_mnem_str);
+        check(output(output_buffer));
+    }
+
     return 0;
 }
 
@@ -54,7 +71,7 @@ int execute () {
         configuration cur_config[1] = {{ cur_srcs, SRC_COUNT }};
         char pubstr[MAX_PUBSTR_LEN];
         check(retrieve_public_key(pubstr, args[0], args[1], patch, cur_config));
-        char sym_distr[8 * config->size];
+        char sym_distr[MAX_DISTR_SIZE];
         num_t pwd_len;
         get_distribution_string(sym_distr, cur_config, &pwd_len);
         if (plain_opt) { check(output(pubstr)); }
@@ -75,7 +92,7 @@ int execute () {
         size_t range_bits;
         size_t pubstr_len;
         compute_stats(range_str, &range_bits, &pubstr_len, config);
-        char sym_distr[8 * config->size];
+        char sym_distr[MAX_DISTR_SIZE];
         num_t pwd_len;
         get_distribution_string(sym_distr, config, &pwd_len);
         if (plain_opt) { check(output(range_str)); }
@@ -140,27 +157,29 @@ int execute () {
             check_continue(execute());
             linenoiseFree(input);
         }
-    } else if (mode == GEN_KEY || mode == GEN_MOD) {
+    } else if (mode == GEN_KEY) {
         mpz_new(range); key_range(range, config);
-        mpz_new(k);
-        if (mode == GEN_KEY) { check_clear(random_key(k, range), range, k); }
-        else { check_clear(read_secret_key(k, args[0], range), range, k); }
-        char range_str[NUM_MAX_LEN];
-        char k_num_str[NUM_MAX_LEN];
-        mpz_get_str(range_str, 10, range);
-        mpz_get_str(k_num_str, 10, k);
-        if (plain_opt) { check_clear(output(k_num_str), range, k); }
-        else {
-            char k_mnem_str[MNEM_MAX_LEN];
-            show_key_mnemonic(k_mnem_str, k, true);
-            sprintf(output_buffer, "\n"
-                "            key range : %s\n"
-                "    key numeric value : %s\n"
-                " mnemonic incantation : %s\n",
-            range_str, k_num_str, k_mnem_str);
-            check_clear(output(output_buffer), range, k);
-        }
+        mpz_new(k); check_clear(random_key(k, range), range, k);
+        check_clear(print_key(k, range), k, range);
+    } else if (mode == GEN_MOD) {
+        mpz_new(range); key_range(range, config);
+        mpz_new(k); check_clear(read_secret_key(k, args[0], range), range, k);
+        check_clear(print_key(k, range), k, range);
     } else if (mode == SELECT) {
+        char buf[MAX_SRC_SIZE];
+        select_password(buf, args[0], config);
+        if (plain_opt) { check(output(buf)); }
+        else {
+            char sym_distr[MAX_DISTR_SIZE];
+            num_t pwd_len;
+            get_distribution_string(sym_distr, config, &pwd_len);
+            check_output("\n"
+                " symbol distribution : [%s]\n"
+                "     password length : %u symbols\n"
+                "     selected string : %s\n",
+                sym_distr, pwd_len, buf
+            );
+        }
     } else if (mode == UNSELECT) {
     } else if (mode == PARSE_STRING) {
     } else if (mode == GEN_STRING) {
