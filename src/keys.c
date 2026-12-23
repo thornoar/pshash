@@ -90,19 +90,27 @@ static int read_secret_key_mnemonic (mpz_t to, const char* mnemonic, const mpz_t
     return 0;
 }
 
+int read_numeric_key (mpz_t to, const char* str, const mpz_t range) {
+    if (mpz_set_str(to, str, 10) != 0) {
+        copy_errbuf(errmsg, str);
+        return INVALID_NUM;
+    }
+    mpz_mod(to, to, range);
+    return 0;
+}
+
 int read_secret_key (mpz_t to, const char* str, const mpz_t range) {
-    int code_num = mpz_set_str(to, str, 10);
-    if (code_num == 0) {
+    if (mpz_set_str(to, str, 10) == 0) {
         mpz_mod(to, to, range);
         return 0;
     }
 
-    int code_mnem = read_secret_key_mnemonic(to, str, range);
-    if (code_mnem == 0) return 0;
+    int errcode = read_secret_key_mnemonic(to, str, range);
+    if (errcode == 0) return 0;
 
     copy_errbuf(errmsg, str);
 
-    return code_mnem;
+    return errcode;
 }
 
 void show_key_mnemonic (char* to, const mpz_t key, bool insert_spaces) {

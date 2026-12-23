@@ -12,6 +12,7 @@ typedef enum error_code {
     FGETS_FAILURE,
     BLAKE2_FAILURE,
     RANDOM_FAILURE,
+    INVALID_NUM,
     MNEMO_UNREC,
     MNEMO_UNFIN,
     MNEMO_TOO_BIG,

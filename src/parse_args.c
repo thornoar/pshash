@@ -100,8 +100,8 @@ static int read_arg (char* to, num_t argidx, operation_mode mode) {
         case SELECT:
         case UNSELECT:
         case BLAKE2_HASH:
-        case PARSE_STRING:
-        case GEN_STRING:
+        case PARSE_PUBLIC_STRING:
+        case GEN_PUBLIC_STRING:
         case PRINT_HELP:
         case PRINT_VERSION:
         case PRINT_STATS:
@@ -117,8 +117,8 @@ static int read_arg (char* to, num_t argidx, operation_mode mode) {
         case SELECT: prompt = "KEY: "; break;
         case UNSELECT: prompt = "STRING: "; break;
         case BLAKE2_HASH: prompt = "MESSAGE: "; break;
-        case PARSE_STRING: prompt = "PUBLIC KEYSTRING: "; break;
-        case GEN_STRING: prompt = "PUBLIC KEY: "; break;
+        case PARSE_PUBLIC_STRING: prompt = "PUBLIC KEYSTRING: "; break;
+        case GEN_PUBLIC_STRING: prompt = "PUBLIC KEY: "; break;
         case GEN_PASSWORD:
             switch (argidx) {
                 case 0: prompt = "PUBLIC KEY: "; break;
@@ -215,8 +215,8 @@ static int parse_args_internal (int argc, char** argv, bool ovr, bool skip_secre
                 if (!strcmp(cur_arg, "select")) { set(0, ovr, mode, SELECT); continue; }
                 if (!strcmp(cur_arg, "unselect")) { set(0, ovr, mode, UNSELECT); continue; }
                 if (!strcmp(cur_arg, "blake2")) { set(0, ovr, mode, BLAKE2_HASH); continue; }
-                if (!strcmp(cur_arg, "parse-string")) { set(0, ovr, mode, PARSE_STRING); continue; }
-                if (!strcmp(cur_arg, "gen-string")) { set(0, ovr, mode, GEN_STRING); continue; }
+                if (!strcmp(cur_arg, "parse-string")) { set(0, ovr, mode, PARSE_PUBLIC_STRING); continue; }
+                if (!strcmp(cur_arg, "gen-string")) { set(0, ovr, mode, GEN_PUBLIC_STRING); continue; }
 
                 if (!strcmp(cur_arg, "gen-password")) { set(0, ovr, mode, GEN_PASSWORD); continue; }
                 if (!strcmp(cur_arg, "enc-num")) { set(0, ovr, mode, ENCRYPT_NUMBER); continue; }

@@ -36,8 +36,8 @@ static char* mode_name (operation_mode mode) {
         case SELECT: return "password selection";
         case UNSELECT: return "selection reversal";
         case BLAKE2_HASH: return "hash generation";
-        case PARSE_STRING: return "public keystring parsing";
-        case GEN_STRING: return "public keystring generation";
+        case PARSE_PUBLIC_STRING: return "public keystring parsing";
+        case GEN_PUBLIC_STRING: return "public keystring generation";
         case GEN_PASSWORD: return "password generation";
         case ENCRYPT_NUMBER: return "number encryption";
         case DECRYPT_NUMBER: return "number decryption";
@@ -154,6 +154,13 @@ int print_error (error_code errcode, bool last, bool force_full) {
         case PATCH_OVERFLOW:
             sprintf(msgbuf,
                 " \e[33m|\e[0m Patch value out of bounds: `%s`.",
+            errmsg);
+            break;
+        case INVALID_NUM:
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Could not parse the following numeric key:\n"
+                " \e[33m|>\e[0m `%s`\n"
+                " \e[33m|\e[0m It is not a valid integer literal.",
             errmsg);
             break;
         case MNEMO_UNREC:

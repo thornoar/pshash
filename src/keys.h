@@ -25,6 +25,10 @@ int read_secret_key (mpz_t to, const char* str, const mpz_t range);
 // the key `to`, reducing modulo `range`.
 int read_public_key (mpz_t to, const char* str, const mpz_t range);
 
+// Read a base-10 number, returning an error on malformed input.
+// The number is then reduced modulo `range` and placed into `to`.
+int read_numeric_key (mpz_t to, const char* str, const mpz_t range);
+
 // The inverse of `read_key_mnemonic`: produce a mnemonic incantation
 // from `key` and place it in `to`, inserting spaces after each 6
 // characters.

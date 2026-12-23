@@ -2,6 +2,7 @@
 #define _PSHASH_H
 
 #include "selection.h"
+#include "cipher.h"
 
 // Compute the password from two keystrings, a patch value, and the
 // source configuration, placing the result in `to`.

@@ -26,8 +26,8 @@ typedef enum operation_mode {
     ENTER_LOOP,
     GEN_KEY,
     GEN_MOD,
-    PARSE_STRING,
-    GEN_STRING,
+    PARSE_PUBLIC_STRING,
+    GEN_PUBLIC_STRING,
     ENCRYPT,
     DECRYPT,
     SELECT,
@@ -72,6 +72,7 @@ extern bool modified[STATE_VARS_COUNT];
 // Constants
 
 extern const char* help_msg;
+extern const char* usage_msg;
 extern const char* version_str;
 
 extern const char* default_config_files[6];

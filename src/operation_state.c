@@ -64,8 +64,8 @@ void restore_state () {
 
 // Constants
 
-const char* help_msg =
-"Usage: pshash [ --help | --version | --inspect | --loop | --stats ]\n"
+const char* usage_msg =
+"usage: pshash [ --help | --version | --inspect | --loop | --stats ]\n"
 "              [ --gen-key | --gen-mod | --select | --unselect ]\n"
 "              [ --parse-string | --gen-string ]\n"
 "              [ --blake2 | --enc-num | --dec-num ]\n"
@@ -74,8 +74,9 @@ const char* help_msg =
 "              [ --(no-)ask-repeat | --(no-)show | --(no-)plain ]\n"
 "              [ --(no-)pure | --(no-)clip ]\n"
 "              [ -k|n|f|p ARG ]\n"
-"              [ ..ARGS ]\n"
-"\n"
+"              [ ..ARGS ]\n";
+
+const char* help_msg =
 "The number of positional ARGS depends on the mode of operation.\n"
 "Without any flags, two arguments are expected, the public key and\n"
 "secret key, where\n"
@@ -329,8 +330,8 @@ bool supports_secret () {
         case PRINT_CONFIG:
         case ENTER_LOOP:
         case GEN_KEY:
-        case PARSE_STRING:
-        case GEN_STRING:
+        case PARSE_PUBLIC_STRING:
+        case GEN_PUBLIC_STRING:
         case SELECT:
         case UNSELECT:
         case BLAKE2_HASH:
