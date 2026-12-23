@@ -118,7 +118,7 @@ static int read_arg (char* to, num_t argidx, operation_mode mode) {
         case UNSELECT: prompt = "STRING: "; break;
         case BLAKE2_HASH: prompt = "MESSAGE: "; break;
         case PARSE_PUBLIC_STRING: prompt = "PUBLIC KEYSTRING: "; break;
-        case GEN_PUBLIC_STRING: prompt = "PUBLIC KEY: "; break;
+        case GEN_PUBLIC_STRING: prompt = "NUMERIC KEY: "; break;
         case GEN_PASSWORD:
             switch (argidx) {
                 case 0: prompt = "PUBLIC KEY: "; break;
