@@ -40,4 +40,4 @@ The programs ignores all lines in the configuration file that start with `#`, an
 
 `pshash` allows the user to encrypt files with their private key, $k$, by implementing a stream cipher based on the BLAKE2b keyed hash function. First, encryption generates a random 64-byte nonce $N$ and derives two secret keys $k_1$ and $k_2$ are from $k$ and $N$. Then, a keystream is generated from $k_1$ and $N$.
 
-Suppose the input file contains the plaintext $P$. This plaintext is XORed with the keystream to yield the ciphertext $C$. Finally, $N \parallel C$ is hashed with the key $k_2$ to produce an authentication code $M$. The concatenation $N \| C \| M$ is written to the output file.
+Suppose the input file contains the plaintext $P$. This plaintext is XORed with the keystream to yield the ciphertext $C$. Finally, $N \parallel C$ is hashed with the key $k_2$ to produce an authentication code $M$. The concatenation $N \parallel C \parallel M$ is written to the output file.
