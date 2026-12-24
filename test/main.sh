@@ -150,4 +150,11 @@ compare "$cmd --inspect -f $tmpdir/pshash.conf" "$expected_inspect"
 expected_inspect_plain="$(printf '# sample configuration\n# blank lines and comments should be ignored\n\ngoogle, asdfg, github : -k short\nother : -k pin\ncustom : -n 3,3,3,3')"
 compare "$cmd --inspect --plain -f $tmpdir/pshash.conf" "$expected_inspect_plain"
 
+# --select correctly selects strings from configurations
+compare "$cmd --select --plain 4200831855402484555778730845506250524371055" '2^bT1#n4vG*3%RhkW!FzQJyNs'
+compare "$cmd --select --plain 4743368569205990446684129132317755677661847" 'Q?Rb0p1qC#H@2i4IlZYy-^evB'
+compare "$cmd --select --plain 6253838075018669708623828547944072037659661" 'YF$0Q9@?GnJBcU#u5pMfm*q8l'
+compare "$cmd --select --plain 4199927516374078387479731441766507262203236" '8OoB!MvTi5K9+g^*xGFq$3anY'
+compare "$cmd --select --plain 2273388630090616012646746872254904813789779" '7fg&VpIWKe$%LF8?t!Q3hkMb9'
+
 exit 0
