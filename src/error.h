@@ -74,6 +74,8 @@ typedef enum error_code {
 
 extern char errmsg[ERROR_MSG_LEN];
 extern char erraux[ERROR_MSG_LEN];
+extern char errchar1;
+extern char errchar2;
 
 // Copy src into a fixed error buffer (ERROR_MSG_LEN / ERROR_AUX_LEN are equal).
 // If src is too long, keep the first ERROR_MSG_LEN-4 bytes and append "...".

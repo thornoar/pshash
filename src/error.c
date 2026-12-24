@@ -7,6 +7,8 @@
 
 char errmsg[ERROR_MSG_LEN] = {};
 char erraux[ERROR_AUX_LEN] = {};
+char errchar1 = '\0';
+char errchar2 = '\0';
 
 bool error_printed = false;
 
@@ -95,7 +97,7 @@ int print_error (error_code errcode, bool last, bool force_full) {
         case UNREC_SHORT_OPT:
             sprintf(msgbuf,
                 " \e[33m|\e[0m Unrecognized short option: `-%c`. See `pshash --help`.",
-            erraux[0]);
+            errchar1);
             break;
         case INVALID_SHORT_OPT:
             sprintf(msgbuf,
@@ -105,7 +107,7 @@ int print_error (error_code errcode, bool last, bool force_full) {
         case MISSING_SHORT_OPT_ARG:
             sprintf(msgbuf,
                 " \e[33m|\e[0m Missing argument for the short option `-%c`.",
-            erraux[0]);
+            errchar1);
             break;
         case UNKNOWN_CONFIG_KEYWORD:
             sprintf(msgbuf,
@@ -166,27 +168,23 @@ int print_error (error_code errcode, bool last, bool force_full) {
             break;
         case MNEMO_UNREC:
             sprintf(msgbuf,
-                " \e[33m|\e[0m Could not parse the following secret keystring:\n"
-                " \e[33m|>\e[0m `%s`\n"
+                " \e[33m|\e[0m Could not parse the secret keystring.\n"
                 " \e[33m|\e[0m It is not a valid integer literal.\n"
                 " \e[33m|\e[0m Unrecognized mnemonic syllable: `%c%c`.",
-            errmsg, erraux[0], erraux[1]);
+            errchar1, errchar2);
             break;
         case MNEMO_UNFIN:
             sprintf(msgbuf,
-                " \e[33m|\e[0m Could not parse the following secret keystring:\n"
-                " \e[33m|>\e[0m `%s`\n"
+                " \e[33m|\e[0m Could not parse the secret keystring.\n"
                 " \e[33m|\e[0m It is not a valid integer literal.\n"
                 " \e[33m|\e[0m Expected a character after `%c` to complete a mnemonic incantation.",
-            errmsg, erraux[0]);
+            errchar1);
             break;
         case MNEMO_TOO_BIG:
-            sprintf(msgbuf,
-                " \e[33m|\e[0m Could not parse the following secret keystring:\n"
-                " \e[33m|>\e[0m `%s`\n"
+            msg =
+                " \e[33m|\e[0m Could not parse the secret keystring.\n"
                 " \e[33m|\e[0m It is not a valid integer literal.\n"
-                " \e[33m|\e[0m As a mnemonic incantation it is too large.",
-            errmsg);
+                " \e[33m|\e[0m As a mnemonic incantation it is too large.";
             break;
         case PUBLIC_UNREC_CHAR:
             sprintf(msgbuf,
@@ -194,7 +192,7 @@ int print_error (error_code errcode, bool last, bool force_full) {
                 " \e[33m|>\e[0m `%s`\n"
                 " \e[33m|\e[0m Unrecognized character: `%c`. Available characters:\n"
                 " \e[33m|>\e[0m \"%s\"",
-            errmsg, erraux[0], public_chars);
+            errmsg, errchar1, public_chars);
             break;
         case PUBLIC_TOO_BIG:
             sprintf(msgbuf,
@@ -226,7 +224,7 @@ int print_error (error_code errcode, bool last, bool force_full) {
             sprintf(msgbuf,
                 " \e[33m|\e[0m Unexpected positional argument: `%s`.\n"
                 " \e[33m|\e[0m The selected mode (%s) requires at most %u arguments.",
-            errmsg, mode_name(erraux[0]), (byte)erraux[1]);
+            errmsg, mode_name(errchar1), (byte)errchar2);
             break;
         case ARG_TOO_LONG:
             sprintf(msgbuf,
@@ -241,14 +239,14 @@ int print_error (error_code errcode, bool last, bool force_full) {
                 " \e[33m|\e[0m The character `%c` does not belong to any of the\n"
                 " \e[33m|\e[0m specified categories of lower-case, upper-case, special\n"
                 " \e[33m|\e[0m characters or digits. See `pshash --help`.",
-            errmsg, erraux[0]);
+            errmsg, errchar1);
             break;
         case REPEATING_PWD_CHAR:
             sprintf(msgbuf,
                 " \e[33m|\e[0m Repeating characters in the following password string:\n"
                 " \e[33m|>\e[0m `%s`\n"
                 " \e[33m|\e[0m The character `%c` is found in the string more than once.",
-            errmsg, erraux[0]);
+            errmsg, errchar1);
             break;
         case CONFIG_FILE_OPEN_FAILURE:
             sprintf(msgbuf,
@@ -286,7 +284,7 @@ int print_error (error_code errcode, bool last, bool force_full) {
             break;
         case CONFIG_FILE_READ_FAILURE:
             sprintf(msgbuf,
-                " \e[33m|\e[0m Failed while reading configuration file:"
+                " \e[33m|\e[0m Failed while reading configuration file:\n"
                 " \e[33m|>\e[0m `%s`",
             errmsg);
             break;
@@ -334,7 +332,7 @@ int print_error (error_code errcode, bool last, bool force_full) {
                 " \e[33m|\e[0m Unrecognized character: `%c`. Allowed characters:\n"
                 " \e[33m|>\e[0m \"%s*\"\n"
                 " \e[33m|\e[0m Found in file `%s`.",
-            errmsg, erraux[0], public_chars, erraux+1);
+            errmsg, errchar1, public_chars, erraux);
             break;
         case TOO_MANY_ARGS:
             sprintf(msgbuf,

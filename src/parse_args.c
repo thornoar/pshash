@@ -249,7 +249,7 @@ static int parse_args_internal (int argc, char** argv, bool ovr, bool skip_secre
 
             i++;
             if (i == argc) {
-                erraux[0] = *cur_arg;
+                errchar1 = *cur_arg;
                 return MISSING_SHORT_OPT_ARG;
             }
             char* opt_arg = argv[i];
@@ -340,7 +340,7 @@ static int parse_args_internal (int argc, char** argv, bool ovr, bool skip_secre
                 continue;
             }
 
-            erraux[0] = *cur_arg;
+            errchar1 = *cur_arg;
             return UNREC_SHORT_OPT;
         }
 
@@ -367,8 +367,8 @@ static int parse_args_internal (int argc, char** argv, bool ovr, bool skip_secre
         num_t cur_arg_count = (skip_last && arg_count[mode] > 0) ? (arg_count[mode] - 1) : arg_count[mode];
         if (*num_args > cur_arg_count) {
             copy_errbuf(errmsg, args[cur_arg_count]);
-            erraux[0] = (char)(mode);
-            erraux[1] = (char)cur_arg_count;
+            errchar1 = (char)(mode);
+            errchar2 = (char)cur_arg_count;
             return EXTRA_POS_ARG;
         }
 

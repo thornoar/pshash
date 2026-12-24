@@ -58,7 +58,7 @@ static int read_secret_key_mnemonic (mpz_t to, const char* mnemonic, const mpz_t
             continue;
         }
         if (*(m_ptr + 1) == '\0') {
-            erraux[0] = *m_ptr;
+            errchar1 = *m_ptr;
             return MNEMO_UNFIN;
         }
         if (size >= BIGNUM_MAX_BYTES) {
@@ -78,8 +78,8 @@ static int read_secret_key_mnemonic (mpz_t to, const char* mnemonic, const mpz_t
         if (found) {
             m_ptr += 2;
         } else {
-            erraux[0] = *m_ptr;
-            erraux[1] = *(m_ptr+1);
+            errchar1 = *m_ptr;
+            errchar2 = *(m_ptr+1);
             return MNEMO_UNREC;
         }
     }
@@ -150,7 +150,7 @@ int read_public_key (mpz_t to, const char* str, const mpz_t range) {
         char digit = (c < 128) ? public_to_base42[c] : 0;
         if (digit == 0) {
             copy_errbuf(errmsg, str);
-            erraux[0] = str[idx];
+            errchar1 = str[idx];
             return PUBLIC_UNREC_CHAR;
         }
         buf[idx++] = digit;

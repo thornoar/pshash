@@ -102,8 +102,8 @@ static int validate_config_keys (const char* filepath, const char* keys) {
             unsigned char c = (unsigned char)*ptr;
             if (*ptr != '*' && (c >= 128 || strchr(public_chars, *ptr) == NULL)) {
                 copy_errbuf(errmsg, key);
-                erraux[0] = *ptr;
-                copy_errbuf(erraux+1, filepath);
+                errchar1 = *ptr;
+                copy_errbuf(erraux, filepath);
                 return CONFIG_FILE_INVALID_PUBKEY_CHAR;
             }
         }

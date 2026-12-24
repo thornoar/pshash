@@ -321,7 +321,7 @@ static int unmerge_lists (mpz_t to, configuration* config, char** lsts, const ch
         }
         if (!found) {
             copy_errbuf(errmsg, pwd);
-            erraux[0] = *p;
+            errchar1 = *p;
             return INVALID_PWD_CHAR;
         }
     }
@@ -368,35 +368,8 @@ void key_range (mpz_t to, const configuration* config) {
     mpz_clear(merge_range);
 }
 
-// static int infer_config (configuration* config, const char* pwd) {
-//     for (num_t i = 0; i < config->size; i++) {
-//         config->srcs[i].amount = 0;
-//     }
-//
-//     const char* ptr = pwd;
-//     while (*ptr != '\0') {
-//         num_t found = 0;
-//         for (num_t i = 0; i < config->size; i++) {
-//             if (strchr(config->srcs[i].elts, *ptr) != NULL) {
-//                 found = 1;
-//                 config->srcs[i].amount++;
-//                 break;
-//             }
-//         }
-//         if (!found) {
-//             copy_errbuf(errmsg, pwd);
-//             erraux[0] = *ptr;
-//             return INVALID_PWD_CHAR;
-//         }
-//
-//         ptr++;
-//     }
-//
-//     return 0;
-// }
-
 char repeating (const char* str) {
-    unsigned char seen_before[128] = {};
+    unsigned char seen_before[256] = {};
     while (*str != '\0') {
         if (seen_before[(unsigned char)*str])
             return *str;
@@ -411,7 +384,7 @@ int unmultiselect (mpz_t to, configuration* config, const char* pwd) {
     char c = repeating(pwd);
     if (c != 0) {
         copy_errbuf(errmsg, pwd);
-        erraux[0] = c;
+        errchar1 = c;
         return REPEATING_PWD_CHAR;
     }
 
