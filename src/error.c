@@ -1,4 +1,5 @@
 #include <operation_state.h>
+#include <cipher.h>
 #include <keys.h>
 #include <stdlib.h>
 #include <string.h>
@@ -251,12 +252,50 @@ int print_error (error_code errcode, bool last, bool force_full) {
             break;
         case CONFIG_FILE_OPEN_FAILURE:
             sprintf(msgbuf,
-                " \e[33m|\e[0m Could not open configuration file `%s`:\n"
+                " \e[33m|\e[0m Could not open configuration file:\n"
+                " \e[33m|>\e[0m `%s`\n"
                 " \e[33m|>\e[0m %s",
             errmsg, erraux);
             break;
+        case ENC_FILE_OPEN_ERROR:
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Could not open file for encryption/decryption:\n"
+                " \e[33m|>\e[0m `%s`\n"
+                " \e[33m|>\e[0m %s",
+            errmsg, erraux);
+            break;
+        case ENC_WRITE_FAILURE:
+            sprintf(msgbuf,
+                " \e[33m|\e[0m While writing bytes to the following file:\n"
+                " \e[33m|>\e[0m `%s`",
+            errmsg);
+            break;
+        case ENC_READ_FAILURE:
+            sprintf(msgbuf,
+                " \e[33m|\e[0m While reading bytes from the following file:\n"
+                " \e[33m|>\e[0m `%s`\n"
+                " \e[33m|>\e[0m `%s`",
+            errmsg, erraux);
+            break;
+        case ENC_CLOSE_FAILURE:
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Failed to close the following file:\n"
+                " \e[33m|>\e[0m `%s`\n"
+                " \e[33m|>\e[0m `%s`",
+            errmsg, erraux);
+            break;
         case CONFIG_FILE_READ_FAILURE:
-            sprintf(msgbuf, " failed while reading configuration file `%s`.", errmsg);
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Failed while reading configuration file:"
+                " \e[33m|>\e[0m `%s`",
+            errmsg);
+            break;
+        case ENC_NONCE_READ_FAILURE:
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Failed to read nonce while decrypting this file:"
+                " \e[33m|>\e[0m `%s`\n"
+                " \e[33m|\e[0m The file must be at least %d bytes long.",
+            errmsg, BLOCK_BYTESIZE);
             break;
         case CONFIG_FILE_FORMAT_ERROR:
             sprintf(msgbuf,

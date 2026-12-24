@@ -54,6 +54,11 @@ typedef enum error_code {
     CLIPBOARD_LINUX_UNSUPPORTED,
     FORK_FAILURE,
     NESTED_LOOP,
+    ENC_FILE_OPEN_ERROR,
+    ENC_NONCE_READ_FAILURE,
+    ENC_WRITE_FAILURE,
+    ENC_READ_FAILURE,
+    ENC_CLOSE_FAILURE,
 } error_code;
 
 // Return PRINT_FAILURE from the calling function if a printf-family call fails.
