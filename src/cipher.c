@@ -202,7 +202,7 @@ int encrypt_file(
             key_bytes, BLOCK_BYTESIZE
         ) != 0) { return BLAKE2_FAILURE; }
 
-        for (int i = 0; i < n; i++) {
+        for (num_t i = 0; i < n; i++) {
             out_block[i] = out_block[i] ^ in_block[i];
         }
 

@@ -254,8 +254,10 @@ int execute () {
             : read_numeric_key(p, args[0], range);
         check_clear(errcode, p, range);
         check_clear(print_public_key(p, range, mode == PARSE_PUBLIC_STRING), p, range);
-    } else if (mode == ENCRYPT) {
-    } else if (mode == DECRYPT) {
+    } else if (mode == ENCRYPT || mode == DECRYPT) {
+        mpz_new(range); key_range(range, config);
+        mpz_new(k); check_clear(read_secret_key(k, args[2], range), k, range);
+        check_clear(encrypt_file(args[1], args[0], k, mode == DECRYPT), k, range);
     } else if (mode == BLAKE2_HASH) {
     }
 
