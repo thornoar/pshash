@@ -299,9 +299,16 @@ int print_error (error_code errcode, bool last, bool force_full) {
             break;
         case ENC_AUTH_FAILURE:
             sprintf(msgbuf,
-                " \e[33m|\e[0m Authentication failed for this file:\n"
+                " \e[33m|\e[0m Failed to authenticate this file:\n"
                 " \e[33m|>\e[0m `%s`\n"
-                " \e[33m|\e[0m The file is truncated or altered, or the secret key is wrong.",
+                " \e[33m|\e[0m The file is too short or its tag could not be read.",
+            errmsg);
+            break;
+        case ENC_TAG_MISMATCH:
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Authentication tag mismatch for this file:\n"
+                " \e[33m|>\e[0m `%s`\n"
+                " \e[33m|\e[0m The file is altered, or the secret key is wrong.",
             errmsg);
             break;
         case CONFIG_FILE_FORMAT_ERROR:

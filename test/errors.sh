@@ -91,9 +91,12 @@ run "$cmd -f '$tmpdir/invalid_key_char.conf' asdfg secret" 10   # CONFIG_FILE_IN
 run "$cmd --inspect -f '$tmpdir/plus_all.conf'" 10              # CONFIG_FILE_INVALID_PUBKEY_CHAR (39), `+all` is invalid
 run "(cd '$tmpdir' && HOME='$tmpdir' '$cmd_path' --inspect)" 10 # CONFIG_NOT_FOUND (38)
 
-# File authentication error
+# File authentication errors
 head -c 80 /dev/zero > "$tmpdir/short.bin"
 run "$cmd --pure --decrypt '$tmpdir/short.bin' '$tmpdir/out.txt' 31434" 10  # ENC_AUTH_FAILURE (52)
+printf 'authenticated data\n' > "$tmpdir/plain.bin"
+"$cmd" --pure --encrypt "$tmpdir/plain.bin" "$tmpdir/valid.bin" 31434 2>/dev/null
+run "$cmd --pure --decrypt '$tmpdir/valid.bin' '$tmpdir/out.txt' 31435" 10  # ENC_TAG_MISMATCH (53)
 
 # Error codes that cannot currently be triggered through the CLI:
 #   BLAKE2_FAILURE   (2)  - blake2b only fails on invalid parameters, which never occur here.

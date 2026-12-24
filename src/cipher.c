@@ -145,7 +145,7 @@ int encrypt_number(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k, bo
 //     return 0;
 // }
 
-#define KDF_DOMAIN_LEN 13
+#define KDF_DOMAIN_LEN 3
 
 // Derive independent encryption and authentication subkeys from the padded
 // secret key, binding them to the per-file nonce and to distinct domain tags.
@@ -158,11 +158,11 @@ static int derive_subkeys (
     byte kdf_msg[BLOCK_BYTESIZE + KDF_DOMAIN_LEN];
     memcpy(kdf_msg, nonce, BLOCK_BYTESIZE);
 
-    memcpy(kdf_msg + BLOCK_BYTESIZE, "pshash-enc-v2", KDF_DOMAIN_LEN);
+    memcpy(kdf_msg + BLOCK_BYTESIZE, "enc", KDF_DOMAIN_LEN);
     int res = blake2b(enc_key, MAC_BYTESIZE, kdf_msg, sizeof kdf_msg,
                       key_bytes, BLOCK_BYTESIZE);
     if (res == 0) {
-        memcpy(kdf_msg + BLOCK_BYTESIZE, "pshash-mac-v2", KDF_DOMAIN_LEN);
+        memcpy(kdf_msg + BLOCK_BYTESIZE, "mac", KDF_DOMAIN_LEN);
         res = blake2b(mac_key, MAC_BYTESIZE, kdf_msg, sizeof kdf_msg,
                       key_bytes, BLOCK_BYTESIZE);
     }
@@ -196,11 +196,11 @@ static int keystream_block (
         prf_input[BLOCK_BYTESIZE + i] =
             (byte)(counter >> (8 * (sizeof(uint64_t) - 1 - i)));
     }
-    if (blake2b(ks, BLOCK_BYTESIZE, prf_input,
-                BLOCK_BYTESIZE + sizeof(uint64_t),
-                enc_key, MAC_BYTESIZE) != 0) {
-        return BLAKE2_FAILURE;
-    }
+    if (blake2b(
+        ks, BLOCK_BYTESIZE,
+        prf_input, BLOCK_BYTESIZE + sizeof(uint64_t),
+        enc_key, MAC_BYTESIZE
+    ) != 0) { return BLAKE2_FAILURE; }
     return 0;
 }
 
@@ -208,6 +208,88 @@ static bool tag_equal (const byte a[MAC_BYTESIZE], const byte b[MAC_BYTESIZE]) {
     byte diff = 0;
     for (size_t i = 0; i < MAC_BYTESIZE; i++) { diff |= a[i] ^ b[i]; }
     return diff == 0;
+}
+
+// Verify the tag of a file formatted as nonce || ciphertext || tag and leave
+// `in_file` positioned at the first ciphertext byte. On success `*ct_len` is
+// the number of ciphertext bytes to decrypt in the second pass.
+static int authenticate_ciphertext (
+    FILE* in_file,
+    const char* path,
+    const byte mac_key[MAC_BYTESIZE],
+    const byte nonce[BLOCK_BYTESIZE],
+    size_t* ct_len
+) {
+    int res = 0;
+    blake2b_state mac;
+    byte block[BLOCK_BYTESIZE] = {};
+    byte tag[MAC_BYTESIZE] = {};
+    byte expected_tag[MAC_BYTESIZE] = {};
+
+    long file_size;
+    if (fseek(in_file, 0, SEEK_END) != 0 || (file_size = ftell(in_file)) < 0) {
+        copy_errbuf(errmsg, path);
+        copy_errbuf(erraux, strerror(errno));
+        res = ENC_READ_FAILURE;
+        goto cleanup;
+    }
+    if (file_size < BLOCK_BYTESIZE + MAC_BYTESIZE) {
+        copy_errbuf(errmsg, path);
+        res = ENC_AUTH_FAILURE;
+        goto cleanup;
+    }
+    *ct_len = (size_t)file_size - BLOCK_BYTESIZE - MAC_BYTESIZE;
+
+    if (fseek(in_file, BLOCK_BYTESIZE, SEEK_SET) != 0) {
+        copy_errbuf(errmsg, path);
+        copy_errbuf(erraux, strerror(errno));
+        res = ENC_READ_FAILURE;
+        goto cleanup;
+    }
+
+    res = init_mac(&mac, mac_key, nonce);
+    if (res != 0) { goto cleanup; }
+
+    size_t remaining = *ct_len;
+    while (remaining > 0) {
+        size_t want = (remaining < BLOCK_BYTESIZE) ? remaining : BLOCK_BYTESIZE;
+        if (fread(block, 1, want, in_file) != want) {
+            copy_errbuf(errmsg, path);
+            copy_errbuf(erraux, strerror(errno));
+            res = ENC_READ_FAILURE;
+            goto cleanup;
+        }
+        if (blake2b_update(&mac, block, want) != 0) {
+            res = BLAKE2_FAILURE;
+            goto cleanup;
+        }
+        remaining -= want;
+    }
+
+    if (fread(tag, 1, MAC_BYTESIZE, in_file) != MAC_BYTESIZE ||
+        blake2b_final(&mac, expected_tag, MAC_BYTESIZE) != 0) {
+        copy_errbuf(errmsg, path);
+        res = ENC_AUTH_FAILURE;
+        goto cleanup;
+    }
+    if (!tag_equal(tag, expected_tag)) {
+        copy_errbuf(errmsg, path);
+        res = ENC_TAG_MISMATCH;
+        goto cleanup;
+    }
+
+    if (fseek(in_file, BLOCK_BYTESIZE, SEEK_SET) != 0) {
+        copy_errbuf(errmsg, path);
+        copy_errbuf(erraux, strerror(errno));
+        res = ENC_READ_FAILURE;
+    }
+
+cleanup:
+    secure_zero_memory(&mac, sizeof mac);
+    secure_zero_memory(block, sizeof block);
+    secure_zero_memory(tag, sizeof tag);
+    secure_zero_memory(expected_tag, sizeof expected_tag);
+    return res;
 }
 
 static bool same_file (FILE* f, const char* path) {
@@ -282,7 +364,6 @@ int encrypt_file(
     byte in_block[BLOCK_BYTESIZE] = {};
     byte out_block[BLOCK_BYTESIZE] = {};
     byte tag[MAC_BYTESIZE] = {};
-    byte expected_tag[MAC_BYTESIZE] = {};
     blake2b_state mac;
     uint64_t counter = 0;
     size_t ct_len = 0;
@@ -329,65 +410,9 @@ int encrypt_file(
     memcpy(prf_input, nonce, BLOCK_BYTESIZE);
 
     if (decipher) {
-        // Pass 1: authenticate nonce || ciphertext || tag before creating out_file.
-        long file_size;
-        if (fseek(in_file, 0, SEEK_END) != 0 || (file_size = ftell(in_file)) < 0) {
-            copy_errbuf(errmsg, in_path);
-            copy_errbuf(erraux, strerror(errno));
-            res = ENC_READ_FAILURE;
-            goto cleanup;
-        }
-        if (file_size < BLOCK_BYTESIZE + MAC_BYTESIZE) {
-            copy_errbuf(errmsg, in_path);
-            res = ENC_AUTH_FAILURE;
-            goto cleanup;
-        }
-        ct_len = (size_t)file_size - BLOCK_BYTESIZE - MAC_BYTESIZE;
-
-        if (fseek(in_file, BLOCK_BYTESIZE, SEEK_SET) != 0) {
-            copy_errbuf(errmsg, in_path);
-            copy_errbuf(erraux, strerror(errno));
-            res = ENC_READ_FAILURE;
-            goto cleanup;
-        }
-
-        res = init_mac(&mac, mac_key, nonce);
+        // Pass 1: authenticate before creating out_file.
+        res = authenticate_ciphertext(in_file, in_path, mac_key, nonce, &ct_len);
         if (res != 0) { goto cleanup; }
-
-        size_t remaining = ct_len;
-        while (remaining > 0) {
-            size_t want = (remaining < BLOCK_BYTESIZE) ? remaining : BLOCK_BYTESIZE;
-            if (fread(in_block, 1, want, in_file) != want) {
-                copy_errbuf(errmsg, in_path);
-                copy_errbuf(erraux, strerror(errno));
-                res = ENC_READ_FAILURE;
-                goto cleanup;
-            }
-            if (blake2b_update(&mac, in_block, want) != 0) {
-                res = BLAKE2_FAILURE;
-                goto cleanup;
-            }
-            remaining -= want;
-        }
-
-        if (fread(tag, 1, MAC_BYTESIZE, in_file) != MAC_BYTESIZE ||
-            blake2b_final(&mac, expected_tag, MAC_BYTESIZE) != 0) {
-            copy_errbuf(errmsg, in_path);
-            res = ENC_AUTH_FAILURE;
-            goto cleanup;
-        }
-        if (!tag_equal(tag, expected_tag)) {
-            copy_errbuf(errmsg, in_path);
-            res = ENC_AUTH_FAILURE;
-            goto cleanup;
-        }
-
-        if (fseek(in_file, BLOCK_BYTESIZE, SEEK_SET) != 0) {
-            copy_errbuf(errmsg, in_path);
-            copy_errbuf(erraux, strerror(errno));
-            res = ENC_READ_FAILURE;
-            goto cleanup;
-        }
     }
 
     if (!strcmp(out_path, "stdout")) {
@@ -495,7 +520,6 @@ cleanup:
     secure_zero_memory(in_block, sizeof in_block);
     secure_zero_memory(out_block, sizeof out_block);
     secure_zero_memory(tag, sizeof tag);
-    secure_zero_memory(expected_tag, sizeof expected_tag);
     secure_zero_memory(&mac, sizeof mac);
     if (in_file != NULL) { fclose(in_file); }
     if (out_file != NULL && out_file != stdout) { fclose(out_file); }
