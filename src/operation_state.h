@@ -52,7 +52,7 @@ void restore_state ();
 
 extern char args[MAX_POS_ARG_LEN][MAX_ARG_LEN+1];
 // extern num_t num_args;
-extern const num_t arg_count[20];
+extern const num_t arg_count[18];
 
 extern char output_buffer[OUTPUT_MAX_LEN];
 

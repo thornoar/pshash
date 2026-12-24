@@ -206,7 +206,7 @@ int encrypt_file(
             out_block[i] = out_block[i] ^ in_block[i];
         }
 
-        if (fwrite(out_block, 1, BLOCK_BYTESIZE, out_file) != n) {
+        if (fwrite(out_block, 1, n, out_file) != n) {
             copy_errbuf(errmsg, out_path);
             return ENC_WRITE_FAILURE;
         }

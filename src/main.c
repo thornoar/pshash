@@ -1,3 +1,4 @@
+#include <BLAKE2/blake2.h>
 #include <integer/mini-gmp.h>
 #include <operation_state.h>
 #include <selection.h>
@@ -259,6 +260,13 @@ int execute () {
         mpz_new(k); check_clear(read_secret_key(k, args[2], range), k, range);
         check_clear(encrypt_file(args[1], args[0], k, mode == DECRYPT), k, range);
     } else if (mode == BLAKE2_HASH) {
+        byte hash[DIGEST_BYTESIZE];
+        check(blake2b(hash, DIGEST_BYTESIZE, args[0], strlen(args[0]), NULL, 0));
+        for (num_t i = 0; i < DIGEST_BYTESIZE; i++) {
+            sprintf(output_buffer + 2*i, "%02x", hash[i]);
+        }
+        output_buffer[2*DIGEST_BYTESIZE] = '\0';
+        check(output(output_buffer));
     }
 
     return 0;

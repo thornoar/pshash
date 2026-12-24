@@ -6,7 +6,7 @@
 
 char args[MAX_POS_ARG_LEN][MAX_ARG_LEN+1] = {};
 num_t num_args = 0;
-const num_t arg_count[20] =
+const num_t arg_count[18] =
     {2, 2, 0, 0, 0, 0, 1, 0, 1, 1, 1, 3, 3, 1, 1, 2, 2, 1};
 
 char output_buffer[OUTPUT_MAX_LEN];
