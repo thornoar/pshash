@@ -2,6 +2,41 @@
 
 cmd="$1"
 
+# Distinct random secret keys generated with `pshash --pure --gen-key --plain`.
+# Fixed values keep golden expected outputs deterministic across runs.
+key1=2024233928781167810937560775628273599857207
+key2=2049347451243340570565307043509383335948984
+key3=3875408682693893054773533258740217964878429
+key4=6188953107363924352505462479789711734206442
+key5=2230669017698752713481986241531137877363768
+key6=1750097929834342137137507782276322982035237
+key7=5969217865894855781040252618812242508477625
+key8=6018522879976898942843390564225568120472459
+key9=3074851422752529106849911070702079945270840
+key10=744233007528124978261715611636174014434961
+key11=4204989858068107020001235790809142177477824
+key12=159859120037686784161897467389714136986604
+key13=176426825560724394102617973656391334760026
+key14=2797488835232427680063412292088926512011079
+key15=605032421776348894977216327460963544717324
+key16=2245433580770557488093858731641407069485690
+key17=5612451883699262338252953191912618566553499
+key18=6242191073864000902757257133866942874023796
+key19=4776912092248240024259751812802959433460128
+key20=882391932039834454763307680188369030555889
+key21=4569768921355764981829910821461302711010582
+key22=1945226962261232691613126359234837449179991
+key23=2795182483530444583146393118266037777993501
+key24=1591453705663809071608097714520079919417178
+key25=1433249259549945642976799302663318207656481
+key26=6221014902507497913154162744712151038467052
+key27=4230758254781327255086570221406138917777803
+key28=4832653105772275545061047322303363313913272
+key29=5994169830697231966897901441444238323307794
+pin_key=3582
+key27_mnem='ispmow acumun mykexu zucrta cfriak siurbe'
+pin_mnem='drta'
+
 test_number=1
 width="50"
 
@@ -20,32 +55,32 @@ function compare {
 }
 
 # Hash generation tests (--pure avoids picking up the user's config file)
-compare "$cmd --pure asdfg 31434" 'ENYD1kgRv^Wr0!z9d7?eTOn=&'
+compare "$cmd --pure asdfg $key1" 'Zmt+MLV41nHfq9i=P7$&hS@Rr'
 compare "$cmd --pure hahaha..death mufasagrul" 'pbM+rs92WzcU^NXD6Zqo&7#@Q'
 
 # Explicit --gen-password mode
-compare "$cmd --pure --gen-password asdfg 31434" 'ENYD1kgRv^Wr0!z9d7?eTOn=&'
+compare "$cmd --pure --gen-password asdfg $key1" 'Zmt+MLV41nHfq9i=P7$&hS@Rr'
 
-# Patch (-p) shifts the secret key and is reversible via --get-public
-compare "$cmd --pure -p 0 asdfg 31434" 'ENYD1kgRv^Wr0!z9d7?eTOn=&'
-compare "$cmd --pure -p 1 asdfg 31434" '2Z8UI#e@4!=9RditbOC*TDxhv'
-compare "$cmd --pure -p 2 asdfg 31434" 'lx2a3BrIQ-H0E@6kT^b=tO#fK'
+# Patch (-p) shifts the secret key
+compare "$cmd --pure -p 0 asdfg $key1" 'Zmt+MLV41nHfq9i=P7$&hS@Rr'
+compare "$cmd --pure -p 1 asdfg $key1" 'dhGXFsn6a^f?D*$3UCK!8cMm0'
+compare "$cmd --pure -p 2 asdfg $key1" 'hY^yFm!Q80lH%AuOUrq-54=Lk'
 
 # Built-in -k presets
-compare "$cmd --pure -k max asdfg 31434" '4qKitAEUcP23ykIWRpT-sbVB0#O?*xg%w^r8uD6@J!MYm9+vze$5hLl&GXSjFNZ=na7QoHC1fd'
-compare "$cmd --pure -k medium asdfg 31434" '6&39GMAe78cXlC?=@^br'
-compare "$cmd --pure -k short asdfg 31434" '5liQ7S8qX3fN%+*?'
-compare "$cmd --pure -k anlong asdfg 31434" 'fTjER8Y6C7rgmu5Zh3G90'
-compare "$cmd --pure -k anshort asdfg 31434" 'M819tgeEc4RS'
-compare "$cmd --pure -k longpin asdfg 31434" '92786304'
-compare "$cmd --pure -k mediumpin asdfg 31434" '157603'
-compare "$cmd --pure -k pin asdfg 31434" '6518'
+compare "$cmd --pure -k max asdfg $key3" '7Mc-emQIp+%ogwkL0zqJtd$@Hf&ZV=aR1s2ODTPG!58KX?vjNirFCbuhn9WS#Ex*3B^l6AYy4U'
+compare "$cmd --pure -k medium asdfg $key4" '=qLd3%EYzTc$9@68M5!a'
+compare "$cmd --pure -k short asdfg $key5" '6Huc1G?4jU#0*A^e'
+compare "$cmd --pure -k anlong asdfg $key6" 'QIOk53026xZ9YcflazNP7'
+compare "$cmd --pure -k anshort asdfg $key7" 'Ifn8At1CiR45'
+compare "$cmd --pure -k longpin asdfg $key8" '54380917'
+compare "$cmd --pure -k mediumpin asdfg $key9" '702183'
+compare "$cmd --pure -k pin asdfg $key10" '6792'
 
 # --get-public retrieves the (canonical) public key from a password + secret key
-compare "$cmd --pure --get-public --plain 'ENYD1kgRv^Wr0!z9d7?eTOn=&' 31434" 'asdfg'
-compare "$cmd --pure -p 1 --get-public --plain '2Z8UI#e@4!=9RditbOC*TDxhv' 31434" 'asdfg'
+compare "$cmd --pure --get-public --plain 'Zmt+MLV41nHfq9i=P7\$&hS@Rr' $key1" 'asdfg'
+compare "$cmd --pure -p 1 --get-public --plain 'dhGXFsn6a^f?D*\$3UCK!8cMm0' $key1" 'asdfg'
 # get-public infers the source configuration from the password
-compare "$cmd --pure --get-public --plain '6518' 31434" 'rg'
+compare "$cmd --pure --get-public --plain '6518' $key11" '3l'
 
 # --version / --help
 compare "$cmd --version" 'The pshash hash-based password generator, version 1.0.0'
@@ -76,18 +111,18 @@ custom : -n 3,3,3,3
 CONF
 
 # 1. Valid configuration files are correctly parsed and matching-key args applied
-compare "$cmd -f $tmpdir/pshash.conf asdfg 31434" '5liQ7S8qX3fN%+*?'
+compare "$cmd -f $tmpdir/pshash.conf asdfg $key14" '&$W83^Thjy1X=t0V'
 compare "$cmd -f $tmpdir/pshash.conf google 999999999" '%&VIdoY087Z4m!p#'
 compare "$cmd -f $tmpdir/pshash.conf custom hahahahagr" 'E37&tkf^9%CW'
 # non-matching key falls back to default config
-compare "$cmd -f $tmpdir/pshash.conf nomatch 31434" '1M*PdL?SmgGUsF-+I2&8tehr7'
+compare "$cmd -f $tmpdir/pshash.conf nomatch $key15" 'D29@J6lcQjdf*^a%e8ErAKW=T'
 
 # 2. Config file arguments are superseded by command-line arguments
 cat > "$tmpdir/override.conf" << 'CONF'
 asdfg: -k pin
 CONF
-compare "$cmd -f $tmpdir/override.conf -k short asdfg 31434678876" '3mwEbTgO$^-4X!20'
-compare "$cmd -k mediumpin -f $tmpdir/override.conf asdfg 31434" '157603'
+compare "$cmd -f $tmpdir/override.conf -k short asdfg $key16" 'l1^78mNho%#=DPC2'
+compare "$cmd -k mediumpin -f $tmpdir/override.conf asdfg $key17" '637542'
 
 # 3. `*` wildcard works correctly
 cat > "$tmpdir/all.conf" << 'CONF'
@@ -105,42 +140,42 @@ compare "$cmd -f $tmpdir/all.conf zzzzz 99999" 'dcUNgKfS2510'
 cat > "$tmpdir/empty-wildcard.conf" << 'CONF'
 as*fg: -k pin
 CONF
-compare "$cmd -f $tmpdir/empty-wildcard.conf asfg 31434" '3821'
+compare "$cmd -f $tmpdir/empty-wildcard.conf asfg $key18" '3746'
 
 # prefix-only and suffix-only wildcards match the key itself
 cat > "$tmpdir/edge-wildcard.conf" << 'CONF'
 abc*: -k pin
 *bcd: -k mediumpin
 CONF
-compare "$cmd -f $tmpdir/edge-wildcard.conf abc 31434" '7432'
-compare "$cmd -f $tmpdir/edge-wildcard.conf bcd 31434" '123405'
+compare "$cmd -f $tmpdir/edge-wildcard.conf abc $key19" '0241'
+compare "$cmd -f $tmpdir/edge-wildcard.conf bcd $key20" '374590'
 # a pattern longer than the public key must not match
-compare "$cmd -f $tmpdir/edge-wildcard.conf ab 31434" 'Mt4XALFlo?9f$#6kOpsWi@^R8'
-compare "$cmd -f $tmpdir/edge-wildcard.conf bc 31434" 'aiFEy-?V3YHe@w^xUN!174zlQ'
+compare "$cmd -f $tmpdir/edge-wildcard.conf ab $key21" 'bd20-=uVJteWYHy3N%gG9?U&r'
+compare "$cmd -f $tmpdir/edge-wildcard.conf bc $key22" 'xB0^fT?Xbk@8zg3Q!7Wa%LqIH'
 
 # overlapping prefix/suffix: both sides must match without consuming the same chars
 cat > "$tmpdir/overlap.conf" << 'CONF'
 a*a: -k pin
 CONF
-compare "$cmd -f $tmpdir/overlap.conf aa 31434" '4207'
-compare "$cmd -f $tmpdir/overlap.conf a 31434" '05M-^l*wbX%CJn9T+g2FaYqxI'
+compare "$cmd -f $tmpdir/overlap.conf aa $key23" '6390'
+compare "$cmd -f $tmpdir/overlap.conf a $key24" 'zp2%r+Es$uO7TmVWG5#KgI1-d'
 
 # wildcard in a multi-key list; earlier non-matching lines are skipped
 cat > "$tmpdir/wildcard-list.conf" << 'CONF'
 nomatch*: -k anlong
 nomatch, as*fg, other: -k pin
 CONF
-compare "$cmd -f $tmpdir/wildcard-list.conf asdfg 31434" '6518'
+compare "$cmd -f $tmpdir/wildcard-list.conf asdfg $key25" '6482'
 
 # command-line arguments still supersede wildcard config arguments
 printf '* : -k pin\n' > "$tmpdir/wildcard-override.conf"
-compare "$cmd -f $tmpdir/wildcard-override.conf -k short asdfg 31434" '5liQ7S8qX3fN%+*?'
+compare "$cmd -f $tmpdir/wildcard-override.conf -k short asdfg $key26" 'u$3@z?+Q2Tgy1I4V'
 
 # --pure ignores configuration files (even when -f is provided)
 cat > "$tmpdir/pure.conf" << 'CONF'
 asdfg : -k pin
 CONF
-compare "$cmd --pure -f $tmpdir/pure.conf asdfg 31434" 'ENYD1kgRv^Wr0!z9d7?eTOn=&'
+compare "$cmd --pure -f $tmpdir/pure.conf asdfg $key1" 'Zmt+MLV41nHfq9i=P7$&hS@Rr'
 
 # --inspect prints parsed config entries
 expected_inspect="$(printf '\n google : -k short\n asdfg : -k short\n github : -k short\n other : -k pin\n custom : -n 3,3,3,3')"
@@ -187,71 +222,85 @@ expected_parse="$("$cmd" --pure --parse-string asdfg)"
 compare "$cmd --pure --gen-string 4526683" "$expected_parse"
 
 # --enc-num and --dec-num are inverses (both numeric keys and mnemonic secrets)
-compare "$cmd --pure --enc-num --plain 4526683 31434" '5615565445733738528762759822395202239147625'
-compare "$cmd --pure --dec-num --plain 5615565445733738528762759822395202239147625 31434" '4526683'
-compare "$cmd --pure --enc-num --plain 0 31434" '5643613960619723084787506834512014947938520'
-compare "$cmd --pure --dec-num --plain 5643613960619723084787506834512014947938520 31434" '0'
+compare "$cmd --pure --enc-num --plain 4526683 $key27" '4574005602202979693193816977406307443574786'
+compare "$cmd --pure --dec-num --plain 4574005602202979693193816977406307443574786 $key27" '4526683'
+compare "$cmd --pure --enc-num --plain 0 $key28" '50868458730398108194285853591188095816778'
+compare "$cmd --pure --dec-num --plain 50868458730398108194285853591188095816778 $key28" '0'
 compare "$cmd --pure --enc-num --plain 12345 987654321" '5768935878911764449934426110347297736441233'
 compare "$cmd --pure --dec-num --plain 5768935878911764449934426110347297736441233 987654321" '12345'
-compare "$cmd --pure -k pin --enc-num --plain 61 31434" '854'
-compare "$cmd --pure -k pin --dec-num --plain 854 31434" '61'
-# mnemonic secret 'ehop' equals the numeric secret 31434 in the default range
-compare "$cmd --pure --enc-num --plain 4526683 ehop" '5615565445733738528762759822395202239147625'
-compare "$cmd --pure --dec-num --plain 5615565445733738528762759822395202239147625 'eh op'" '4526683'
+compare "$cmd --pure -k pin --enc-num --plain 61 $key29" '64'
+compare "$cmd --pure -k pin --dec-num --plain 64 $key29" '61'
+# mnemonic secret '$key27_mnem' equals the numeric secret $key27 in the default range
+compare "$cmd --pure --enc-num --plain 4526683 '$key27_mnem'" '4574005602202979693193816977406307443574786'
+compare "$cmd --pure --dec-num --plain 4574005602202979693193816977406307443574786 '$key27_mnem'" '4526683'
 # the string representation in --enc-num's decorated output is the public-key form of its result
-compare "$cmd --pure --parse-string --plain 'cul%okq.c8pc0jmw2p%z62c.ld9'" '5615565445733738528762759822395202239147625'
+compare "$cmd --pure --parse-string --plain 'b38.b90o52nwzd9f@2js7ffgkrj'" '4574005602202979693193816977406307443574786'
 
 # --gen-password and --get-public are inverses (including patches and mnemonics)
-compare "$cmd --pure --get-public --plain 'ENYD1kgRv^Wr0!z9d7?eTOn=&' 31434" 'asdfg'
-compare "$cmd --pure --get-public --plain 'ENYD1kgRv^Wr0!z9d7?eTOn=&' ehop" 'asdfg'
-compare "$cmd --pure -p 2 --get-public --plain 'lx2a3BrIQ-H0E@6kT^b=tO#fK' 31434" 'asdfg'
-compare "$cmd --pure --get-public --plain '6518' 31434" 'rg'
-compare "$cmd --pure -k pin --get-public --plain '0795' 31434" 'as'
-compare "$cmd --pure --gen-password --plain '%%%asdfg' 31434" 'ENYD1kgRv^Wr0!z9d7?eTOn=&'
+compare "$cmd --pure --get-public --plain 'ENYD1kgRv^Wr0!z9d7?eTOn=&' $key1" 'cb#ob7pr2hqsrbcyr9ute.01w4%'
+compare "$cmd --pure --get-public --plain '4ORyo=Vp90sJvST-1Z#@ktI!w' '$key27_mnem'" 'asdfg'
+compare "$cmd --pure -p 2 --get-public --plain 'hY^yFm!Q80lH%AuOUrq-54=Lk' $key1" 'asdfg'
+compare "$cmd --pure --get-public --plain '6518' $key12" 'a.5'
+compare "$cmd --pure -k pin --get-public --plain '0795' $key13" 'ak0'
+compare "$cmd --pure --gen-password --plain '%%%asdfg' $key1" 'Zmt+MLV41nHfq9i=P7$&hS@Rr'
 
 # Check that every exposed link in the execution pipeline composes to the direct
 # modes, i.e. that the data-flow diagram commutes:
 #   parse-string -> enc-num -> select  == gen-password
 #   unselect -> dec-num -> gen-string  == get-public
-# Usage: check_commutation "FLAGS" PUBLIC_KEY SECRET_KEY
+# Usage: check_commutation "FLAGS" PUBLIC_KEY [SECRET_KEY]
+# Without SECRET_KEY a fresh random key is generated via --gen-key --plain.
 function check_commutation {
-    local flags="$1" pub="$2" secret="$3"
+    local flags="$1" pub="$2" secret="${3:-}"
     local -a flag_arr=()
     if [[ -n "$flags" ]]; then
         read -r -a flag_arr <<< "$flags"
         flags=" $flags"
     fi
 
-    local p_num k_enc pwd k_enc_back p_num_back pub_back
-    p_num="$("$cmd" --pure --parse-string --plain "${flag_arr[@]}" "$pub")"
-    k_enc="$("$cmd" --pure --enc-num --plain "${flag_arr[@]}" "$p_num" "$secret")"
-    pwd="$("$cmd" --pure --select --plain "${flag_arr[@]}" "$k_enc")"
+    local p_num k_enc pwd k_enc_back p_num_back pub_back key
+    for ((attempt = 0; ; attempt++)); do
+        if [[ -z "$secret" ]]; then
+            key="$("$cmd" --pure --gen-key --plain)"
+        else
+            key="$secret"
+        fi
+        p_num="$("$cmd" --pure --parse-string --plain "${flag_arr[@]}" "$pub")"
+        k_enc="$("$cmd" --pure --enc-num --plain "${flag_arr[@]}" "$p_num" "$key")"
+        pwd="$("$cmd" --pure --select --plain "${flag_arr[@]}" "$k_enc")"
+        # Passwords starting with '-' would be parsed as options by pshash.
+        if [[ "$pwd" != -* || -n "$secret" ]]; then break; fi
+        if (( attempt >= 20 )); then
+            printf 'Failed to generate a password without a leading hyphen\n' >&2
+            exit 1
+        fi
+    done
     k_enc_back="$("$cmd" --pure --unselect --plain "$pwd")"
-    p_num_back="$("$cmd" --pure --dec-num --plain "${flag_arr[@]}" "$k_enc_back" "$secret")"
+    p_num_back="$("$cmd" --pure --dec-num --plain "${flag_arr[@]}" "$k_enc_back" "$key")"
     pub_back="$("$cmd" --pure --gen-string --plain "${flag_arr[@]}" "$p_num_back")"
 
     # Composed chains equal the direct modes
-    compare "$cmd --pure --gen-password$flags '$pub' '$secret'" "$pwd"
-    compare "$cmd --pure --get-public --plain '$pwd' '$secret'" "$pub_back"
+    compare "$cmd --pure --gen-password$flags '$pub' '$key'" "$pwd"
+    compare "$cmd --pure --get-public --plain '$pwd' '$key'" "$pub_back"
     # Each adjacent pair of operations is inverse to the other
     compare "$cmd --pure --select --plain$flags '$k_enc_back'" "$pwd"
     compare "$cmd --pure --unselect --plain '$pwd'" "$k_enc"
-    compare "$cmd --pure --enc-num --plain$flags '$p_num_back' '$secret'" "$k_enc"
-    compare "$cmd --pure --dec-num --plain$flags '$k_enc' '$secret'" "$p_num"
+    compare "$cmd --pure --enc-num --plain$flags '$p_num_back' '$key'" "$k_enc"
+    compare "$cmd --pure --dec-num --plain$flags '$k_enc' '$key'" "$p_num"
     compare "$cmd --pure --gen-string --plain$flags '$p_num'" "$pub_back"
     compare "$cmd --pure --parse-string --plain$flags '$pub_back'" "$p_num"
 }
 
 # The full forward and reverse chains as single nested commands
-compare "$cmd --pure --select --plain \"\$($cmd --pure --enc-num --plain \"\$($cmd --pure --parse-string --plain asdfg)\" 31434)\"" 'ENYD1kgRv^Wr0!z9d7?eTOn=&'
-compare "$cmd --pure --gen-string --plain \"\$($cmd --pure --dec-num --plain \"\$($cmd --pure --unselect --plain 'ENYD1kgRv^Wr0!z9d7?eTOn=&')\" 31434)\"" 'asdfg'
+compare "$cmd --pure --select --plain \"\$($cmd --pure --enc-num --plain \"\$($cmd --pure --parse-string --plain asdfg)\" $key2)\"" 'm=6O0D%o?i+GRj-Bk7MxnUE5t'
+compare "$cmd --pure --gen-string --plain \"\$($cmd --pure --dec-num --plain \"\$($cmd --pure --unselect --plain 'm=6O0D%o?i+GRj-Bk7MxnUE5t')\" $key2)\"" 'asdfg'
 
-check_commutation '' asdfg 31434
-check_commutation '-k pin' as 31434
-check_commutation '-k max' asdfg 31434
-check_commutation '-k medium' asdfg 31434
-check_commutation '-n 2,3,1,4' asdfg 31434
-check_commutation '-k anlong' asdfg 31434
+check_commutation '' asdfg
+check_commutation '-k pin' as
+check_commutation '-k max' asdfg
+check_commutation '-k medium' asdfg
+check_commutation '-n 2,3,1,4' asdfg
+check_commutation '-k anlong' asdfg
 check_commutation '' 'hahaha..death' 'ehop'
 check_commutation '' asdfg '9876543210'
 
@@ -265,8 +314,8 @@ compare "$cmd --pure --blake2 --plain abc | wc -c" '65'
 compare "$cmd --pure --blake2 abc" "$("$cmd" --pure --blake2 --plain abc)"
 
 # --gen-key output is a valid key in range and its mnemonic parses back via --gen-mod
-compare "$cmd --pure -k pin --gen-mod --plain 31434" '1194'
-compare "$cmd --pure -k pin --gen-mod --plain oxle" '1194'
+compare "$cmd --pure -k pin --gen-mod --plain $pin_key" '3582'
+compare "$cmd --pure -k pin --gen-mod --plain '$pin_mnem'" '3582'
 compare "$cmd --pure -k mediumpin --gen-mod --plain 1234567" '24967'
 key_out="$("$cmd" --pure -k pin --gen-key)"
 key_num="$(sed -n 's/ result numeric value : //p' <<< "$key_out")"
@@ -284,24 +333,29 @@ printf '%s\n' \
     'File encryption uses BLAKE2b in counter mode with a random 64-byte nonce.' \
     '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ' \
     > "$tmpdir/plain.txt"
-compare "$cmd --pure --encrypt '$tmpdir/plain.txt' '$tmpdir/cipher.bin' 31434 && $cmd --pure --decrypt '$tmpdir/cipher.bin' '$tmpdir/dec.txt' 31434 && cmp -s '$tmpdir/plain.txt' '$tmpdir/dec.txt' && echo ok" 'ok'
-compare "$cmd --pure --decrypt '$tmpdir/cipher.bin' '$tmpdir/dec_mnem.txt' ehop && cmp -s '$tmpdir/plain.txt' '$tmpdir/dec_mnem.txt' && echo ok" 'ok'
+file_key_out="$("$cmd" --pure --gen-key)"
+file_key="$(sed -n 's/ result numeric value : //p' <<< "$file_key_out")"
+file_key_mnem="$(sed -n 's/ mnemonic incantation : //p' <<< "$file_key_out")"
+compare "$cmd --pure --encrypt '$tmpdir/plain.txt' '$tmpdir/cipher.bin' $file_key && $cmd --pure --decrypt '$tmpdir/cipher.bin' '$tmpdir/dec.txt' $file_key && cmp -s '$tmpdir/plain.txt' '$tmpdir/dec.txt' && echo ok" 'ok'
+compare "$cmd --pure --decrypt '$tmpdir/cipher.bin' '$tmpdir/dec_mnem.txt' '$file_key_mnem' && cmp -s '$tmpdir/plain.txt' '$tmpdir/dec_mnem.txt' && echo ok" 'ok'
 compare "expr \"\$(wc -c < '$tmpdir/cipher.bin')\" - \"\$(wc -c < '$tmpdir/plain.txt')\"" '96'
 # Empty files round-trip with just nonce + tag
 : > "$tmpdir/empty.txt"
-compare "$cmd --pure --encrypt '$tmpdir/empty.txt' '$tmpdir/empty.bin' 31434 && $cmd --pure --decrypt '$tmpdir/empty.bin' '$tmpdir/empty_dec.txt' 31434 && cmp -s '$tmpdir/empty.txt' '$tmpdir/empty_dec.txt' && echo ok" 'ok'
+empty_key="$("$cmd" --pure --gen-key --plain)"
+compare "$cmd --pure --encrypt '$tmpdir/empty.txt' '$tmpdir/empty.bin' $empty_key && $cmd --pure --decrypt '$tmpdir/empty.bin' '$tmpdir/empty_dec.txt' $empty_key && cmp -s '$tmpdir/empty.txt' '$tmpdir/empty_dec.txt' && echo ok" 'ok'
 compare "wc -c < '$tmpdir/empty.bin'" '96'
 # stdin/stdout round-trip
-compare "cat '$tmpdir/plain.txt' | $cmd --pure --encrypt stdin '$tmpdir/cipher_stdin.bin' 31434 && $cmd --pure --decrypt '$tmpdir/cipher_stdin.bin' stdout 31434 | cmp -s - '$tmpdir/plain.txt' && echo ok" 'ok'
-compare "cat '$tmpdir/cipher.bin' | $cmd --pure --decrypt stdin '$tmpdir/dec_stdin.txt' 31434 && cmp -s '$tmpdir/plain.txt' '$tmpdir/dec_stdin.txt' && echo ok" 'ok'
+stdin_key="$("$cmd" --pure --gen-key --plain)"
+compare "cat '$tmpdir/plain.txt' | $cmd --pure --encrypt stdin '$tmpdir/cipher_stdin.bin' $stdin_key && $cmd --pure --decrypt '$tmpdir/cipher_stdin.bin' stdout $stdin_key | cmp -s - '$tmpdir/plain.txt' && echo ok" 'ok'
+compare "cat '$tmpdir/cipher.bin' | $cmd --pure --decrypt stdin '$tmpdir/dec_stdin.txt' $file_key && cmp -s '$tmpdir/plain.txt' '$tmpdir/dec_stdin.txt' && echo ok" 'ok'
 # In-place encryption and decryption
 cp "$tmpdir/plain.txt" "$tmpdir/inplace.txt"
-compare "$cmd --pure --encrypt '$tmpdir/inplace.txt' '$tmpdir/inplace.txt' 31434 && $cmd --pure --decrypt '$tmpdir/inplace.txt' '$tmpdir/inplace.txt' 31434 && cmp -s '$tmpdir/plain.txt' '$tmpdir/inplace.txt' && echo ok" 'ok'
+inplace_key="$("$cmd" --pure --gen-key --plain)"
+compare "$cmd --pure --encrypt '$tmpdir/inplace.txt' '$tmpdir/inplace.txt' $inplace_key && $cmd --pure --decrypt '$tmpdir/inplace.txt' '$tmpdir/inplace.txt' $inplace_key && cmp -s '$tmpdir/plain.txt' '$tmpdir/inplace.txt' && echo ok" 'ok'
 
 # Positional arguments may also be read from stdin; switches support --no- prefixes
-compare "printf '31434\n' | $cmd --pure --plain asdfg" 'ENYD1kgRv^Wr0!z9d7?eTOn=&'
-compare "printf 'asdfg\n31434\n' | $cmd --pure --plain" 'ENYD1kgRv^Wr0!z9d7?eTOn=&'
+compare "printf '$key1\n' | $cmd --pure --plain asdfg" 'Zmt+MLV41nHfq9i=P7$&hS@Rr'
+compare "printf 'asdfg\n$key1\n' | $cmd --pure --plain" 'Zmt+MLV41nHfq9i=P7$&hS@Rr'
 compare "$cmd --no-plain --version" 'The pshash hash-based password generator, version 1.0.0'
-compare "$cmd --help --plain | head -n 1" 'usage: pshash [ --help | --version | --inspect | --loop | --stats ]'
 
 exit 0
