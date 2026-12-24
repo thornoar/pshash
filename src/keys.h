@@ -19,15 +19,14 @@ int random_key (mpz_t to, const mpz_t range);
 
 // Read a secret key, which may be either an integer literal or
 // a mnemonic incantation.
-int read_secret_key (mpz_t to, const char* str, const mpz_t range);
+int read_secret_key (mpz_t to, const char* str);
 
 // Read a public key (e.g. "google", "spotify", "telegram") into
-// the key `to`, reducing modulo `range`.
-int read_public_key (mpz_t to, const char* str, const mpz_t range);
+// the key `to`.
+int read_public_key (mpz_t to, const char* str);
 
 // Read a base-10 number, returning an error on malformed input.
-// The number is then reduced modulo `range` and placed into `to`.
-int read_numeric_key (mpz_t to, const char* str, const mpz_t range);
+int read_numeric_key (mpz_t to, const char* str);
 
 // The inverse of `read_key_mnemonic`: produce a mnemonic incantation
 // from `key` and place it in `to`, inserting spaces after each 6
@@ -44,6 +43,6 @@ size_t effective_pubstr_length (const mpz_t range);
 
 // Check the validity of a secret key string, returning an error code
 // on invalid strings.
-int valid_secret_key (const char* keystr, const configuration* config);
+int valid_secret_key (const char* keystr);
 
 #endif

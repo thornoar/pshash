@@ -136,7 +136,7 @@ int execute () {
         if (config_filepath == NULL) return CONFIG_NOT_FOUND;
         check(print_config_file(config_filepath));
     } else if (mode == ENTER_LOOP) {
-        check(valid_secret_key(args[0], config));
+        check(valid_secret_key(args[0]));
         char secret_buf[MAX_ARG_LEN];
         strcpy(secret_buf, args[0]);
 
@@ -171,7 +171,7 @@ int execute () {
             restore_state();
             check_continue(parse_args(argc, argv, true, &num_args));
             if (mode == ENTER_LOOP) {
-                check_continue(valid_secret_key(args[0], config));
+                check_continue(valid_secret_key(args[0]));
                 strcpy(secret_buf, args[0]);
                 mode = GEN_PASSWORD;
                 save_state();
@@ -195,8 +195,9 @@ int execute () {
         mpz_new(k); check_clear(random_key(k, range), range, k);
         check_clear(print_secret_key(k, range), k, range);
     } else if (mode == GEN_MOD) {
+        mpz_new(k); check_clear(read_secret_key(k, args[0]), k);
         mpz_new(range); key_range(range, config);
-        mpz_new(k); check_clear(read_secret_key(k, args[0], range), range, k);
+        mpz_mod(k, k, range);
         check_clear(print_secret_key(k, range), k, range);
     } else if (mode == SELECT) {
         char buf[MAX_SRC_SIZE];
@@ -241,24 +242,25 @@ int execute () {
             check_clear(output(output_buffer), k);
         }
     } else if (mode == ENCRYPT_NUMBER || mode == DECRYPT_NUMBER) {
+        mpz_new(m); check_clear(read_secret_key(m, args[0]), m);
+        mpz_new(k); check_clear(read_secret_key(k, args[1]), m, k);
         mpz_new(range); key_range(range, config);
-        mpz_new(m); check_clear(read_secret_key(m, args[0], range), range, m);
-        mpz_new(k); check_clear(read_secret_key(k, args[1], range), range, m, k);
-        mpz_new(c); check_clear(encrypt_number(c, range, m, k, (mode == ENCRYPT_NUMBER) ? 0 : 1), range, m, k, c);
+        mpz_mod(m, m, range); mpz_mod(k, k, range);
+        mpz_new(c); check_clear(encrypt_number(c, range, m, k, mode == DECRYPT_NUMBER), range, m, k, c);
         check_clear(print_public_key(c, range, true), range, m, k, c);
     } else if (mode == PARSE_PUBLIC_STRING || mode == GEN_PUBLIC_STRING) {
-        mpz_new(range); key_range(range, config);
         mpz_new(p);
         int errcode =
             (mode == PARSE_PUBLIC_STRING)
-            ? read_public_key(p, args[0], range)
-            : read_numeric_key(p, args[0], range);
-        check_clear(errcode, p, range);
+            ? read_public_key(p, args[0])
+            : read_numeric_key(p, args[0]);
+        check_clear(errcode, p);
+        mpz_new(range); key_range(range, config);
+        mpz_mod(p, p, range);
         check_clear(print_public_key(p, range, mode == PARSE_PUBLIC_STRING), p, range);
     } else if (mode == ENCRYPT || mode == DECRYPT) {
-        mpz_new(range); key_range(range, config);
-        mpz_new(k); check_clear(read_secret_key(k, args[2], range), k, range);
-        check_clear(encrypt_file(args[1], args[0], k, mode == DECRYPT), k, range);
+        mpz_new(k); check_clear(read_secret_key(k, args[2]), k);
+        check_clear(encrypt_file(args[1], args[0], k, mode == DECRYPT), k);
     } else if (mode == BLAKE2_HASH) {
         byte hash[DIGEST_BYTESIZE];
         check(blake2b(hash, DIGEST_BYTESIZE, args[0], strlen(args[0]), NULL, 0));

@@ -45,7 +45,7 @@ const char base42_to_public[128] =
     0,0,0,0,0,0,0,0,0,
 };
 
-static int read_secret_key_mnemonic (mpz_t to, const char* mnemonic, const mpz_t range) {
+static int read_secret_key_mnemonic (mpz_t to, const char* mnemonic) {
     byte buf[BIGNUM_MAX_BYTES];
     const char* m_ptr = mnemonic;
     byte* b_ptr = buf;
@@ -85,27 +85,24 @@ static int read_secret_key_mnemonic (mpz_t to, const char* mnemonic, const mpz_t
     }
 
     mpz_import(to, size, -1, 1, 0, 0, buf);
-    mpz_mod(to, to, range);
 
     return 0;
 }
 
-int read_numeric_key (mpz_t to, const char* str, const mpz_t range) {
+int read_numeric_key (mpz_t to, const char* str) {
     if (mpz_set_str(to, str, 10) != 0) {
         copy_errbuf(errmsg, str);
         return INVALID_NUM;
     }
-    mpz_mod(to, to, range);
     return 0;
 }
 
-int read_secret_key (mpz_t to, const char* str, const mpz_t range) {
+int read_secret_key (mpz_t to, const char* str) {
     if (mpz_set_str(to, str, 10) == 0) {
-        mpz_mod(to, to, range);
         return 0;
     }
 
-    int errcode = read_secret_key_mnemonic(to, str, range);
+    int errcode = read_secret_key_mnemonic(to, str);
     if (errcode == 0) return 0;
 
     return errcode;
@@ -127,7 +124,7 @@ void show_key_mnemonic (char* to, const mpz_t key, bool insert_spaces) {
     *to_ptr = '\0';
 }
 
-int read_public_key (mpz_t to, const char* str, const mpz_t range) {
+int read_public_key (mpz_t to, const char* str) {
     if (*str == '\0') {
         mpz_set_ui(to, 0);
         return 0;
@@ -158,7 +155,6 @@ int read_public_key (mpz_t to, const char* str, const mpz_t range) {
         copy_errbuf(errmsg, str);
         return PUBLIC_MALFORMED;
     }
-    mpz_mod(to, to, range);
 
     return 0;
 }
@@ -203,9 +199,7 @@ int random_key (mpz_t to, const mpz_t range) {
     return 0;
 }
 
-int valid_secret_key (const char* keystr, const configuration* config) {
-    mpz_new(range); key_range(range, config);
-    mpz_new(tmp); check_clear(read_secret_key(tmp, keystr, range), range, tmp);
-    mpz_clears(range, tmp, NULL);
+int valid_secret_key (const char* keystr) {
+    mpz_new(tmp); check_clear(read_secret_key(tmp, keystr), tmp);
     return 0;
 }

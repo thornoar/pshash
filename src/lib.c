@@ -14,8 +14,9 @@ int generate_password (
     const configuration* config
 ) {
     mpz_new(range); key_range(range, config);
-    mpz_new(p); check_clear(read_public_key(p, public_str, range), range, p);
-    mpz_new(k); check_clear(read_secret_key(k, secret_str, range), range, p, k);
+    mpz_new(p); check_clear(read_public_key(p, public_str), range, p);
+    mpz_mod(p, p, range);
+    mpz_new(k); check_clear(read_secret_key(k, secret_str), range, p, k);
     mpz_patch(k, range, patch);
     mpz_new(k_enc); check_clear(encrypt_number(k_enc, range, p, k, 0), range, p, k, k_enc);
     multiselect(to, config, k_enc);
@@ -33,7 +34,7 @@ int retrieve_public_key (
 ) {
     mpz_new(k_enc); check_clear(unmultiselect(k_enc, config, pwd_str), k_enc);
     mpz_new(range); key_range(range, config);
-    mpz_new(k); check_clear(read_secret_key(k, secret_str, range), k_enc, range, k);
+    mpz_new(k); check_clear(read_secret_key(k, secret_str), k_enc, range, k);
     mpz_patch(k, range, patch);
     mpz_new(p); check_clear(encrypt_number(p, range, k_enc, k, 1), k_enc, range, k, p);
     show_public_key(to, p);
@@ -59,10 +60,9 @@ int select_password (
     const char* keystr,
     const configuration* config
 ) {
-    mpz_new(range); key_range(range, config);
-    mpz_new(k); check_clear(read_secret_key(k, keystr, range), k, range);
+    mpz_new(k); check_clear(read_secret_key(k, keystr), k);
     multiselect(to, config, k);
-    mpz_clears(k, range, NULL);
+    mpz_clear(k);
 
     return 0;
 }
