@@ -1,41 +1,41 @@
 #!/usr/bin/env bash
 
 cmd="$1"
+version="1.0.0"
 
 # Distinct random secret keys generated with `pshash --pure --gen-key --plain`.
 # Fixed values keep golden expected outputs deterministic across runs.
 key1=2024233928781167810937560775628273599857207
-key2=2049347451243340570565307043509383335948984
+key2='qaoivaheivsqeysqotseahcoebhyoxilagce'
 key3=3875408682693893054773533258740217964878429
-key4=6188953107363924352505462479789711734206442
+key4='jrpdcsgahimokubocekoybcdkiobayoinahy'
 key5=2230669017698752713481986241531137877363768
-key6=1750097929834342137137507782276322982035237
+key6='ryfmdonacmtalaanguedkykuheyrfudicesi'
 key7=5969217865894855781040252618812242508477625
-key8=6018522879976898942843390564225568120472459
+key8='isjegieraekyazivxubkfrhezovyauivlofa'
 key9=3074851422752529106849911070702079945270840
-key10=744233007528124978261715611636174014434961
+key10='uruzgylieiizvyjixiirsychytopidunisri'
 key11=4204989858068107020001235790809142177477824
-key12=159859120037686784161897467389714136986604
+key12='mgamyiossiokstedlowypuhiibulumaaiqre'
 key13=176426825560724394102617973656391334760026
-key14=2797488835232427680063412292088926512011079
+key14='hyybchurixyokynacdoxeddeoiididsimope'
 key15=605032421776348894977216327460963544717324
-key16=2245433580770557488093858731641407069485690
+key16='opbryuypalgrehhoyaiqnycofapaxaqiozto'
 key17=5612451883699262338252953191912618566553499
-key18=6242191073864000902757257133866942874023796
+key18='joefowtoxiyuioqiofcugetivaozzugaeihy'
 key19=4776912092248240024259751812802959433460128
-key20=882391932039834454763307680188369030555889
+key20='pmhesucohyobesayeysoybxyehwegrmosaca'
 key21=4569768921355764981829910821461302711010582
-key22=1945226962261232691613126359234837449179991
+key22='kijeirdbnaplcieoapazxuafnuagmoosgylo'
 key23=2795182483530444583146393118266037777993501
-key24=1591453705663809071608097714520079919417178
+key24='judeauezoguphiokiiomcmjidaidoiuhwaro'
 key25=1433249259549945642976799302663318207656481
-key26=6221014902507497913154162744712151038467052
+key26='mgkuniepifobakpelewafoosyoaeafkseshy'
 key27=4230758254781327255086570221406138917777803
-key28=4832653105772275545061047322303363313913272
+key28='qabuitalkwmuaiprogerpejamyittycmxasu'
 key29=5994169830697231966897901441444238323307794
-pin_key=3582
+pin_key='drta'
 key27_mnem='ispmow acumun mykexu zucrta cfriak siurbe'
-pin_mnem='drta'
 
 test_number=1
 width="50"
@@ -83,7 +83,7 @@ compare "$cmd --pure -p 1 --get-public --plain 'dhGXFsn6a^f?D*\$3UCK!8cMm0' $key
 compare "$cmd --pure --get-public --plain '6518' $key11" '3l'
 
 # --version / --help
-compare "$cmd --version" 'The pshash hash-based password generator, version 1.0.0'
+compare "$cmd --version" "The pshash hash-based password generator, version $version"
 
 # --stats (plain prints the key space)
 compare "$cmd --pure --stats --plain" '6296585738425733189152569035980800000000000'
@@ -314,8 +314,8 @@ compare "$cmd --pure --blake2 --plain abc | wc -c" '65'
 compare "$cmd --pure --blake2 abc" "$("$cmd" --pure --blake2 --plain abc)"
 
 # --gen-key output is a valid key in range and its mnemonic parses back via --gen-mod
+compare "$cmd --pure -k pin --gen-mod --plain 3582" '3582'
 compare "$cmd --pure -k pin --gen-mod --plain $pin_key" '3582'
-compare "$cmd --pure -k pin --gen-mod --plain '$pin_mnem'" '3582'
 compare "$cmd --pure -k mediumpin --gen-mod --plain 1234567" '24967'
 key_out="$("$cmd" --pure -k pin --gen-key)"
 key_num="$(sed -n 's/ result numeric value : //p' <<< "$key_out")"
@@ -356,6 +356,6 @@ compare "$cmd --pure --encrypt '$tmpdir/inplace.txt' '$tmpdir/inplace.txt' $inpl
 # Positional arguments may also be read from stdin; switches support --no- prefixes
 compare "printf '$key1\n' | $cmd --pure --plain asdfg" 'Zmt+MLV41nHfq9i=P7$&hS@Rr'
 compare "printf 'asdfg\n$key1\n' | $cmd --pure --plain" 'Zmt+MLV41nHfq9i=P7$&hS@Rr'
-compare "$cmd --no-plain --version" 'The pshash hash-based password generator, version 1.0.0'
+compare "$cmd --no-plain --version" "The pshash hash-based password generator, version $version"
 
 exit 0
