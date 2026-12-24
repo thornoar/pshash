@@ -278,6 +278,25 @@ unsel_out="$("$cmd" --pure --unselect '2^bT1#n4vG*3%RhkW!FzQJyNs')"
 unsel_mnem="$(sed -n 's/ mnemonic incantation : //p' <<< "$unsel_out")"
 compare "$cmd --pure --gen-mod --plain '$unsel_mnem'" '4200831855402484555778730845506250524371055'
 
+# Helpers for file-authentication tests
+function flip_bit {
+    local old new escaped
+    old=$(od -An -tu1 -j "$2" -N1 "$1" | tr -d ' ')
+    new=$((old ^ 1))
+    printf -v escaped '\\%03o' "$new"
+    printf '%b' "$escaped" | dd of="$1" bs=1 seek="$2" conv=notrunc status=none
+}
+function auth_fails {
+    local output status
+    output="$("$cmd" --pure --decrypt "$1" "$2" "$3" 2>&1)"
+    status=$?
+    if [[ "$status" == 52 && "$output" == *"Authentication failed"* && ! -e "$2" ]]; then
+        echo ok
+    else
+        echo "FAIL(status=$status)"
+    fi
+}
+
 # --encrypt and --decrypt are inverses (with numeric and mnemonic secrets)
 printf '%s\n' \
     'The pshash hash-based password generator.' \
@@ -286,8 +305,50 @@ printf '%s\n' \
     > "$tmpdir/plain.txt"
 compare "$cmd --pure --encrypt '$tmpdir/plain.txt' '$tmpdir/cipher.bin' 31434 && $cmd --pure --decrypt '$tmpdir/cipher.bin' '$tmpdir/dec.txt' 31434 && cmp -s '$tmpdir/plain.txt' '$tmpdir/dec.txt' && echo ok" 'ok'
 compare "$cmd --pure --decrypt '$tmpdir/cipher.bin' '$tmpdir/dec_mnem.txt' ehop && cmp -s '$tmpdir/plain.txt' '$tmpdir/dec_mnem.txt' && echo ok" 'ok'
-compare "expr \"\$(wc -c < '$tmpdir/cipher.bin')\" - \"\$(wc -c < '$tmpdir/plain.txt')\"" '64'
-compare "$cmd --pure --decrypt '$tmpdir/cipher.bin' '$tmpdir/dec_wrong.txt' 31435; cmp -s '$tmpdir/plain.txt' '$tmpdir/dec_wrong.txt' && echo same || echo different" 'different'
+compare "expr \"\$(wc -c < '$tmpdir/cipher.bin')\" - \"\$(wc -c < '$tmpdir/plain.txt')\"" '96'
+# Empty files round-trip with just nonce + tag
+: > "$tmpdir/empty.txt"
+compare "$cmd --pure --encrypt '$tmpdir/empty.txt' '$tmpdir/empty.bin' 31434 && $cmd --pure --decrypt '$tmpdir/empty.bin' '$tmpdir/empty_dec.txt' 31434 && cmp -s '$tmpdir/empty.txt' '$tmpdir/empty_dec.txt' && echo ok" 'ok'
+compare "wc -c < '$tmpdir/empty.bin'" '96'
+# stdin/stdout round-trip
+compare "cat '$tmpdir/plain.txt' | $cmd --pure --encrypt stdin '$tmpdir/cipher_stdin.bin' 31434 && $cmd --pure --decrypt '$tmpdir/cipher_stdin.bin' stdout 31434 | cmp -s - '$tmpdir/plain.txt' && echo ok" 'ok'
+compare "cat '$tmpdir/cipher.bin' | $cmd --pure --decrypt stdin '$tmpdir/dec_stdin.txt' 31434 && cmp -s '$tmpdir/plain.txt' '$tmpdir/dec_stdin.txt' && echo ok" 'ok'
+# In-place encryption and decryption
+cp "$tmpdir/plain.txt" "$tmpdir/inplace.txt"
+compare "$cmd --pure --encrypt '$tmpdir/inplace.txt' '$tmpdir/inplace.txt' 31434 && $cmd --pure --decrypt '$tmpdir/inplace.txt' '$tmpdir/inplace.txt' 31434 && cmp -s '$tmpdir/plain.txt' '$tmpdir/inplace.txt' && echo ok" 'ok'
+# Wrong key and tampering must fail authentication without producing output
+compare "auth_fails '$tmpdir/cipher.bin' '$tmpdir/dec_wrong.txt' 31435" 'ok'
+cp "$tmpdir/cipher.bin" "$tmpdir/tamper_ct1.bin"
+flip_bit "$tmpdir/tamper_ct1.bin" 64
+compare "auth_fails '$tmpdir/tamper_ct1.bin' '$tmpdir/dec_t1.txt' 31434" 'ok'
+cp "$tmpdir/cipher.bin" "$tmpdir/tamper_ct2.bin"
+flip_bit "$tmpdir/tamper_ct2.bin" 96
+compare "auth_fails '$tmpdir/tamper_ct2.bin' '$tmpdir/dec_t2.txt' 31434" 'ok'
+cp "$tmpdir/cipher.bin" "$tmpdir/tamper_nonce.bin"
+flip_bit "$tmpdir/tamper_nonce.bin" 0
+compare "auth_fails '$tmpdir/tamper_nonce.bin' '$tmpdir/dec_tn.txt' 31434" 'ok'
+cp "$tmpdir/cipher.bin" "$tmpdir/tamper_tag.bin"
+flip_bit "$tmpdir/tamper_tag.bin" "$(( $(wc -c < "$tmpdir/cipher.bin") - 1 ))"
+compare "auth_fails '$tmpdir/tamper_tag.bin' '$tmpdir/dec_tt.txt' 31434" 'ok'
+# Truncated tag
+head -c -1 "$tmpdir/cipher.bin" > "$tmpdir/trunc_tag.bin"
+compare "auth_fails '$tmpdir/trunc_tag.bin' '$tmpdir/dec_trunc_tag.txt' 31434" 'ok'
+# Truncated ciphertext with the 32-byte tag kept intact
+cipher_size=$(wc -c < "$tmpdir/cipher.bin")
+head -c "$((cipher_size - 33))" "$tmpdir/cipher.bin" > "$tmpdir/trunc_ct.bin"
+tail -c 32 "$tmpdir/cipher.bin" >> "$tmpdir/trunc_ct.bin"
+compare "auth_fails '$tmpdir/trunc_ct.bin' '$tmpdir/dec_trunc_ct.txt' 31434" 'ok'
+# Swapped nonce from another valid ciphertext
+"$cmd" --pure --encrypt "$tmpdir/empty.txt" "$tmpdir/other.bin" 31434
+head -c 64 "$tmpdir/other.bin" > "$tmpdir/swapped_nonce.bin"
+tail -c +65 "$tmpdir/cipher.bin" >> "$tmpdir/swapped_nonce.bin"
+compare "auth_fails '$tmpdir/swapped_nonce.bin' '$tmpdir/dec_swapped.txt' 31434" 'ok'
+# Too short to hold a nonce and tag
+head -c 95 "$tmpdir/cipher.bin" > "$tmpdir/too_short.bin"
+compare "auth_fails '$tmpdir/too_short.bin' '$tmpdir/dec_short.txt' 31434" 'ok'
+# Existing output file is left untouched on authentication failure
+printf 'untouched\n' > "$tmpdir/existing.txt"
+compare "$cmd --pure --decrypt '$tmpdir/tamper_ct1.bin' '$tmpdir/existing.txt' 31434 2>/dev/null; cat '$tmpdir/existing.txt'" 'untouched'
 
 # Positional arguments may also be read from stdin; switches support --no- prefixes
 compare "printf '31434\n' | $cmd --pure --plain asdfg" 'ENYD1kgRv^Wr0!z9d7?eTOn=&'
