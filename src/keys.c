@@ -108,8 +108,6 @@ int read_secret_key (mpz_t to, const char* str, const mpz_t range) {
     int errcode = read_secret_key_mnemonic(to, str, range);
     if (errcode == 0) return 0;
 
-    copy_errbuf(errmsg, str);
-
     return errcode;
 }
 
