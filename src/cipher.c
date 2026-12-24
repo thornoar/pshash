@@ -151,19 +151,28 @@ int encrypt_file(
     byte key_bytes[BLOCK_BYTESIZE];
     export_padded(key_bytes, k);
 
-    FILE* in_file = fopen(in_path, "r");
-    if (in_file == NULL) {
-        copy_errbuf(errmsg, in_path);
-        copy_errbuf(erraux, strerror(errno));
-        return ENC_FILE_OPEN_ERROR;
+    FILE* in_file;
+    if (!strcmp(in_path, "stdin")) {
+        in_file = stdin;
+    } else {
+        in_file = fopen(in_path, "rb");
+        if (in_file == NULL) {
+            copy_errbuf(errmsg, in_path);
+            copy_errbuf(erraux, strerror(errno));
+            return ENC_FILE_OPEN_ERROR;
+        }
     }
-    FILE* out_file = fopen(out_path, "w");
-    if (out_file == NULL) {
-        copy_errbuf(errmsg, out_path);
-        copy_errbuf(erraux, strerror(errno));
-        return ENC_FILE_OPEN_ERROR;
+    FILE* out_file;
+    if (!strcmp(out_path, "stdout")) {
+        out_file = stdout;
+    } else {
+        out_file = fopen(out_path, "wb");
+        if (out_file == NULL) {
+            copy_errbuf(errmsg, out_path);
+            copy_errbuf(erraux, strerror(errno));
+            return ENC_FILE_OPEN_ERROR;
+        }
     }
-
 
     unsigned long counter = 0;
     byte prf_input[BLOCK_BYTESIZE + sizeof(counter)];

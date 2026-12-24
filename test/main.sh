@@ -157,4 +157,142 @@ compare "$cmd --select --plain 6253838075018669708623828547944072037659661" 'YF$
 compare "$cmd --select --plain 4199927516374078387479731441766507262203236" '8OoB!MvTi5K9+g^*xGFq$3anY'
 compare "$cmd --select --plain 2273388630090616012646746872254904813789779" '7fg&VpIWKe$%LF8?t!Q3hkMb9'
 
+# --unselect is the inverse of --select (including boundary and reduced keys)
+compare "$cmd --pure --unselect --plain '2^bT1#n4vG*3%RhkW!FzQJyNs'" '4200831855402484555778730845506250524371055'
+compare "$cmd --pure --unselect --plain 'Q?Rb0p1qC#H@2i4IlZYy-^evB'" '4743368569205990446684129132317755677661847'
+compare "$cmd --pure --unselect --plain 'YF\$0Q9@?GnJBcU#u5pMfm*q8l'" '6253838075018669708623828547944072037659661'
+compare "$cmd --pure --unselect --plain '8OoB!MvTi5K9+g^*xGFq\$3anY'" '4199927516374078387479731441766507262203236'
+compare "$cmd --pure --unselect --plain '7fg&VpIWKe\$%LF8?t!Q3hkMb9'" '2273388630090616012646746872254904813789779'
+compare "$cmd --pure --select --plain 0" 'ckapzfitRQLIANBK=!*@?1952'
+compare "$cmd --pure --unselect --plain 'ckapzfitRQLIANBK=!*@?1952'" '0'
+compare "$cmd --pure --select --plain -k pin 123456" '4320'
+compare "$cmd --pure --unselect --plain '4320'" '2496'
+compare "$cmd --pure --select --plain -n 1,2,3,4 0" 'cRQ=!*1952'
+compare "$cmd --pure --unselect --plain 'cRQ=!*1952'" '0'
+
+# --parse-string and --gen-string are inverses (public string <-> numeric key)
+compare "$cmd --pure --parse-string --plain asdfg" '4526683'
+compare "$cmd --pure --parse-string --plain '%%%asdfg'" '4526683'
+compare "$cmd --pure --parse-string --plain ''" '0'
+compare "$cmd --pure --gen-string --plain 4526683" 'asdfg'
+compare "$cmd --pure --gen-string --plain 123456" 'a.9r'
+compare "$cmd --pure --parse-string --plain 'a.9r'" '123456'
+compare "$cmd --pure --gen-string --plain 0" '%'
+compare "$cmd --pure --parse-string --plain '%'" '0'
+# keys >= the range wrap around modulo the range
+compare "$cmd --pure --gen-string --plain 6296585738425733189152569035980800000000000" '%'
+compare "$cmd --pure --parse-string --plain 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'" '1754562348656631332125827406988855678624743'
+# non-plain output of both modes exposes the same numeric value and string form
+expected_parse="$("$cmd" --pure --parse-string asdfg)"
+compare "$cmd --pure --gen-string 4526683" "$expected_parse"
+
+# --enc-num and --dec-num are inverses (both numeric keys and mnemonic secrets)
+compare "$cmd --pure --enc-num --plain 4526683 31434" '5615565445733738528762759822395202239147625'
+compare "$cmd --pure --dec-num --plain 5615565445733738528762759822395202239147625 31434" '4526683'
+compare "$cmd --pure --enc-num --plain 0 31434" '5643613960619723084787506834512014947938520'
+compare "$cmd --pure --dec-num --plain 5643613960619723084787506834512014947938520 31434" '0'
+compare "$cmd --pure --enc-num --plain 12345 987654321" '5768935878911764449934426110347297736441233'
+compare "$cmd --pure --dec-num --plain 5768935878911764449934426110347297736441233 987654321" '12345'
+compare "$cmd --pure -k pin --enc-num --plain 61 31434" '854'
+compare "$cmd --pure -k pin --dec-num --plain 854 31434" '61'
+# mnemonic secret 'ehop' equals the numeric secret 31434 in the default range
+compare "$cmd --pure --enc-num --plain 4526683 ehop" '5615565445733738528762759822395202239147625'
+compare "$cmd --pure --dec-num --plain 5615565445733738528762759822395202239147625 'eh op'" '4526683'
+# the string representation in --enc-num's decorated output is the public-key form of its result
+compare "$cmd --pure --parse-string --plain 'cul%okq.c8pc0jmw2p%z62c.ld9'" '5615565445733738528762759822395202239147625'
+
+# --gen-password and --get-public are inverses (including patches and mnemonics)
+compare "$cmd --pure --get-public --plain 'ENYD1kgRv^Wr0!z9d7?eTOn=&' 31434" 'asdfg'
+compare "$cmd --pure --get-public --plain 'ENYD1kgRv^Wr0!z9d7?eTOn=&' ehop" 'asdfg'
+compare "$cmd --pure -p 2 --get-public --plain 'lx2a3BrIQ-H0E@6kT^b=tO#fK' 31434" 'asdfg'
+compare "$cmd --pure --get-public --plain '6518' 31434" 'rg'
+compare "$cmd --pure -k pin --get-public --plain '0795' 31434" 'as'
+compare "$cmd --pure --gen-password --plain '%%%asdfg' 31434" 'ENYD1kgRv^Wr0!z9d7?eTOn=&'
+
+# Check that every exposed link in the execution pipeline composes to the direct
+# modes, i.e. that the data-flow diagram commutes:
+#   parse-string -> enc-num -> select  == gen-password
+#   unselect -> dec-num -> gen-string  == get-public
+# Usage: check_commutation "FLAGS" PUBLIC_KEY SECRET_KEY
+function check_commutation {
+    local flags="$1" pub="$2" secret="$3"
+    local -a flag_arr=()
+    if [[ -n "$flags" ]]; then
+        read -r -a flag_arr <<< "$flags"
+        flags=" $flags"
+    fi
+
+    local p_num k_enc pwd k_enc_back p_num_back pub_back
+    p_num="$("$cmd" --pure --parse-string --plain "${flag_arr[@]}" "$pub")"
+    k_enc="$("$cmd" --pure --enc-num --plain "${flag_arr[@]}" "$p_num" "$secret")"
+    pwd="$("$cmd" --pure --select --plain "${flag_arr[@]}" "$k_enc")"
+    k_enc_back="$("$cmd" --pure --unselect --plain "$pwd")"
+    p_num_back="$("$cmd" --pure --dec-num --plain "${flag_arr[@]}" "$k_enc_back" "$secret")"
+    pub_back="$("$cmd" --pure --gen-string --plain "${flag_arr[@]}" "$p_num_back")"
+
+    # Composed chains equal the direct modes
+    compare "$cmd --pure --gen-password$flags '$pub' '$secret'" "$pwd"
+    compare "$cmd --pure --get-public --plain '$pwd' '$secret'" "$pub_back"
+    # Each adjacent pair of operations is inverse to the other
+    compare "$cmd --pure --select --plain$flags '$k_enc_back'" "$pwd"
+    compare "$cmd --pure --unselect --plain '$pwd'" "$k_enc"
+    compare "$cmd --pure --enc-num --plain$flags '$p_num_back' '$secret'" "$k_enc"
+    compare "$cmd --pure --dec-num --plain$flags '$k_enc' '$secret'" "$p_num"
+    compare "$cmd --pure --gen-string --plain$flags '$p_num'" "$pub_back"
+    compare "$cmd --pure --parse-string --plain$flags '$pub_back'" "$p_num"
+}
+
+# The full forward and reverse chains as single nested commands
+compare "$cmd --pure --select --plain \"\$($cmd --pure --enc-num --plain \"\$($cmd --pure --parse-string --plain asdfg)\" 31434)\"" 'ENYD1kgRv^Wr0!z9d7?eTOn=&'
+compare "$cmd --pure --gen-string --plain \"\$($cmd --pure --dec-num --plain \"\$($cmd --pure --unselect --plain 'ENYD1kgRv^Wr0!z9d7?eTOn=&')\" 31434)\"" 'asdfg'
+
+check_commutation '' asdfg 31434
+check_commutation '-k pin' as 31434
+check_commutation '-k max' asdfg 31434
+check_commutation '-k medium' asdfg 31434
+check_commutation '-n 2,3,1,4' asdfg 31434
+check_commutation '-k anlong' asdfg 31434
+check_commutation '' 'hahaha..death' 'ehop'
+check_commutation '' asdfg '9876543210'
+
+# --blake2 produces BLAKE2b 256-bit digests (RFC 7693 and independent vectors)
+compare "$cmd --pure --blake2 --plain ''" '0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8'
+compare "$cmd --pure --blake2 --plain abc" 'bddd813c634239723171ef3fee98579b94964e3bb1cb3e427262c8c068d52319'
+compare "$cmd --pure --blake2 --plain 'The quick brown fox jumps over the lazy dog'" '01718cec35cd3d796dd00020e0bfecb473ad23457d063b75eff29c0ffa2e58a9'
+compare "$cmd --pure --blake2 --plain asdfg" '4827dcbd08dfba318a806ab6812ceb5adf79979e021c0a2cff1c4da06c7b2b70'
+compare "$cmd --pure --blake2 --plain 'pshash is a hash-based format-preserving encryption algorithm'" 'ee6d0cc426ac16e5cc7780663b3e56b095364daa4134215bc86c717085bddf7b'
+compare "$cmd --pure --blake2 --plain abc | wc -c" '65'
+compare "$cmd --pure --blake2 abc" "$("$cmd" --pure --blake2 --plain abc)"
+
+# --gen-key output is a valid key in range and its mnemonic parses back via --gen-mod
+compare "$cmd --pure -k pin --gen-mod --plain 31434" '1194'
+compare "$cmd --pure -k pin --gen-mod --plain oxle" '1194'
+compare "$cmd --pure -k mediumpin --gen-mod --plain 1234567" '24967'
+key_out="$("$cmd" --pure -k pin --gen-key)"
+key_num="$(sed -n 's/ result numeric value : //p' <<< "$key_out")"
+key_mnem="$(sed -n 's/ mnemonic incantation : //p' <<< "$key_out")"
+compare "$cmd --pure -k pin --gen-mod --plain '$key_mnem'" "$key_num"
+compare "(( key_num >= 0 && key_num < 5040 )) && echo ok" 'ok'
+# the mnemonic incantation printed by --unselect parses back to the same key
+unsel_out="$("$cmd" --pure --unselect '2^bT1#n4vG*3%RhkW!FzQJyNs')"
+unsel_mnem="$(sed -n 's/ mnemonic incantation : //p' <<< "$unsel_out")"
+compare "$cmd --pure --gen-mod --plain '$unsel_mnem'" '4200831855402484555778730845506250524371055'
+
+# --encrypt and --decrypt are inverses (with numeric and mnemonic secrets)
+printf '%s\n' \
+    'The pshash hash-based password generator.' \
+    'File encryption uses BLAKE2b in counter mode with a random 64-byte nonce.' \
+    '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ' \
+    > "$tmpdir/plain.txt"
+compare "$cmd --pure --encrypt '$tmpdir/plain.txt' '$tmpdir/cipher.bin' 31434 && $cmd --pure --decrypt '$tmpdir/cipher.bin' '$tmpdir/dec.txt' 31434 && cmp -s '$tmpdir/plain.txt' '$tmpdir/dec.txt' && echo ok" 'ok'
+compare "$cmd --pure --decrypt '$tmpdir/cipher.bin' '$tmpdir/dec_mnem.txt' ehop && cmp -s '$tmpdir/plain.txt' '$tmpdir/dec_mnem.txt' && echo ok" 'ok'
+compare "expr \"\$(wc -c < '$tmpdir/cipher.bin')\" - \"\$(wc -c < '$tmpdir/plain.txt')\"" '64'
+compare "$cmd --pure --decrypt '$tmpdir/cipher.bin' '$tmpdir/dec_wrong.txt' 31435; cmp -s '$tmpdir/plain.txt' '$tmpdir/dec_wrong.txt' && echo same || echo different" 'different'
+
+# Positional arguments may also be read from stdin; switches support --no- prefixes
+compare "printf '31434\n' | $cmd --pure --plain asdfg" 'ENYD1kgRv^Wr0!z9d7?eTOn=&'
+compare "printf 'asdfg\n31434\n' | $cmd --pure --plain" 'ENYD1kgRv^Wr0!z9d7?eTOn=&'
+compare "$cmd --no-plain --version" 'The pshash hash-based password generator, version 1.0.0'
+compare "$cmd --help --plain | head -n 1" 'usage: pshash [ --help | --version | --inspect | --loop | --stats ]'
+
 exit 0
