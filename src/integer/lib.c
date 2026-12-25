@@ -2,6 +2,7 @@
 #include <../error.h>
 #include <stdarg.h>
 #include <stdio.h>
+#include <../BLAKE2/blake2-impl.h>
 
 int print (const char* name, const mpz_t op) {
     check_printf("%s = ", name);
@@ -24,7 +25,11 @@ void mpz_patch (mpz_t num, const mpz_t range, unsigned long patch) {
 }
 
 void mpz_erase (mpz_t num) {
-    mpz_set_ui(num, 0);
+    if (num->_mp_alloc != 0) {
+        secure_zero_memory(num->_mp_d,
+            (size_t)num->_mp_alloc * sizeof(num->_mp_d[0]));
+    }
+    num->_mp_size = 0;
     mpz_clear(num);
 }
 

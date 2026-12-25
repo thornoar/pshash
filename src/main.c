@@ -28,9 +28,11 @@ int output (char* str) {
 }
 
 int print_secret_key (const mpz_t k, const mpz_t range) {
+    int res = 0;
+
     char k_num_str[NUM_MAX_LEN];
     mpz_get_str(k_num_str, 10, k);
-    if (plain_opt) { check_return(output(k_num_str)); }
+    if (plain_opt) { res = output(k_num_str); }
     else {
         char range_str[NUM_MAX_LEN];
         mpz_get_str(range_str, 10, range);
@@ -41,18 +43,22 @@ int print_secret_key (const mpz_t k, const mpz_t range) {
             " result numeric value : %s\n"
             " mnemonic incantation : %s\n",
         range_str, k_num_str, k_mnem_str);
-        check_return(output(output_buffer));
+        res = output(output_buffer);
+        secure_zero_memory(k_mnem_str, sizeof k_mnem_str);
     }
 
-    return 0;
+    secure_zero_memory(k_num_str, sizeof k_num_str);
+    return res;
 }
 
 int print_public_key (const mpz_t p, const mpz_t range, bool numeric) {
+    int res = 0;
+
     char p_str[MNEM_MAX_LEN];
     if (plain_opt) {
         if (numeric) { mpz_get_str(p_str, 10, p); }
         else { show_public_key(p_str, p); }
-        check_return(output(p_str));
+        res = output(p_str);
     }
     else {
         char range_str[NUM_MAX_LEN];
@@ -65,10 +71,12 @@ int print_public_key (const mpz_t p, const mpz_t range, bool numeric) {
             "  result numeric value : %s\n"
             " string representation : %s\n",
         range_str, p_num_str, p_str);
-        check_return(output(output_buffer));
+        res = output(output_buffer);
+        secure_zero_memory(p_num_str, sizeof p_num_str);
     }
 
-    return 0;
+    secure_zero_memory(p_str, sizeof p_str);
+    return res;
 }
 
 #define check_output_return(...) \
@@ -178,6 +186,7 @@ int dispatch () {
 
             check_continue(parse_argv(input, argv, &argc, argv_buf));
 
+            cleanup_state();
             restore_state();
             check_continue(parse_args(argc, argv, true, &num_args));
             if (mode == ENTER_LOOP) {
@@ -283,7 +292,7 @@ int dispatch () {
         mpz_new(range); key_range(range, config);
         mpz_mod(p, p, range);
         res = print_public_key(p, range, mode == PARSE_PUBLIC_STRING);
-        mpz_erase_batch(p, range);
+        mpz_erase_batch(p, range, NULL);
         return res;
     } else if (mode == ENCRYPT || mode == DECRYPT) {
         int res = 0;

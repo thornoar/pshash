@@ -100,6 +100,7 @@ cleanup:
     secure_zero_memory(key_bytes, sizeof key_bytes);
     secure_zero_memory(msg_bytes, sizeof msg_bytes);
     secure_zero_memory(half_bytes, sizeof half_bytes);
+    secure_zero_memory(round_prf_result, sizeof round_prf_result);
     return res;
 }
 
