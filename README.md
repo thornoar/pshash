@@ -1,6 +1,6 @@
 ## Synopsis
 
-`pshash` is a hash-based format-preserving encryption algorithm. Its main purpose is to serve as a deterministic password generator.
+`pshash` is a hash-based format-preserving encryption algorithm, with its primary implementation written in C. Its main purpose is to serve as a deterministic password generator.
 
 In its main mode of operation, the program accepts three arguments:
 - the _public key_ $p$;
@@ -9,11 +9,18 @@ In its main mode of operation, the program accepts three arguments:
 
 The inputs $p$ and $k$ are parsed as arbitrary-precision integers and reduced modulo $N$, where $N$ is the number of all possible distinct passwords derivable from $\mathfrak{L}$. The public and secret keys are parsed differently. For details, see the [key parsing section](##key-parsing).
 
-Then the keys $p$ and $k$ are used to produce $k' = E(p, k)$, where $E : [N] \times [N] \to [N]$ is a format-preserving block cipher constructed using a Feistel scheme, using the BLAKE2b keyed hash function as PRF.
+Then the keys $p$ and $k$ are used to produce $k' = E(p, k)$, where $E : [N] \times [N] \to [N]$ is a format-preserving block cipher constructed using a generalized Feistel scheme, using the BLAKE2b keyed hash function as a PRF.
 
 Finally, the number $k'$ is used to select a password $h$ from the currently used source configuration: $h = \mathcal{MC}(\mathfrak{L}, k')$, where $\mathcal{MC}$ is a decoding function that makes a password selection based on a key in $[N]$. The program then returns the string $h$.
 
-Apart from this main function, `pshash` offers auxiliary services. In particular, the program exposes every link in the above execution chain as a separate function. It can also encrypt files using the above construction in counter mode.
+Apart from this main function, `pshash` offers auxiliary services. In particular, the program exposes every link in the above execution chain as a separate function. It can also encrypt files using the above construction in counter mode. See `pshash --help` for more details.
+
+## Security vulnerabilities
+- The security of `pshash` hinges on the secrecy of the secret key $k$. If this key is exposed, all passwords are compromised, and all of them need to be changed.
+- The protocol does not include any key expansion, i.e. the user is responsible for choosing a high-entropy secret key. For each source configuration $\mathfrak{L}$, the entropy of the secret key need not be any higher than the entropy of the resulting password, since the key will be reduced modulo the number of possible passwords derivable from $\mathfrak{L}$. It is recommended to use a random key generated with `pshash --gen-key`, which samples a uniform key from the range of the default source configuration.
+- The `--clip` flag allows the user to copy the output of `pshash` to the system clipboard. This poses obvious security risks, so use this with caution.
+
+Provided that the secret key is kept secret, the task of recovering it from any number of generated passwords is at least as hard as breaking the BLAKE2b keyed hash function.
 
 ## Key Parsing
 
