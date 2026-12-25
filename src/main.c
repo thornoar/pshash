@@ -86,7 +86,7 @@ int print_public_key (const mpz_t p, const mpz_t range, bool numeric) {
     } while (0)
 
 #define check_continue(expr) \
-    if ((res = (expr)) != 0) { print_error(res, true, true); continue; }
+    if ((res = (expr)) != 0) { print_error(res, true, true); linenoiseFree(input); continue; }
 
 int dispatch () {
     if (mode == GEN_PASSWORD) {
@@ -161,7 +161,7 @@ int dispatch () {
             " Type \":exit\" to leave the loop.\n\n"
             " The secret key can be re-entered by passing the `--loop`\n"
             " option again.\n\n"
-        ) != 0) {
+        ) < 0) {
             secure_zero_memory(secret_buf, sizeof secret_buf);
             return PRINT_FAILURE;
         };
@@ -181,7 +181,7 @@ int dispatch () {
             input = linenoise("pshash> ");
             if (input == NULL) continue;
             if (*input == '\0') continue;
-            if (!strcmp(input, ":exit")) break;
+            if (!strcmp(input, ":exit")) { linenoiseFree(input); break; }
             linenoiseHistoryAdd(input);
 
             check_continue(parse_argv(input, argv, &argc, argv_buf));

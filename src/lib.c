@@ -53,6 +53,7 @@ void compute_stats (
     mpz_get_str(range_str, 10, range);
     *range_bits = mpz_sizeinbase(range, 2) - 1;
     *pubstr_len = mpz_sizeinbase(range, PUBLIC_CHARS_NUM);
+    mpz_clear(range);
 }
 
 int select_password (

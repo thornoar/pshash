@@ -89,6 +89,11 @@ int print_error (error_code errcode, bool last, bool force_full) {
         case NESTED_LOOP:
             msg = " \e[33m|\e[0m Nested loops are not allowed.";
             break;
+        case ENC_KEY_TOO_BIG:
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Secret keys used in encryption must be at most %d bytes.",
+            BLOCK_BYTESIZE - 1);
+            break;
         case UNREC_LONG_OPT:
             sprintf(msgbuf,
                 " \e[33m|\e[0m Unrecognized long option: `--%s`. See `pshash --help`.",
