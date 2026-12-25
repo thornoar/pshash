@@ -221,7 +221,7 @@ static int dump_config_file (FILE* file, const char* filepath) {
 }
 
 // Validate the configuration file and print one row per public key.
-// This function checks public key validity, but does not check the
+// This function checks public key validity, but does not check_return the
 // validity of the arguments
 static int process_config_file (FILE* file, const char* filepath) {
     char line[CONFIG_LINE_SIZE];
@@ -229,16 +229,16 @@ static int process_config_file (FILE* file, const char* filepath) {
     for (;;) {
         char* content = NULL;
         bool has_line;
-        check(read_config_line(file, filepath, line, sizeof(line), &content, &has_line));
+        check_return(read_config_line(file, filepath, line, sizeof(line), &content, &has_line));
         if (!has_line) { return 0; }
 
         char* keys = NULL;
         char* args = NULL;
         bool configured;
-        check(split_config_line(filepath, content, &keys, &args, &configured));
+        check_return(split_config_line(filepath, content, &keys, &args, &configured));
         if (!configured) { continue; }
 
-        check(validate_config_keys(filepath, keys));
+        check_return(validate_config_keys(filepath, keys));
 
         // Work on a copy so the original line stays intact for error messages.
         char keys_copy[CONFIG_LINE_SIZE];

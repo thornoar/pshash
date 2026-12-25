@@ -23,15 +23,20 @@ void mpz_patch (mpz_t num, const mpz_t range, unsigned long patch) {
     mpz_mod(num, num, range);
 }
 
+void mpz_erase (mpz_t num) {
+    mpz_set_ui(num, 0);
+    mpz_clear(num);
+}
+
 // Clear all mpz_t numbers passed as arguments, terminating with NULL.
-void mpz_clears (mpz_t first, ...) {
+void mpz_erase_batch (mpz_t first, ...) {
     if (first == NULL) return;
-    mpz_clear(first);
+    mpz_erase(first);
     va_list args;
     va_start(args, first);
     mpz_ptr num;
     while ((num = va_arg(args, mpz_ptr)) != NULL) {
-        mpz_clear(num);
+        mpz_erase(num);
     }
     va_end(args);
 }

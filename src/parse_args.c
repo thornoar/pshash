@@ -1,3 +1,4 @@
+#include <BLAKE2/blake2-impl.h>
 #include <operation_state.h>
 #include <parse_args.h>
 #include <error.h>
@@ -187,6 +188,7 @@ static int read_arg (char* to, num_t argidx, operation_mode mode) {
                 check_fprintf(stderr, "Inputs do not match. Try again.\n");
             }
         }
+        secure_zero_memory(buf, sizeof buf);
     } else {
         if (display) {
             check_fprintf(stderr, "%s", prompt);
@@ -345,7 +347,7 @@ static int parse_args_internal (int argc, char** argv, bool ovr, bool skip_secre
         }
 
         if (num_args != NULL) {
-            if (*num_args >= MAX_POS_ARG_LEN) {
+            if (*num_args >= MAX_POS_ARG_COUNT) {
                 copy_errbuf(errmsg, cur_arg);
                 return POS_ARG_COUNT_OVERFLOW;
             }

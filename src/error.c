@@ -212,7 +212,7 @@ int print_error (error_code errcode, bool last, bool force_full) {
             sprintf(msgbuf,
                 " \e[33m|\e[0m Unexpected positional argument: `%s`.\n"
                 " \e[33m|\e[0m The maximum number of positional arguments is %d.",
-            errmsg, MAX_POS_ARG_LEN);
+            errmsg, MAX_POS_ARG_COUNT);
             break;
         case CLIPBOARD_EXEC_FAILURE:
             sprintf(msgbuf,
@@ -359,11 +359,4 @@ int print_error (error_code errcode, bool last, bool force_full) {
     else { check_fprintf(stderr, "\n \e[31;1mError:\e[0m\n%s\n%s", msg, last ? "\n" : ""); }
     error_printed = true;
     return 0;
-}
-
-void ensure (int errcode) {
-    if (errcode != 0) {
-        print_error(errcode, true, false);
-        exit(errcode);
-    }
 }

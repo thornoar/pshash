@@ -1,3 +1,4 @@
+#include <BLAKE2/blake2-impl.h>
 #include <keys.h>
 #include <error.h>
 #include <randombytes/lib.h>
@@ -16,13 +17,13 @@ const char syllables[2 * 256 + 1] =
     "ugakazebiaizozukaaaveheyibipuzwuypudyiayeziqucybiiivixohuhydyryt"
     "bkcfchclcmcsctfrgrhfjrksmgmsmtpdplpmprptrdsqsttbdbkwbrblcdcrdrfm";
 
-const char public_chars[PUBLIC_CHARS_NUM+1] = "\%abcdefghijklmnopqrstuvwxyz.!/@#0123456789";
+const char public_chars[PUBLIC_CHARS_NUM+1] = "\%abcdefghijklmnopqrstuvwxyz.-/@#0123456789";
 //               base PUBLIC_CHARS_NUM digits: "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef";
 
 const char public_to_base42[128] =
 {
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0, // <- position 31
-    0,'S',0,'V',0,'0',0,0,0,0,0,0,0,0,'R','T', // <- position 47
+    0,0,0,'V',0,'0',0,0,0,0,0,0,0,'S','R','T', // <- position 47
     'W','X','Y','Z','a','b','c','d','e','f', // <- position 57
     0,0,0,0,0,0, // <- position 63
     'U',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -38,7 +39,7 @@ const char base42_to_public[128] =
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0, // <- position 47
     '%','a','b','c','d','e','f','g','h','i',0,0,0,0,0,0, // <- position 63
     0, // <- position 64
-    'j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z','.','!','/','@','#','0','1','2','3', // <- position 90
+    'j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z','.','-','/','@','#','0','1','2','3', // <- position 90
     0,0,0,0,0,0, // <- position 96
     '4','5','6','7','8','9',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
     0, // <- position 96
@@ -46,6 +47,8 @@ const char base42_to_public[128] =
 };
 
 static int read_secret_key_mnemonic (mpz_t to, const char* mnemonic) {
+    int res = 0;
+
     byte buf[BIGNUM_MAX_BYTES];
     const char* m_ptr = mnemonic;
     byte* b_ptr = buf;
@@ -59,10 +62,12 @@ static int read_secret_key_mnemonic (mpz_t to, const char* mnemonic) {
         }
         if (*(m_ptr + 1) == '\0') {
             errchar1 = *m_ptr;
-            return MNEMO_UNFIN;
+            res = MNEMO_UNFIN;
+            goto cleanup;
         }
         if (size >= BIGNUM_MAX_BYTES) {
-            return MNEMO_TOO_BIG;
+            res = MNEMO_TOO_BIG;
+            goto cleanup;
         }
 
         byte found = 0;
@@ -80,13 +85,16 @@ static int read_secret_key_mnemonic (mpz_t to, const char* mnemonic) {
         } else {
             errchar1 = *m_ptr;
             errchar2 = *(m_ptr+1);
-            return MNEMO_UNREC;
+            res = MNEMO_UNREC;
+            goto cleanup;
         }
     }
 
     mpz_import(to, size, -1, 1, 0, 0, buf);
 
-    return 0;
+cleanup:
+    secure_zero_memory(buf, sizeof buf);
+    return res;
 }
 
 int read_numeric_key (mpz_t to, const char* str) {
@@ -122,6 +130,7 @@ void show_key_mnemonic (char* to, const mpz_t key, bool insert_spaces) {
         }
     }
     *to_ptr = '\0';
+    secure_zero_memory(buf, sizeof buf);
 }
 
 int read_public_key (mpz_t to, const char* str) {
@@ -196,10 +205,12 @@ int random_key (mpz_t to, const mpz_t range) {
         mpz_import(to, nbytes, -1, 1, 0, 0, buf);
     } while (mpz_cmp(to, range) >= 0);
 
+    secure_zero_memory(buf, sizeof buf);
     return 0;
 }
 
 int valid_secret_key (const char* keystr) {
-    mpz_new(tmp); check_clear(read_secret_key(tmp, keystr), tmp);
+    mpz_new(tmp); check_clear_return(read_secret_key(tmp, keystr), tmp);
+    mpz_erase(tmp);
     return 0;
 }

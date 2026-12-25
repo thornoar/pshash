@@ -5,7 +5,7 @@
 #include "selection.h"
 
 // Maximum number of positional arguments; this is not an argv length limit.
-#define MAX_POS_ARG_LEN 3
+#define MAX_POS_ARG_COUNT 3
 // Maximum number of argv entries (including argv[0]) for parsed argument lists.
 #define MAX_TOTAL_ARG_COUNT 32
 #define MAX_ARG_LEN 2048
@@ -48,9 +48,12 @@ void save_state ();
 // Restore from saved state
 void restore_state ();
 
+// Wipe sensitive data from the state variables
+void cleanup_state ();
+
 // Input/output buffers
 
-extern char args[MAX_POS_ARG_LEN][MAX_ARG_LEN+1];
+extern char args[MAX_POS_ARG_COUNT][MAX_ARG_LEN+1];
 // extern num_t num_args;
 extern const num_t arg_count[18];
 

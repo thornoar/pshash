@@ -14,13 +14,13 @@ int generate_password (
     const configuration* config
 ) {
     mpz_new(range); key_range(range, config);
-    mpz_new(p); check_clear(read_public_key(p, public_str), range, p);
+    mpz_new(p); check_clear_return(read_public_key(p, public_str), range, p);
     mpz_mod(p, p, range);
-    mpz_new(k); check_clear(read_secret_key(k, secret_str), range, p, k);
+    mpz_new(k); check_clear_return(read_secret_key(k, secret_str), range, p, k);
     mpz_patch(k, range, patch);
-    mpz_new(k_enc); check_clear(encrypt_number(k_enc, range, p, k, 0), range, p, k, k_enc);
+    mpz_new(k_enc); check_clear_return(encrypt_number(k_enc, range, p, k, 0), range, p, k, k_enc);
     multiselect(to, config, k_enc);
-    mpz_clears(range, p, k, k_enc, NULL);
+    mpz_erase_batch(range, p, k, k_enc, NULL);
 
     return 0;
 }
@@ -32,13 +32,13 @@ int retrieve_public_key (
     unsigned long patch,
     configuration* config
 ) {
-    mpz_new(k_enc); check_clear(unmultiselect(k_enc, config, pwd_str), k_enc);
+    mpz_new(k_enc); check_clear_return(unmultiselect(k_enc, config, pwd_str), k_enc);
     mpz_new(range); key_range(range, config);
-    mpz_new(k); check_clear(read_secret_key(k, secret_str), k_enc, range, k);
+    mpz_new(k); check_clear_return(read_secret_key(k, secret_str), k_enc, range, k);
     mpz_patch(k, range, patch);
-    mpz_new(p); check_clear(encrypt_number(p, range, k_enc, k, 1), k_enc, range, k, p);
+    mpz_new(p); check_clear_return(encrypt_number(p, range, k_enc, k, 1), k_enc, range, k, p);
     show_public_key(to, p);
-    mpz_clears(k_enc, range, k, p, NULL);
+    mpz_erase_batch(k_enc, range, k, p, NULL);
 
     return 0;
 }
@@ -60,9 +60,9 @@ int select_password (
     const char* keystr,
     const configuration* config
 ) {
-    mpz_new(k); check_clear(read_secret_key(k, keystr), k);
+    mpz_new(k); check_clear_return(read_secret_key(k, keystr), k);
     multiselect(to, config, k);
-    mpz_clear(k);
+    mpz_erase(k);
 
     return 0;
 }

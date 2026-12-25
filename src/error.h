@@ -66,8 +66,8 @@ typedef enum error_code {
 // Return PRINT_FAILURE from the calling function if a printf-family call fails.
 // #define CHECK_PRINT(expr) do { if ((expr) < 0) { return PRINT_FAILURE; } } while (0)
 
-#define check_clear(expr, ...) do { int res = expr; if (res != 0) { mpz_clears(__VA_ARGS__, NULL); return res; } } while (0)
-#define check(expr) do { int res = expr; if (res != 0) { return res; } } while (0)
+#define check_clear_return(expr, ...) do { int __res = expr; if (__res != 0) { mpz_erase_batch(__VA_ARGS__, NULL); return __res; } } while (0)
+#define check_return(expr) do { int __res = expr; if (__res != 0) { return __res; } } while (0)
 
 #define check_printf(...) if (printf(__VA_ARGS__) < 0) { return PRINT_FAILURE; }
 #define check_fprintf(...) if (fprintf(__VA_ARGS__) < 0) { return PRINT_FAILURE; }
@@ -84,9 +84,5 @@ void copy_errbuf(char* dst, const char* src);
 // Print an error message corresponding to `errcode`.
 // Returns PRINT_FAILURE if printing to stderr fails, 0 otherwise.
 int print_error (error_code errcode, bool last, bool force_full);
-
-// Check if `errcode` is greater than zero, in which case print an error
-// message and terminate the program
-void ensure (int errcode);
 
 #endif

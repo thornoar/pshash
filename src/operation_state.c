@@ -1,10 +1,11 @@
+#include <BLAKE2/blake2-impl.h>
 #include <operation_state.h>
 
 #define FLAG_OPT_COUNT 5
 
 // Input/output buffers
 
-char args[MAX_POS_ARG_LEN][MAX_ARG_LEN+1] = {};
+char args[MAX_POS_ARG_COUNT][MAX_ARG_LEN+1] = {};
 num_t num_args = 0;
 const num_t arg_count[18] =
     {2, 2, 0, 0, 0, 0, 1, 0, 1, 1, 1, 3, 3, 1, 1, 2, 2, 1};
@@ -60,6 +61,13 @@ void restore_state () {
     for (int i = 0; i < STATE_VARS_COUNT; i++) {
         modified[i] = flag_backup[FLAG_OPT_COUNT+i];
     }
+}
+
+// Cleaning up state
+
+void cleanup_state () {
+    secure_zero_memory(args, sizeof args);
+    secure_zero_memory(output_buffer, sizeof output_buffer);
 }
 
 // Constants

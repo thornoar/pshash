@@ -1,3 +1,4 @@
+#include <BLAKE2/blake2-impl.h>
 #include <error.h>
 #include <selection.h>
 #include <string.h>
@@ -116,7 +117,7 @@ static void unchoose_ordered (mpz_t to, const source* src, const char* pwd) {
         memmove(elts_mut + rem, elts_mut + rem + 1, len - rem);
         len--;
     }
-    mpz_clears(factor, term, NULL);
+    mpz_erase_batch(factor, term, NULL);
 }
 
 // make selections from multiple sources and store them in `to`
@@ -128,7 +129,7 @@ static void multi_choose_ordered (char** to, const source* srcs, num_t size, mpz
         mpz_fdiv_qr(key, key_mod, key, spr);
         choose_ordered(to[i], srcs+i, key_mod);
     }
-    mpz_clears(key_mod, spr, NULL);
+    mpz_erase_batch(key_mod, spr, NULL);
 }
 
 // recover the key that would produce `lsts` via `multi_choose_ordered`
@@ -145,7 +146,7 @@ static void unmulti_choose_ordered (mpz_t to, char** lsts, const source* srcs, n
         choose_ordered_spr(spr, srcs + i);
         mpz_mul(factor, factor, spr);
     }
-    mpz_clears(factor, spr, key_i, NULL);
+    mpz_erase_batch(factor, spr, key_i, NULL);
 }
 
 // compute the key range of `multi_choose_ordered` from `config`, and place it in `to`
@@ -156,7 +157,7 @@ static void multi_choose_spr (mpz_t to, const configuration* config) {
         mpz_rel_fac_ui(curfactor, config->srcs[i].len, config->srcs[i].amount);
         mpz_mul(to, to, curfactor);
     }
-    mpz_clear(curfactor);
+    mpz_erase(curfactor);
 }
 
 // merge two lists, preseving order, and put the result in `to`
@@ -192,7 +193,7 @@ static void merge_two_lists (char* to, const char* lst1, const char* lst2, mpz_t
     if (!early) {
         *to = '\0';
     }
-    mpz_clears(spr1, sum, NULL);
+    mpz_erase_batch(spr1, sum, NULL);
 }
 
 // Recover the key that would interleave `lst1` and `lst2` into `merged`
@@ -224,7 +225,7 @@ static void unmerge_two_lists (mpz_t to, const char* lst1, const char* lst2, con
             m--;
         }
     }
-    mpz_clears(spr1, sum, NULL);
+    mpz_erase_batch(spr1, sum, NULL);
 }
 
 // spread of `merge_lists`
@@ -245,7 +246,7 @@ static void merge_lists_spr (mpz_t to, const num_t* lstsizes, const num_t size) 
         mpz_divexact(num, num, den);
         mpz_mul(to, to, num);
     }
-    mpz_clears(num, den, NULL);
+    mpz_erase_batch(num, den, NULL);
 }
 
 // merge multiple lists into one, preserving order
@@ -261,7 +262,8 @@ static void merge_lists (char* to, char** lsts, const num_t* lstsizes, const num
     char to2[MAX_SRC_SIZE];
     merge_lists(to2, lsts+1, lstsizes+1, size-1, key_mod);
     merge_two_lists(to, lsts[0], to2, key);
-    mpz_clears(spr, key_mod, NULL);
+    mpz_erase_batch(spr, key_mod, NULL);
+    secure_zero_memory(to2, sizeof to2);
 }
 
 // Recover the key that would merge `lsts` into `merged` (inverse of `merge_lists`).
@@ -295,7 +297,8 @@ static void unmerge_lists_rec (mpz_t to, char** lsts, const source* srcs, const 
     mpz_mul(to, key_q, spr);
     mpz_add(to, to, key_r);
 
-    mpz_clears(spr, key_q, key_r, NULL);
+    mpz_erase_batch(spr, key_q, key_r, NULL);
+    secure_zero_memory(tail_merged, sizeof tail_merged);
 }
 
 // Split `pwd` into per-source lists in `lsts` (preserving order) and recover the
@@ -351,7 +354,8 @@ void multiselect (char* to, const configuration* config, mpz_t key) {
         sel_sizes[i] = config->srcs[i].amount;
     }
     merge_lists(to, selections, sel_sizes, config->size, key);
-    mpz_clears(spr, key_mod, NULL);
+    mpz_erase_batch(spr, key_mod, NULL);
+    secure_zero_memory(buf, sizeof buf);
 }
 
 // compute the key range of a given configuration, and place it in `to`
@@ -365,7 +369,7 @@ void key_range (mpz_t to, const configuration* config) {
     }
     merge_lists_spr(merge_range, sel_sizes, config->size);
     mpz_mul(to, to, merge_range);
-    mpz_clear(merge_range);
+    mpz_erase(merge_range);
 }
 
 char repeating (const char* str) {
@@ -388,23 +392,26 @@ int unmultiselect (mpz_t to, configuration* config, const char* pwd) {
         return REPEATING_PWD_CHAR;
     }
 
+    int res = 0;
+
     char buf[config->size][MAX_SRC_SIZE];
     char* selections[config->size];
     for (num_t i = 0; i < config->size; i++) { selections[i] = buf[i]; }
 
-    mpz_new(to_q); mpz_new(to_r);
-    int err = unmerge_lists(to_q, config, selections, pwd);
-    if (err) { mpz_clears(to_q, to_r, NULL); return err; }
+    mpz_new(to_q); mpz_new(to_r); mpz_new(spr);
+    res = unmerge_lists(to_q, config, selections, pwd);
+    if (res != 0) { goto cleanup; }
 
     unmulti_choose_ordered(to_r, selections, config->srcs, config->size);
 
-    mpz_new(spr);
     multi_choose_spr(spr, config);
     mpz_mul(to, to_q, spr);
     mpz_add(to, to, to_r);
 
-    mpz_clears(to_q, to_r, spr, NULL);
-    return 0;
+cleanup:
+    mpz_erase_batch(to_q, to_r, spr, NULL);
+    secure_zero_memory(buf, sizeof buf);
+    return res;
 }
 
 void get_distribution_string (char* to, const configuration* config, num_t* pwd_len) {

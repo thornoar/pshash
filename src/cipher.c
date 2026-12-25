@@ -25,6 +25,8 @@ static void export_padded(byte dst[BLOCK_BYTESIZE], const mpz_t op) {
 }
 
 int encrypt_number(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k, bool decipher) {
+    int res = 0;
+
     // The secret key is the BLAKE2 key. Both k and range are assumed to fit in
     // KEY_MAX_BYTES < 64, so they fit in the BLAKE2b key restrictions
     byte key_bytes[BLOCK_BYTESIZE];
@@ -43,7 +45,7 @@ int encrypt_number(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k, bo
             msg_bytes + (i + 1) * BLOCK_BYTESIZE, BLOCK_BYTESIZE,
             msg_bytes, msg_bytesize,
             key_bytes, BLOCK_BYTESIZE
-        ) < 0) { return BLAKE2_FAILURE; }
+        ) < 0) { res = BLAKE2_FAILURE; goto cleanup; }
 
         msg_bytesize += BLOCK_BYTESIZE;
     }
@@ -65,7 +67,7 @@ int encrypt_number(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k, bo
             for (int i = NUM_ROUNDS - 1; i >= 0; i--) {
                 mpz_export(half_bytes, &half_bytesize, -1, 1, 0, 0, l);
                 if (blake2b(round_prf_result, BLOCK_BYTESIZE, half_bytes, half_bytesize, cur_key_ptr, BLOCK_BYTESIZE))
-                { return BLAKE2_FAILURE; }
+                { res = BLAKE2_FAILURE; goto cleanup; }
                 mpz_import(to, BLOCK_BYTESIZE, -1, 1, 0, 0, round_prf_result);
                 mpz_sub(to, r, to);
                 mpz_mod(to, to, a);
@@ -78,7 +80,7 @@ int encrypt_number(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k, bo
             for (int i = 0; i < NUM_ROUNDS; i++) {
                 mpz_export(half_bytes, &half_bytesize, -1, 1, 0, 0, r);
                 if (blake2b(round_prf_result, BLOCK_BYTESIZE, half_bytes, half_bytesize, cur_key_ptr, BLOCK_BYTESIZE))
-                { return BLAKE2_FAILURE; }
+                { res = BLAKE2_FAILURE; goto cleanup; }
                 mpz_import(to, BLOCK_BYTESIZE, -1, 1, 0, 0, round_prf_result);
                 mpz_add(to, to, l);
                 mpz_mod(to, to, a);
@@ -92,58 +94,13 @@ int encrypt_number(mpz_t to, const mpz_t range, const mpz_t m, const mpz_t k, bo
         mpz_add(to, to, l);
     } while (mpz_cmp(to, range) >= 0);
 
-    mpz_clears(a, l, r, NULL);
-    return 0;
+cleanup:
+    mpz_erase_batch(a, l, r, NULL);
+    secure_zero_memory(key_bytes, sizeof key_bytes);
+    secure_zero_memory(msg_bytes, sizeof msg_bytes);
+    secure_zero_memory(half_bytes, sizeof half_bytes);
+    return res;
 }
-
-// // Block cipher based on BLAKE2b, using a Feistel scheme
-// static int encrypt_block (
-//     byte dst[2 * BLOCK_BYTESIZE],
-//     const byte msg[2 * BLOCK_BYTESIZE],
-//     const mpz_t k
-// ) {
-//     // Formatting the key
-//     byte key_bytes[BLOCK_BYTESIZE];
-//     export_padded(key_bytes, k);
-//
-//     // Deriving round keys to be used in the Feistel scheme
-//     byte round_key_bytes[NUM_ROUNDS * BLOCK_BYTESIZE];
-//     for (int i = 0; i < NUM_ROUNDS; i++) {
-//         if (blake2b(
-//             round_key_bytes + i * BLOCK_BYTESIZE, BLOCK_BYTESIZE,
-//             round_key_bytes, i * BLOCK_BYTESIZE,
-//             key_bytes, BLOCK_BYTESIZE
-//         ) < 0) { return BLAKE2_FAILURE; }
-//     }
-//     byte* cur_key_ptr = round_key_bytes;
-//
-//     byte round_prf_result[BLOCK_BYTESIZE];
-//
-//     memcpy(dst, msg, 2 * BLOCK_BYTESIZE);
-//     byte* left = dst;
-//     byte* right = dst + BLOCK_BYTESIZE;
-//
-//     for (int i = 0; i < NUM_ROUNDS; i++) {
-//         if (blake2b(
-//             round_prf_result, BLOCK_BYTESIZE,
-//             right, BLOCK_BYTESIZE,
-//             cur_key_ptr, BLOCK_BYTESIZE
-//         )) { return BLAKE2_FAILURE; }
-//         for (int j = 0; i < BLOCK_BYTESIZE; j++) {
-//             left[j] = left[j] ^ round_prf_result[j];
-//         }
-//         if (i % 2 == 0) {
-//             left += BLOCK_BYTESIZE;
-//             right -= BLOCK_BYTESIZE;
-//         } else {
-//             left -= BLOCK_BYTESIZE;
-//             right += BLOCK_BYTESIZE;
-//         }
-//         cur_key_ptr += BLOCK_BYTESIZE;
-//     }
-//
-//     return 0;
-// }
 
 #define KDF_DOMAIN_LEN 3
 

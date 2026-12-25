@@ -20,7 +20,10 @@ void mpz_rel_fac_ui (mpz_t to, num_t n, num_t m);
 // Patch a key in range [0,range-1] by shifting it by `patch` modulo `range`.
 void mpz_patch (mpz_t num, const mpz_t range, unsigned long patch);
 
+// Wipe an `mpz_t` and return its memory to the OS
+void mpz_erase(mpz_t num);
+
 // Clear multiple mpz_t numbers at once, terminating the list with NULL.
-void mpz_clears(mpz_t first, ...);
+void mpz_erase_batch(mpz_t first, ...);
 
 #endif
