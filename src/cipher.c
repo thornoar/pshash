@@ -6,6 +6,7 @@
 #include <BLAKE2/blake2-impl.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -301,6 +302,8 @@ static int spool_stream (
 //   nonce (BLOCK_BYTESIZE) || ciphertext || tag (MAC_BYTESIZE)
 // The tag is BLAKE2b-256(key = mac_key, msg = nonce || ciphertext).
 // On decryption the tag is verified before the output file is created.
+// For file outputs, data is written to a temporary file in the same directory
+// and atomically renamed into place on success to avoid leaving corrupted files.
 int encrypt_file(
     const char* out_path,
     const char* in_path,
@@ -313,6 +316,7 @@ int encrypt_file(
     int res = 0;
     FILE* in_file = NULL;
     FILE* out_file = NULL;
+    char* tmp_path = NULL;
     byte nonce[BLOCK_BYTESIZE] = {};
     byte enc_key[MAC_BYTESIZE] = {};
     byte mac_key[MAC_BYTESIZE] = {};
@@ -375,10 +379,32 @@ int encrypt_file(
     if (!strcmp(out_path, "stdout")) {
         out_file = stdout;
     } else {
-        out_file = fopen(out_path, "wb");
+        size_t out_len = strlen(out_path);
+        tmp_path = malloc(out_len + 8);
+        if (tmp_path == NULL) {
+            copy_errbuf(errmsg, out_path);
+            res = ENC_TMP_PATH_ALLOC_FAILURE;
+            goto cleanup;
+        }
+        memcpy(tmp_path, out_path, out_len);
+        memcpy(tmp_path + out_len, ".XXXXXX", 8);
+        int tmp_fd = mkstemp(tmp_path);
+        if (tmp_fd < 0) {
+            copy_errbuf(errmsg, out_path);
+            copy_errbuf(erraux, strerror(errno));
+            free(tmp_path);
+            tmp_path = NULL;
+            res = ENC_TMP_FILE_CREATE_FAILURE;
+            goto cleanup;
+        }
+        out_file = fdopen(tmp_fd, "wb");
         if (out_file == NULL) {
             copy_errbuf(errmsg, out_path);
             copy_errbuf(erraux, strerror(errno));
+            close(tmp_fd);
+            unlink(tmp_path);
+            free(tmp_path);
+            tmp_path = NULL;
             res = ENC_FILE_OPEN_ERROR;
             goto cleanup;
         }
@@ -466,6 +492,19 @@ int encrypt_file(
         goto cleanup;
     }
     out_file = NULL;
+    if (tmp_path != NULL) {
+        if (rename(tmp_path, out_path) != 0) {
+            copy_errbuf(errmsg, out_path);
+            copy_errbuf(erraux, strerror(errno));
+            unlink(tmp_path);
+            free(tmp_path);
+            tmp_path = NULL;
+            res = ENC_TMP_FILE_RENAME_FAILURE;
+            goto cleanup;
+        }
+        free(tmp_path);
+        tmp_path = NULL;
+    }
 
 cleanup:
     secure_zero_memory(key_bytes, sizeof key_bytes);
@@ -480,5 +519,9 @@ cleanup:
     secure_zero_memory(&mac, sizeof mac);
     if (in_file != NULL) { fclose(in_file); }
     if (out_file != NULL && out_file != stdout) { fclose(out_file); }
+    if (tmp_path != NULL) {
+        unlink(tmp_path);
+        free(tmp_path);
+    }
     return res;
 }

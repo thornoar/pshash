@@ -61,6 +61,9 @@ typedef enum error_code {
     ENC_CLOSE_FAILURE,
     ENC_AUTH_FAILURE,
     ENC_TAG_MISMATCH,
+    ENC_TMP_PATH_ALLOC_FAILURE,
+    ENC_TMP_FILE_CREATE_FAILURE,
+    ENC_TMP_FILE_RENAME_FAILURE,
 } error_code;
 
 // Return PRINT_FAILURE from the calling function if a printf-family call fails.

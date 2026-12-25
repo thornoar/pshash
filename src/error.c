@@ -309,6 +309,26 @@ int print_error (error_code errcode, bool last, bool force_full) {
                 " \e[33m|\e[0m The file is altered, or the secret key is wrong.",
             errmsg);
             break;
+        case ENC_TMP_PATH_ALLOC_FAILURE:
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Failed to allocate a temporary filename for this file:\n"
+                " \e[33m|>\e[0m `%s`",
+            errmsg);
+            break;
+        case ENC_TMP_FILE_CREATE_FAILURE:
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Failed to create a temporary file for this output:\n"
+                " \e[33m|>\e[0m `%s`\n"
+                " \e[33m|>\e[0m %s",
+            errmsg, erraux);
+            break;
+        case ENC_TMP_FILE_RENAME_FAILURE:
+            sprintf(msgbuf,
+                " \e[33m|\e[0m Failed to move the temporary file into place:\n"
+                " \e[33m|>\e[0m `%s`\n"
+                " \e[33m|>\e[0m %s",
+            errmsg, erraux);
+            break;
         case CONFIG_FILE_FORMAT_ERROR:
             sprintf(msgbuf,
                 " \e[33m|\e[0m Malformed configuration file line:\n"
