@@ -52,15 +52,15 @@ void key_range(mpz_t to, const configuration* config);
 // `key_range(config)`.
 //
 // `key` is modified
-void multiselect (char* to, const configuration* config, mpz_t key);
+void choose_and_merge (char* to, const configuration* config, mpz_t key);
 
-// The inverse of `multiselect`: return a number that would produce
+// The inverse of `choose_and_merge`: return a number that would produce
 // a given password as the result of selection. An error code is returned
 // if the password contains invalid characters. This function also sets
 // the source configuration that would produce the specified password.
 //
 // `to` and `config` are output parameters.
-int unmultiselect (mpz_t to, configuration* config, const char* pwd);
+int unchoose_and_merge (mpz_t to, configuration* config, const char* pwd);
 
 // Place a shorthand specification of the source distribution of `config`
 // in `to`. E.g. "[(26,8),(26,8),(12,5),(10,4)]"

@@ -338,9 +338,9 @@ static int unmerge_lists (mpz_t to, configuration* config, char** lsts, const ch
     return 0;
 }
 
-// multiselect a password string from a given source configuration, and put it in `to`.
+// choose_and_merge a password string from a given source configuration, and put it in `to`.
 // `key` is modified
-void multiselect (char* to, const configuration* config, mpz_t key) {
+void choose_and_merge (char* to, const configuration* config, mpz_t key) {
     char buf[config->size][MAX_SRC_SIZE];
     char* selections[config->size];
     for (num_t i = 0; i < config->size; i++) { selections[i] = buf[i]; }
@@ -384,7 +384,7 @@ char repeating (const char* str) {
     return 0;
 }
 
-int unmultiselect (mpz_t to, configuration* config, const char* pwd) {
+int unchoose_and_merge (mpz_t to, configuration* config, const char* pwd) {
     char c = repeating(pwd);
     if (c != 0) {
         copy_errbuf(errmsg, pwd);

@@ -251,7 +251,7 @@ int dispatch () {
             { elts_digits, ELTS_DIGITS_LEN, 0 },
         };
         configuration cur_config[1] = {{ cur_srcs, SRC_COUNT }};
-        mpz_new(k); check_clear_return(unmultiselect(k, cur_config, args[0]), k);
+        mpz_new(k); check_clear_return(unchoose_and_merge(k, cur_config, args[0]), k);
         char k_num_str[NUM_MAX_LEN];
         mpz_get_str(k_num_str, 10, k);
         if (plain_opt) { res = output(k_num_str); }

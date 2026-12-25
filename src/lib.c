@@ -19,7 +19,7 @@ int generate_password (
     mpz_new(k); check_clear_return(read_secret_key(k, secret_str), range, p, k);
     mpz_patch(k, range, patch);
     mpz_new(k_enc); check_clear_return(encrypt_number(k_enc, range, p, k, 0), range, p, k, k_enc);
-    multiselect(to, config, k_enc);
+    choose_and_merge(to, config, k_enc);
     mpz_erase_batch(range, p, k, k_enc, NULL);
 
     return 0;
@@ -32,7 +32,7 @@ int retrieve_public_key (
     unsigned long patch,
     configuration* config
 ) {
-    mpz_new(k_enc); check_clear_return(unmultiselect(k_enc, config, pwd_str), k_enc);
+    mpz_new(k_enc); check_clear_return(unchoose_and_merge(k_enc, config, pwd_str), k_enc);
     mpz_new(range); key_range(range, config);
     mpz_new(k); check_clear_return(read_secret_key(k, secret_str), k_enc, range, k);
     mpz_patch(k, range, patch);
@@ -62,7 +62,7 @@ int select_password (
     const configuration* config
 ) {
     mpz_new(k); check_clear_return(read_secret_key(k, keystr), k);
-    multiselect(to, config, k);
+    choose_and_merge(to, config, k);
     mpz_erase(k);
 
     return 0;
