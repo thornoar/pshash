@@ -78,16 +78,21 @@ The traditional model of password management has been failing for the past 25-30
 To combat this problem, various password management software systems have been introduced. Each of them makes a certain trade-off between convenience and security. We introduce \texttt{pshash} --- a
 deterministic ``on-the-fly'' password generation algorithm based on
 selecting characters from predefined sources. The selection of
-characters and their order are derived from two secret numbers (the
-``choice private key'' and ``shuffle private key'') provided by the
-user, and the resulting character string can be used as a password.
-Our algorithm differs from its alternatives in that it sacrifices a
-great deal of convenience (the user is required to memorize a
-relatively large amount of entropy to achieve good security), but at
-this cost it can be extremely minimal, stateless, portable and self-sufficient, reducing the amount of attack surfaces. Implementations of our algorithm also provide methods to more easily remember the private keys, namely arithmetic expressions and mnemonic incantations. The main implementation is written in the Haskell language which fits perfectly for this purpose, practically making the program bug-free by means of strong typing and immutability.
+characters and their order are derived from
+% two secret numbers (the
+% ``choice private key'' and ``shuffle private key'') provided by the
+% user, and the resulting character string can be used as a password.
+% Our algorithm differs from its alternatives in that it sacrifices a
+% great deal of convenience (the user is required to memorize a
+% relatively large amount of entropy to achieve good security), but at
+% this cost it can be extremely minimal, stateless, portable and self-sufficient, reducing the amount of attack surfaces. Implementations of our algorithm also provide methods to more easily remember the private keys, namely arithmetic expressions and mnemonic incantations. The main implementation is written in the Haskell language which fits perfectly for this purpose, practically making the program bug-free by means of strong typing and immutability.
+two numbers: one \textit{public key} (which comes from the name of the website), and one \textit{secret key} which is kept private by the user.
+The public key is encrypted with the secret key to yield the \textit{selection key} which is then used to select the password string.
+Our algorithm differs from its alternatives in that it sacrifices a great deal of convenience (the user is required to memorize about 142 bits of entropy, under the standard configuration, to achieve good security), but at this cost it can be extremely minimal, stateless, portable and self-sufficient, reducing the amount of attack surfaces.
+Implementations of our algorithm also provide a method to more easily remember the secret key, namely what we call ``mnemonic incantations''. The main implementation is written in the C language for its low-level flexibility and portability. Current advancements in AI allow the programmer to more easily produce memory-safe and bug-free code in C.
 
 \textbf{Keywords:}
-Passwords, Authentication, Combinatorics, Set Functions, Injectivity, Functional Programming
+Passwords, Authentication, Combinatorics, Set Functions, Injectivity
 
 \section{Introduction} \label{intro}
 
@@ -98,34 +103,40 @@ In our time, the average computer user has more than 40 different accounts which
 
   \item \textbf{Using a password manager.} These are software programs that can store a user's passwords in an encrypted database, allowing the user to decrypt it using a \emph{master password}. Examples include 1Password \cite{1password}, Google Chrome \cite{google}, and Mozilla Firefox \cite{firefox}. A great advantage of password managers is the ability to create random and provably strong passwords on behalf of the user. However, password managers have been criticised for insecure database storage formats \cite{gasti} and auto-fill policies \cite{attacks}, which both leave doors for various attacks. It appears that the sources of most vulnerabilities are 1) the fact that passwords are stored on disk, albeit in an encrypted form; and 2) the tight integration of password managers with browsers, provided for the sake of convenience and some security features such as defence against phishing and spoofing \cite{ross}. Additionally, many password managers are closed-source, which hinders one's trust that the password manager will not abuse the passwords it stores.
 
-  \item \textbf{Using a deterministic ``on-the-fly'' password generator.} These are programs that allow the user to derive a password from their identity and a secret master password, using a stateless (usually hash-based) function. An example is PwdHash \cite{ross} as well as \cite{jubur}. This approach eliminates the problem of storage, since nothing is ever stored on disk. However, being based on well-known hash functions opens such schemes to dictionary attacks and brute-force attacks, although mitigated in \cite{conv}. In addition, deterministic password generators are still more complicated than they could be, and they often require users to provide their identity, a requirement that should not be necessary.
+  \item \textbf{Using a deterministic ``on-the-fly'' password generator.} These are programs that allow the user to derive a password from their identity and a secret master password, using a stateless (usually hash-based) function. An example is PwdHash \cite{ross} as well as \cite{jubur}. This approach eliminates the problem of storage, since nothing is ever stored on disk.
+  However, such schemes usually integrate with the browser or provide other convenience features which potentially hinder security.
+  In addition, existing solutions are still more complicated than they could be, and they often require users to provide their identity, a requirement that should not be necessary.
 \end{itemize}
 
-In this paper, we describe a new ``on-the-fly'' password generation algorithm \texttt{pshash} that differs from its alternatives in two important ways:
+In this paper, we describe a new ``on-the-fly'' password generation scheme \texttt{pshash} that differs from its alternatives in two important ways:
 
 \begin{itemize}
-  \item \texttt{pshash} is extremely minimalistic (written in under 200 lines of code) and standalone, which makes it very portable and easy to implement on any platform and in any programming language that supports arbitrary-precision arithmetic (see Section \ref{impl} for a discussion of \texttt{pshash}'s implementation). The program is detached from any external service or browser.
+  \item \texttt{pshash} is extremely minimalistic, which makes it very portable and easy to implement on any platform and in any programming language that supports arbitrary-precision arithmetic (see Section \ref{impl} for a discussion of \texttt{pshash}'s implementation).
 
-  \item Our algorithm uses a custom universal hash function instead of the industry standards of cryptographic hashing such as SHA-256 or Salsa20. This means that our algorithm is immune to attacks targeting these hash functions, such as dictionary attacks which use pre-computed hash tables.
+  \item The program is standalone and detached from any external service or browser. This eliminates a class of attacks that rely on the interface between different pieces of software.
 \end{itemize}
 
-The above benefits come at the cost of convenience, which means that \texttt{pshash} is probably ill-suited for mass adoption. However, it fits perfectly for technically educated users who do not mind memorizing a couple of 20+ digit numbers.
-
-One final remark: our algorithm is by no means the ``best'' from a security or efficiency standpoint. It is in fact quite inefficient. We argue, however, that it is secure \emph{enough} and fast \emph{enough} for the purposes of personal password management, and more than anything, it serves as a proof of concept that can later be improved upon.
+The above benefits come at the cost of convenience, which means that \texttt{pshash} is probably ill-suited for mass adoption. However, it fits perfectly for technically educated users who do not mind memorizing a 40+ digit number.
 
 \section{The Algorithm Specification} \label{spec}
 
-In this section, we give a full description of \texttt{pshash}. The algorithm is a pure stateless function that takes as input three values:
+In this section, we give a full description of the \texttt{pshash} algorithm. The algorithm is a pure function that takes as input three values:
 
 \begin{itemize}
-  \item The name (or any other distinct identifier, for that matter) of the website for which a password is required, called the \emph{public key} and denoted $p$;
-  \item A secret non-negative integer $k_1$ which lies in a vast range (on the order of $2^{142}$, typically), called the \emph{choice private key};
-  \item Another secret non-negative integer $k_2$, which lies in a smaller range of numbers (on the order of $2^{83}$, typically), called the \emph{shuffle private key}.
+  \item The name (or any other distinct identifier, for that matter) of the website for which a password is required, called the \emph{public keystring} and denoted $s_p$;
+  \item A string $s_k$, called the \emph{secret keystring}, which represents a large non-negative integer;
+  \item A \emph{source configuration} $\conf$ which specifies the format of the password (for example, the standard configuration is 8 lower-case letters, 8 upper-case letters, 5 special characters and 4 digits)
 \end{itemize}
 
-The function returns a string of characters which we call a ``pseudo-hash'' since it is not a full cryptographic hash but has some of its properties. \texttt{pshash} does not produce characters from the keys directly, but instead uses them to select characters from predefined strings, which makes it easier to naturally ensure that the pseudo-hash complies with a website's password requirements. The algorithm also supports different password templates, called \emph{source configurations.} We will now consider the algorithm in detail.
+The function returns a string of characters which the user can then type into the password box on the website in question. Here is a diagram of the full operation pipeline:
 
-\subsection{Preliminary Terminology and Notation}
+
+
+\subsection{Password Selection}
+
+It is more natural to start at the end of the pipeline, by defining the $\mc$ function.
+
+\subsubsection{Preliminary Notation}
 
 Symbols $A, B, C$ will denote arbitrary sets (unless specified otherwise). $\N_0$ is the set of all non-negative integers.
 
@@ -145,9 +156,9 @@ Let $n,m \in \N,\ m \leq n$. The quantity $n!/(n-m)! = n \cdot (n-1) \cdot \ldot
 
 Consider a function $f$ of many arguments $a_0, a_2, ..., a_{n-1}$. Then with the expression $f(a_0, ..., a_{i-1}, -, a_{i+1}, ..., a_{n-1})$ we will denote the function of one argument $a_i$ where all others are held constant.
 
-\subsection{Enumerating List Selections}
+\subsubsection{Enumerating List Selections}
 
-The purpose of the public key $p$ is solely to allow the user to generate different passwords with the same set of private keys. Therefore, it need not be an integral part of the core \texttt{pshash} algorithm. In this and the following subsections we will build the function $\h(\conf, k_1, k_2)$ which accepts a source configuration and two private keys to produce a pseudo-hash, and the public key will be introduced later.\\
+% The purpose of the public key $p$ is solely to allow the user to generate different passwords with the same set of private keys. Therefore, it need not be an integral part of the core \texttt{pshash} algorithm. In this and the following subsections we will build the function $\h(\conf, k_1, k_2)$ which accepts a source configuration and two private keys to produce a pseudo-hash, and the public key will be introduced later.\\
 
 \begin{definition}[First-order choice function]
   \label{c1ek}
@@ -157,7 +168,7 @@ The purpose of the public key $p$ is solely to allow the user to generate differ
   \]
 \end{definition}
 
-It corresponds to picking one element from the source according to the key. For a fixed source $E$, the choice function is periodic with a period of $|E|$ and is injective  on the interval $(|E|)$ with respect to $k$. Injectivity is a very important property for a pseudo-hash function, since it determines the number of keys that produce different outputs. When describing injectivity on intervals, the following definition proves useful:\\
+It corresponds to picking one element from the source according to the key. For a fixed source $E$, the choice function is periodic with a period of $|E|$ and is injective  on the interval $(|E|)$ with respect to $k$. Injectivity is a very important property, since it determines the number of keys that produce different outputs. When describing injectivity on intervals, the following definition proves useful:\\
 
 \begin{definition}
   Let $A$ be a finite set and let $f \colon \N_0 \to A$ be a function. The \emph{spread} of $f$ is defined to be the largest number $n$ such that, for all distinct $k_1, k_2 \in \N_0$, the following implication holds:
@@ -173,19 +184,18 @@ Trivially, if $\spr{f} \geq n$, then $f$ is injective on $(n)$, but the converse
   \label{map}
   Let $f \colon \N_0 \to A,\ g \colon \N_0 \to B$ be two functions such that $\spr{f} \geq n$ and $\spr{g} \geq m$. Define the function $h \colon \N_0 \to [A,B]$ as follows:
   \[
-    h(k) = [f(\li^n k),\ g(\li_n k + T(\li^n k))],
+    h(k) = [f(\li^n k),\ g(\li_n k)],
   \]
-  where $T \colon \N_0 \to \N_0$ is a fixed function, referred to as an \textbf{argument shift function.} It is then stated that $\spr{h} \geq n m$.
+  We state that $\spr{h} \geq n m$.
 \end{proposition}
 \begin{proof}
   Assume that $k_1 \ne k_2$ and $h(k_1) = h(k_2)$. Since $h$ returns an ordered list, the equality of lists is equivalent to the equality of both their respective entries:
   \begin{align*}
     f(\li^n k_1) &= f(\li^n k_2),\\
-    g(\li_n k_1 + T(\li^n k_1)) &= g(\li_n k_2 + T(\li^n k_2)).
+    g(\li_n k_1) &= g(\li_n k_2).
   \end{align*}
-  Since $f$ is injective on $(n)$, we see that $\li^n k_1 = \li^n k_2$. Consequently, it follows from $k_1 \ne k_2$ that $\li_n k_1 \ne \li_n k_2$ and so $\li_n k_2 + T(\li^n k_1) \ne \li_n k_2 + T(\li^n k_2)$. We then utilize the definition of $\spr{g}$:
+  Since $f$ is injective on $(n)$, we see that $\li^n k_1 = \li^n k_2$. Consequently, it follows from $k_1 \ne k_2$ that $\li_n k_1 \ne \li_n k_2$ and so $\li_n k_2 \ne \li_n k_2$. We then utilize the definition of $\spr{g}$:
   \begin{align*}
-    |\li_n k_1 + T(\li^n k_1) - \li_n k_2 - T(\li^n k_2)| &\ge m,\\
     |\li_n k_1 - \li_n k_2| &\ge m,\\
     \left| \frac{k_1 - \li^n k_1}{n} - \frac{k_2 - \li^n k_2}{n} \right| &\ge m,\\
     \left| \frac{k_1 - k_1}{n} \right| &\ge m,\\
@@ -199,9 +209,8 @@ With this proposition at hand, we have a natural way of extending the definition
 \begin{definition}
   Let $E$ be a source with cardinality $|E| = n$, and let $k \in \N_0,\ 2 \le m \le n$. The \emph{choice function of order $m$} is defined for $E$ and $k$ recursively as follows:
   \[
-    \cc^m (E,k) = [E : \li^n k] \uplus \cc^{m-1}(E', k'),
+    \cc^m (E,k) = [E : \li^n k] \uplus \cc^{m-1}(E \wo \li^n k, \li_n k).
   \]
-  where $E' = E \wo \li^n k$ and $k' = \li_n k + T(\li^n k)$, while $T \colon \N_0 \to \N_0$ is some fixed argument shift function.\\
 \end{definition}
 
 \begin{proposition}
@@ -223,41 +232,45 @@ The above result is especially valuable considering the fact that there are exac
 \]
 and therefore a periodic function with a spread of exactly $\rf{n}{m} =: \#^m (E)$.
 
-These properties make the choice function a fine candidate for a pseudo-hash map. Suppose that the source $E$ is composed from lower-case and upper-case characters, as well as special symbols and digits:
-\[
-  E = 
-  \text{\texttt{"qwertyuiopasdfghjklzxcvbnmQWERTYUIOPASDFGHJKLZXCVBNM0123456789!@\#\$\%"}}
-\]
+% These properties make the choice function a password decoding map. Suppose that the source $E$ is composed from lower-case and upper-case characters, as well as special symbols and digits:
+% \[
+%   E = 
+%   \text{\texttt{"qwertyuiopasdfghjklzxcvbnmQWERTYUIOPASDFGHJKLZXCVBNM0123456789!@\#\$\%"}}
+% \]
+%
+% The choice function gives us a way to enumerate all possible ways to select a sub-list from $E$.
+% % What is more, these selections can be made more ``random'' and unpredictable by means of complicating the argument shift function $T$. For example, we may set $T(\li^n k)$ to the ASCII value of the character $E : \li^n k$. This way, each chosen character will influence the choice of the next, making the function non-linear and unpredictable, preventing it from following any algebraic laws.
+% Here is a little input-output table for the choice function of order 10 with the specified source:
+%
+% \begin{center}
+% \renewcommand{\arraystretch}{1.5}
+% \begin{tabular}{c|c}
+%   input & output\\
+%   \hline
+%   123 & \texttt{4wqertyuio}\\
+%   \hline
+%   124 & \texttt{52NgJfZIk7}\\
+%   \hline
+%   125 & \texttt{63MfHs9\$Da}\\
+%   \hline
+%   126 & \texttt{740VbDo6@u}\\
+%   \hline
+%   127 & \texttt{851Br469\$S}\\
+% \end{tabular}
+% \end{center}
+%
+% There is, however, a serious problem. This selection method does not guarantee that the chosen 10 symbols will contain lower-case and upper-case characters, as well as digits and special symbols, all at the same time. Since the choice function is bijective, there is a key that produces the combination \texttt{"djaktpsnei"}, which will not be accepted as a password in many places, because it contains only one category of symbols.
 
-The choice function gives us a way to enumerate all possible ways to select a sub-list from $E$. What is more, these selections can be made more ``random'' and unpredictable by means of complicating the argument shift function $T$. For example, we may set $T(\li^n k)$ to the ASCII value of the character $E : \li^n k$. This way, each chosen character will influence the choice of the next, making the function non-linear and unpredictable, preventing it from following any algebraic laws. Here is a little input-output table for the choice function of order 10 with the specified source and shift function:
+\subsubsection{Elevating the Choice Function}
 
-\begin{center}
-\renewcommand{\arraystretch}{1.5}
-\begin{tabular}{c|c}
-  input & output\\
-  \hline
-  123 & \texttt{41BeGs9\$Dd}\\
-  \hline
-  124 & \texttt{52NgJfZIk7}\\
-  \hline
-  125 & \texttt{63MfHs9\$Da}\\
-  \hline
-  126 & \texttt{740VbDo6@u}\\
-  \hline
-  127 & \texttt{851Br469\$S}\\
-\end{tabular}
-\end{center}
-
-There is, however, a serious problem. This selection method does not guarantee that the chosen 10 symbols will contain lower-case and upper-case characters, as well as digits and special symbols, all at the same time. Since the choice function is bijective, there is a key that produces the combination \texttt{"djaktpsnei"}, which will not be accepted as a password in many places, because it contains only one category of symbols.
-
-\subsection{Elevating the Choice Function}
+To ensure that a certain number of each character category is included in the selected string, we next extend the choice function to work with multiple sources.\\
 
 \begin{definition}
   Let $\conf$ be list of pairs $(E_i, m_i)$, where $E_i$ are sources, $|E_i| = n_i,\ m_i \le n_i$, for $i \in (N)$. The \emph{elevated choice function} $\elv(\conf, -)$ corresponding to these data is defined for a key $k \in \N_0$ by means of the following recursion:
   \[
-    \elv(\conf, k) = \left[ \cc^{m_0}(E_0, \li^{n_0} k) \right] \uplus \elv(\conf \wo 0, \li_{n_0} k + T(\li^{n_0} k)),
+    \elv(\conf, k) = \left[ \cc^{m_0}(E_0, \li^{n_0} k) \right] \uplus \elv(\conf \wo 0, \li_{n_0} k).
   \]
-  where $T \colon \N_0 \to \N_0$ is an argument shift function. The base of the recursion is given when $\conf$ is empty, in which case $\elv([], k) = []$. Otherwise, for every key $k$, its image under $\elv(\conf, -)$ is an element of
+  The base of the recursion is given when $\conf$ is empty, in which case $\elv([], k) = []$. Otherwise, for every key $k$, its image under $\elv(\conf, -)$ is an element of
   \[
     \operatorname{cod} \left( \elv(\conf, -) \right) = \left[ [E_0]_{m_0}, [E_1]_{m_1}, ..., [E_N]_{m_N} \right].
   \]
@@ -271,16 +284,16 @@ In other words, the elevated choice function is a ``mapping'' of the choice func
 \end{align}
 where $E_i$, $n_i$, and $m_i$ compose the configuration $\conf$. In fact, due to the rule of product in combinatorics, we see that the expression in (\ref{elspr}) directly corresponds to the number of possible multiselections from $\conf$, or $\#^{\elv} (\conf)$ for short. Therefore, $\elv(\conf, -)$ is bijective on the interval $\left( \#^{\elv} (\conf) \right)$ and periodic with period $\#^{\elv} (\conf)$.
 
-This solves the problem of lacking symbol categories --- now we can separate upper-case letters, lower-case letters, numbers, etc., into different sources and apply the elevated choice function, specifying the number of symbols from each source. However, there are two issues arising:
+This solves the problem of lacking symbol categories --- now we can separate upper-case letters, lower-case letters, numbers, etc., into different sources and apply the elevated choice function, specifying the number of symbols from each source. However, these symbols can additionally be mixed together, and the elevated choice function provides no way of doing so.
 
-\begin{itemize}
-  \item The result of the elevated choice function will be something like \texttt{"amwYXT28@!"}, which is not a bad password, but it would be nice to be able to shuffle the individual selections between each other instead of lining them up one after another.
-  \item Despite the fact that the argument shift function makes the password selection chaotic, the function is a bijection, which means that it can be reversed. With sufficient knowledge of the algorithm, an attacker can write an inverse algorithm that retrieves the private key from the resulting password. The way to solve this problem is to make the choice function artificially non-injective, or non-collision-free, in a controlled way. In such case, many different keys will produce the same password, and it will be impossible to know which one of them is the correct one. This violates the common non-collision property of hash functions, but it is necessary given the nature of the function we are building.
-\end{itemize}
+% \begin{itemize}
+%   \item The result of the elevated choice function will be something like \texttt{"amwYXT28@!"}, which is not a bad password, but it would be nice to be able to shuffle the individual selections between each other instead of lining them up one after another.
+%   \item Despite the fact that the argument shift function makes the password selection chaotic, the function is a bijection, which means that it can be reversed. With sufficient knowledge of the algorithm, an attacker can write an inverse algorithm that retrieves the private key from the resulting password. The way to solve this problem is to make the choice function artificially non-injective, or non-collision-free, in a controlled way. In such case, many different keys will produce the same password, and it will be impossible to know which one of them is the correct one. This violates the common non-collision property of hash functions, but it is necessary given the nature of the function we are building.
+% \end{itemize}
+%
+% We will solve one problem at a time.
 
-We will solve one problem at a time.
-
-\subsection{The Merge Function}
+\subsubsection{The Merge Function}
 
 \begin{definition}
   Let $f \colon A \times B \to C$ be a function. We say that $f$ is
@@ -303,23 +316,19 @@ however, stronger than that.\\
   C$ be functions such that $\spr{f} \ge n$ and $\spr{g} \ge m$, where
   the spread is taken with respect to the second argument. Assume also
   that $g$ is absolutely injective with respect to the first argument.
-  % \[
-  %   \forall (b_1,k_1), (b_2,k_2) \in B \times \N_0,\ \ g(b_1, k_1) = g(b_2, k_2) \implies b_1 = b_2.
-  % \]
   Define the function $h \colon A \times \N_0 \to C$ by
   \[
-    h(a, k) = g(f(a, \li^n k), \li_n k + T(\li^n k)),
+    h(a, k) = g(f(a, \li^n k), \li_n k),
   \]
   where $T \colon \N_0 \to \N_0$ is an argument shift function. It is then stated that $\spr{h} \ge n m$ with respect to $k$.
 \end{proposition}
 \begin{proof}
   Take an element $a \in A$ and let $k_1, k_2$ be distinct numbers such that $h(a, k_1) = h(a, k_2)$. It means that
   \[
-    g(f(a, \li^n k_1), \li_n k_1 + T(\li^n k_1)) = g(f(a, \li^n k_2), \li_n k_2 + T(\li^n k_2)).
+    g(f(a, \li^n k_1), \li_n k_1) = g(f(a, \li^n k_2), \li_n k_2).
   \]
   Since $g$ is absolutely injective, we see that $f(a, \li^n k_1) = f(a, \li^n k_2)$, which means that $\li^n k_1 = \li^n k_2$, since $f$ is injective on the interval $(n)$. Now, since the first argument of $g$ in the above equation is the same, we can use the definition of spread for the function $g$:
   \begin{align*}
-    |\li_n k_1 + T(\li^n k_1) - \li_n k_2 - T(\li^n k_2)| &\ge m,\\
     |\li_n k_1 - \li_n k_2| &\ge m,\\
     \left| \frac{k_1 - \li^n k_1}{n} - \frac{k_2 - \li^n k_2}{n} \right| &\ge m,\\
     \left| \frac{k_1 - k_2}{n} \right| &\ge m,\\
@@ -337,11 +346,11 @@ however, stronger than that.\\
   with the following recursive procedure: for $\alpha \in [E_1]_{m_1},\ \beta \in [E_2]_{m_2},\ k \in \N_0$, consider two cases:
   \begin{enumerate}
     \item Either $\alpha$ or $\beta$ is empty, that is, $m_1 = 0$ or $m_2 = 0$. Then we set $\m^2 (\alpha, \beta, k)$ to $\alpha \uplus \beta$.
-    \item Neither $\alpha$ nor $\beta$ is empty. Then we will assume that the merge function is already defined for $(\alpha \wo 0, \beta, -)$ and $(\alpha, \beta \wo 0, -)$. Let $s_1$ be the spread of the function $\m^2(\alpha \wo 0, \beta, -)$ and $s_2$ be the spread of $\m^2 (\alpha, \beta \wo 0, -)$. Finally, denote the remainder $\li^{(s_1+s_2)}k$ by $k'$. The merge of $\alpha$ and $\beta$ with key $k$ and an argument shift function $T \colon \alpha \uplus \beta \to \N_0$ is defined as
+    \item Neither $\alpha$ nor $\beta$ is empty. Then we will assume that the merge function is already defined for $(\alpha \wo 0, \beta, -)$ and $(\alpha, \beta \wo 0, -)$. Let $s_1$ be the spread of the function $\m^2(\alpha \wo 0, \beta, -)$ and $s_2$ be the spread of $\m^2 (\alpha, \beta \wo 0, -)$. The merge of $\alpha$ and $\beta$ with key $k$ is defined as
       \[
         \m^2(\alpha, \beta, k) = \begin{cases}
-          [\alpha : 0] \uplus \m^2(\alpha \wo 0, \beta, k' + T(\alpha : 0)),\ \mathrm{if}\ k' < s_1,\\
-          [\beta : 0] \uplus \m^2(\alpha, \beta \wo 0, k' + T(\beta : 0)),\ \mathrm{otherwise}.\\
+          [\alpha : 0] \uplus \m^2(\alpha \wo 0,\ \beta,\ \li^{(s_1 + s_2)}k),\ \mathrm{if}\ \li^{(s_1+s_2)}k < s_1,\\
+          [\beta : 0] \uplus \m^2(\alpha,\ \beta \wo 0,\ \li^{(s_1 + s_2)}k),\ \mathrm{otherwise}.\\
         \end{cases}
       \]
   \end{enumerate}
@@ -350,16 +359,17 @@ The merge function takes two lists and combines them together in one, in such a 
 
 \begin{proposition}
   \label{m2inj}
-  If $\alpha$ and $\beta$ are non-empty lists, the function $\m^2(\alpha, \beta, -)$ is injective on the interval $(s_1 + s_2)$, where $s_1, s_2$ are as given in Definition \ref{m2def}.
+  If $\alpha$ and $\beta$ are non-empty non-intersecting lists, the function $\m^2(\alpha, \beta, -)$ is injective on the interval $(s_1 + s_2)$, where $s_1, s_2$ are as given in Definition \ref{m2def}.
 \end{proposition}
 \begin{proof}
   Consider two numbers $k_1, k_2 \in (s_1 + s_2)$ such that
   \[
     \m^2(\alpha, \beta, k_1) = \m^2(\alpha, \beta, k_2) =: \gamma.
   \]
-  Since the lists $\alpha$ and $\beta$ have empty intersection (being taken from distinct sources $E_1$ and $E_2$), we see that either $k_1, k_2 < s_1$ or $k_1, k_2 \ge s_1$, as otherwise we would have $\alpha : 0 = \gamma : 0 = \beta : 0$. If $k_1, k_2 < s_1$, we see from Definition \ref{m2def} that
+  Since the lists $\alpha$ and $\beta$ have empty intersection (being taken from distinct sources $E_1$ and $E_2$), we see that either $k_1, k_2 < s_1$ or $k_1, k_2 \ge s_1$, as otherwise we would have $\alpha : 0 = \gamma : 0 = \beta : 0$.
+  If $k_1, k_2 < s_1$, we see from Definition \ref{m2def} that
   \[
-    \m^2 (\alpha \wo 0, \beta, k_1 + T(\alpha : 0)) = \m^2 (\alpha \wo 0, \beta, k_2 + T(\alpha : 0)).
+    \m^2 (\alpha \wo 0, \beta, k_1) = \m^2 (\alpha \wo 0, \beta, k_2).
   \]
   Since $|k_1 - k_2| < s_1 = \spr{\m^2(\alpha \wo 0, \beta)}$, we must have $k_1 = k_2$ by the definition of spread. The case $k_1, k_2 \geq s_1$ is similar.
 \end{proof}
@@ -383,16 +393,6 @@ The above proposition entails that the spread of $\m^2(\alpha, \beta, -)$ equals
   q.e.d.
 \end{proof}
 
-% \begin{proposition}
-%   \label{m2surj}
-%   For any lists $\alpha \in [E_1]_{m_1}$ and $\beta \in [E_2]_{m_2}$, the function $\m^2(\alpha, \beta, -)$ is surjective.
-% \end{proposition}
-% \begin{proof}
-%   We again employ induction over $m_1 + m_2$, with the base case being where either $m_1 = 0$ or $m_2 = 0$
-% \end{proof}
-%
-% Using basic combinatorics, we can see that the number $(m_1 + m_2)!/(m_1 ! \cdot m_2 !)$ corresponds to the number of all possible ways to merge the lists $\alpha$ and $\beta$, which we will denote by $\#^\m (\alpha, \beta)$. It means that the function $\m^2 (\alpha, \beta, -)$ is in fact surjective, and therefore bijective, on the interval from zero to its spread.
-
 Now we will expand the merge function to an arbitrary number of lists.\\
 
 \begin{definition}
@@ -401,10 +401,10 @@ Now we will expand the merge function to an arbitrary number of lists.\\
     \label{mNdef}
     \m^N (\overline{\alpha}, k) = \begin{cases}
       \m^2 (\alpha_0, \alpha_1, k),\ \ N = 2,\\
-      \m^2 (\alpha_0, \m^{N-1} (\overline{\alpha} \wo 0, \li^s k), \li_s k + T(\alpha_0)),\ \ N > 2,
+      \m^2 (\alpha_0, \m^{N-1} (\overline{\alpha} \wo 0, \li^s k), \li_s k),\ \ N > 2,
     \end{cases}
   \end{align}
-  where $s$ is the spread of the function $\m^{N-1} (\overline{\alpha} \wo 0, -)$, and $T \colon \overline{\alpha} \to \N_0$ is an argument shift function.\\
+  where $s$ is the spread of the function $\m^{N-1} (\overline{\alpha} \wo 0, -)$.\\
 \end{definition}
 
 \begin{proposition}
@@ -422,23 +422,22 @@ Now we will expand the merge function to an arbitrary number of lists.\\
   where $x \in \N_0$ is any fixed number. Then, applying Proposition \ref{comp}, we see that the $\ge$ sign in (\ref{sprmN}) holds for $\m^N (\overline{\alpha}, -)$.\\
   Now, denoting $m = \spr{\m^2 (\alpha_0, \m^{N-1}(\overline{\alpha} \wo 0, x), -)}$ and $n = \spr{\m^{N-1}(\overline{\alpha} \wo 0, -)}$, for all $k \in \N_0$ we have
   \begin{align*}
-    \m^N(\overline{\alpha}, k + mn) &= \m^2(\alpha_0, \m^{N-1}(\overline{\alpha} \wo 0, \li^n (k + mn)), \li_n (k + mn) + T(\alpha_0))\\
-    &= \m^2(\alpha_0, \m^{N-1}(\overline{\alpha} \wo 0, \li^n k), m + \li_n k + T(\alpha_0)) = \m^N (\overline{\alpha}, k),
+    \m^N(\overline{\alpha}, k + mn) &= \m^2(\alpha_0, \m^{N-1}(\overline{\alpha} \wo 0, \li^n (k + mn)), \li_n (k + mn)) = \m^2(\alpha_0, \m^{N-1}(\overline{\alpha} \wo 0, \li^n k), m + \li_n k) = \m^N (\overline{\alpha}, k),
   \end{align*}
   so the function $\m^N(\overline{\alpha}, -)$ is periodic with period $mn$, which means that its spread is equal to $mn$, as desired.
 \end{proof}
 
-\subsection{Merging the Multiselection} \label{mergemult}
+\subsubsection{Merging the Multiselection} \label{mergemult}
 
 \begin{definition}
   Let $\conf$ be a source configuration of pairs $(E_i, m_i)$ for $i \in (N)$, and let $k$ be a non-negative integer. We define the \emph{merged choice function} corresponding to $\conf$, as follows:
   \[
-    \mc(\conf, k) = \m^N \left( \elv(\conf, \li^n k),\ \li_n k + T(\li^n k) \right),
+    \mc(\conf, k) = \m^N \left( \elv(\conf, \li^n k),\ \li_n k \right),
   \]
-  where $n$ is the spread of the elevated choice function $\elv(\conf, -)$, while $T \colon \N_0 \to \N_0$ is a fixed argument shift function.\\
+  where $n$ is the spread of the elevated choice function $\elv(\conf, -)$.\\
 \end{definition}
 
-In other words, the merged choice function selects $N$ lists from the configuration via $\elv$, and then merges them together using $\m^N$. We have therefore solved our first problem --- the password resulting from this new pseudo-hash function will have different categories of characters mixed together. What is more important, there is no information lost in the process, which is illustrated by the following proposition:\\
+In other words, the merged choice function selects $N$ lists from the configuration via $\elv$, and then merges them together using $\m^N$. We have therefore solved our decoding problem --- the password resulting from this function will have different categories of characters mixed together. What is more important, there is no information lost in the process, which is illustrated by the following proposition:\\
 
 \begin{proposition}
   Let $\conf$ be a source configuration of length $N$. The following equality takes place for the spread of the merged choice function:
@@ -449,7 +448,7 @@ In other words, the merged choice function selects $N$ lists from the configurat
   where $\overline{\alpha}$ is the multiselection arising from the application of $\elv$, while $n_i$ are the lengths of the sources $E_i$ in the configuration $\conf$. Moreover, the function $\mc(\conf, -)$ is periodic with the period of its spread.
 \end{proposition}
 \begin{proof}
-  Since the merge function $\m^N$ preserves the order of the lists it merges, we can see that it is absolutely injective with respect to its first argument, $\overline{\alpha}$. Indeed, no matter how the multiselection $\overline{\alpha}$ is merged, all elements of, say, $E_0$, can be read from the resulting merged list in the order that they were originally. In other words, the list $\alpha_0 \in \overline{\alpha}$ can be reconstructed from the output of $\m^N (\overline{\alpha}, k)$ for all $k$. And so can $\alpha_1$, $\alpha_2$, etc. Here we are actively using the fact that all elements across all sources $E_0, E_1, ..., E_{N-1}$ are distinct. Now that the absolute injectivity of $M^N$ has been established, the $\ge$ sign in (\ref{sprmc}) immediately follows from an application of Proposition \ref{comp}. 
+  Since the merge function $\m^N$ preserves the order of the lists it merges, we can see that it is absolutely injective with respect to its first argument, $\overline{\alpha}$. Indeed, no matter how the multiselection $\overline{\alpha}$ is merged, all elements of, say, $E_0$, can be read from the resulting merged list in the order that they were originally. In other words, the list $\alpha_0 \in \overline{\alpha}$ can be reconstructed from the output of $\m^N (\overline{\alpha}, k)$ for all $k$. And so can $\alpha_1$, $\alpha_2$, etc. Here we are actively using the fact that all elements across all sources $E_0, E_1, ..., E_{N-1}$ are distinct. Now that the absolute injectivity of $\m^N$ has been established, the $\ge$ sign in (\ref{sprmc}) immediately follows from an application of Proposition \ref{comp}. 
   Now, it is easy to check by definition and using the periodicity of $\m^N(\overline{\alpha}, -)$, that for all $k \in \N_0$, we have
   \[
     \mc(\conf, k) = \mc(\conf, k + m n),
@@ -459,140 +458,13 @@ In other words, the merged choice function selects $N$ lists from the configurat
 
 % It can once again be shown using combinatorics, that the final expression in (\ref{sprmc}) is, in fact, the total number of ways to choose a multiselection from $\conf$ and merge it (the reader should not hesitate to check this). Therefore, we conclude that the function $\m(\conf, -)$ is bijective on the interval from zero to its spread, and therefore periodic with the period of its spread.
 
-\subsection{Subverting Invertibility} \label{subv}
+\subsection{Key Encryption} \label{enc}
 
-We still have one problem left: our current pseudo-hash function is bijective on its spread, and it can be inverted relatively easily to retrieve the private key from the source configuration and the final pseudo-hash. To prevent this, we will have to make our function a bit less injective --- artificially add inputs that produce the same output, in order to make the function harder to invert.\\
+\subsection{Public Key Parsing} \label{pub_parse}
 
-\begin{definition}
-  Let $\conf$ be a source configuration consisting of pairs $(E_i, m_i)$ for $i \in (N)$, with $n_i = |E_i|$. Let $k_1, k_2 \in \N_0$ be two numbers referred to as \emph{choice key} and \emph{shuffle key}. Define the \emph{pseudo-hash} corresponding to these inputs as follows:
-  \[
-    \h(\conf, k_1, k_2) = \cc^{\sum m_i} (\mc(\conf, k_1), k_2).
-  \]
-  This definition can be re-written in a more concise way by defining the \emph{shuffle function} $\s(\alpha, k)$ for a list $\alpha$ as $\cc^{|\alpha|}(\alpha, k)$, and letting the source configuration be the varying argument:
-  \[
-    \h(-, k_1, k_2) = \s(-, k_2) \circ \mc(-, k_1).
-  \]
-  This pseudo-hash function makes a multiselection from every source in the configuration, then merges them together with the merge function, and finally reshuffles the resulting list.\\
-\end{definition}
-
-We call $\h(\conf, -, -)$ a ``pseudo-hash'' here because it does not adhere to the formal definition of a cryptographic hash. Still, such naming is somewhat justified, given that $\h$ is a mapping that is impossible to invert, with a uniform distribution of outputs (given a uniform distribution of keys). The reason $\h$ is not a proper hash function is the fact that for each ``hash'' it produces, one may easily construct key pairs that result in this hash. However, there is no way to pinpoint the pair that was actually used. We will now discuss the properties of $\h(\conf, -, -)$ for a given source configuration $\conf$:
-
-\begin{itemize}
-  \item \textbf{Injectivity.} For any $k_2 \in \N_0$, the function $\h(\conf, -, k_2)$ is injective on the interval from zero up to
-    \[
-      \#^\mc (\conf) := \spr{\mc(\conf, -)} = \prod_{i = 0}^{N-1} \rf{n_i}{m_i} \cdot \frac{\left( \sum_{i = 0}^{N-1} m_i \right)!}{\prod_{i = 0}^{N-1} m_i !}.
-    \]
-    This is because $\mc(\conf, -)$ is injective on this interval, and $\s(-, k_2)$ is a bijection. With respect to the shuffle key $k_2$, the function $\h(\conf, k_1, -)$ is injective on the spread of $\s$, which is
-    \[
-      \#^\s (\conf) := \spr{\s(\alpha, -)} = \#^{|\alpha|} (\alpha) = \rf{|\alpha|}{|\alpha|} = |\alpha|! = \left( \sum_{i = 0}^{N-1} m_i \right)!,
-    \]
-    where $\alpha = \mc(\conf, k_1)$. Therefore, the number of relevant key pairs for the pseudo-hash function, denoted by $\#^{(k_1, k_2)}(\conf)$, is
-    \begin{align}
-      \label{k1k2}
-      \#^{(k_1,k_2)}(\conf) = \#^\s (\conf) \cdot \#^\mc (\conf) = \prod_{i=0}^{N-1} \rf{n_i}{m_i} \cdot \left( \left( \sum_{i=0}^{N-1} m_i \right)! \right)^2 \cdot \left( \prod_{i = 0}^{N-1} m_i ! \right)^{-1}.
-    \end{align}
-  \item \textbf{Collisions.}
-    However, the number in (\ref{k1k2}) does not equal the number of all possible values of $\h$. When applying $\s$ after $\mc$, we are changing the order of elements in each source twice. That is, the information about the order of these elements, stored in the output of $\elv$, is lost after this output is reshuffled with $\s$. The number $\#^\h (\conf)$ of all possible outputs of $\h(\conf, -, -)$ is the number of ways of choosing $m_i$ elements from $E_i$ (unordered), multiplied by the number of ways to reorder them as one list. We therefore recognize that
-    \[
-      \#^\h (\conf) = \prod_{i=0}^{N-1} {n_i \choose{m_i}} \cdot \left( \sum_{i = 0}^{N-1} m_i \right)!.
-    \]
-    Now, due to the fact that all resulting hashes are equally likely for $k_1, k_2$ within their respective injectivity intervals, we can calculate the number of different $(k_1, k_2)$ pairs that produce the same hash in a fixed configuration, $\#^\cap (\conf)$:
-    \[
-      \#^\cap (\conf) = \frac{\#^{(k_1,k_2)}(\conf)}{\#^\h (\conf)} =
-      \frac{\prod_{i=0}^{N-1} \rf{n_i}{m_i} \cdot \left( \left( \sum_{i=0}^{N-1} m_i \right)! \right)^2 \cdot \left( \prod_{i = 0}^{N-1} m_i ! \right)^{-1}}{\prod_{i=0}^{N-1} {n_i \choose{m_i}} \cdot \left( \sum_{i = 0}^{N-1} m_i \right)!} = \left( \sum_{i = 0}^{N-1} m_i \right)!.
-    \]
-\end{itemize}
-
-With respect to each of the two keys, $\h$ is injective, but in combination they clash together and, in a sense, encrypt each other, erasing the trace to the original pair of keys. It does mean that the pseudo-hash function now requires two private keys instead of one, but it is a minor disadvantage in our opinion.
-
-\subsection{The Public Key}
-
-At this stage, the only way is to create a new choice-shuffle key pair for every new occasion. This is where the public key comes into play. The public key, denoted $p$, is an integer defined by the particular context in which the algorithm is invoked. We will assume it to be the name of the website/organization for which we require a password, like \texttt{"google"}, for example, converted into a number by treating the characters in the string as digits in base-128. This number acts on the choice private key by shifting it modulo $\#^\mc (\conf)$:
-\[
-  k'_1 = \li^{\#^\mc (\conf)}(k_1 + p)
-\]
-and then this new choice key is plugged into the pseudo-hash function along with the shuffle key. Due to the injectivity of $\h$ with respect to $k_1$, we see that different public keys produce different output hashes, as long as they remain in the interval $(\#^\mc (\conf))$. The influence of $p$ on $k_1$ is simple and predictable, but it doesn't have to be complex, since the public key is not directly responsible for any encryption. Instead it is supposed to be plain and easily remembered.
+\subsection{Secret Key Parsing} \label{sec_parse}
 
 \section{Security Properties} \label{security}
-
-In this section, we will use a specific source configuration $\conf$, particularly the following:
-
-\begin{center}
-  \renewcommand{\arraystretch}{1.5}
-  \begin{tabular}{c|l|c|c}
-    $i$ & $E_i$ & $n_i$ & $m_i$\\
-    \hline
-    $0$ & \texttt{"ckapzfitqdxnwehrolmbyvsujg"} & $26$ & $8$\\
-    \hline
-    $1$ & \texttt{"RQLIANBKJYVWPTEMCZSFDOGUHX"} & $26$ & $8$\\
-    \hline
-    $2$ & \texttt{"=!*@?\$\%\#\&-+\^{}"} & $12$ & $5$\\
-    \hline
-    $3$ & \texttt{"1952074386"} & $10$ & $4$\\
-  \end{tabular}
-\end{center}
-
-Therefore, every password produced with this configuration will contain a total of $25$ symbols, $8$, $8$, $5$ and $4$ from their respective categories.
-
-We will also assume that an adversary can perform $10^{10}$ password checks per second, i.e. 0.1 nanosecond to perform one operation such as computing a pseudo-hash or computing a key pair that produces a given pseudo-hash value. This measure is in fact extremely conservative. For example, running \verb|openssl speed -evp sha256| to benchmark the speed of SHA-256 on a 22-core Intel Ultra 9 185H CPU has yielded a speed of $10,000,000$ hashes per second (performed on 16-byte blocks), or 100 nanoseconds per hash. We assume here that \texttt{pshash} is $1,000$ times faster, whereas in fact it must be orders of magnitude slower, due to the fact that it must perform many multiplications and divisions on arbitrary-precision integers. This conservative speed estimate serves as a guarantee of security for a long period of time, even when processors become a million times faster than they are today.
-
-We will now consider various attacks on the pseudo-hashes produced by \texttt{pshash}.
-
-\subsection{Brute-force Attacks on Pseudo-hashes}
-
-First of all, an adversary might try to brute-force a given password by iterating over all $25$-letter strings made of $8$ lower-case letters, $8$ upper-case letters, $5$ special characters, and $4$ digits. They would have to check $\#^\h (\conf)$ combinations, which in our case is
-\[
-  \#^\h (\conf) = 
-  6,296,585,738,425,733,189,152,569,035,980,800,000,000,000 > 2^{142}.
-\]
-Finding the correct string would take the adversary about
-\[
-  9,976,338,090,389,847,753,239,424 > 10^{24}
-\]
-years, or about
-\[
-  723,604,706,635,950 > 10^{14}
-\]
-ages of the Universe. Here we calculate the time it would take to find the correct entry with at least $50\%$ confidence, that is, the time to traverse half of the space of possible values.
-
-\subsection{Attacks with a Known Pseudo-hash}
-
-Having examined the \texttt{pshash} algorithm further, an attacker might try to brute-force the choice-shuffle key pair instead of the final pseudo-hash. The number of all relevant key pairs for our configuration is
-\begin{align*}
-  \#^{(k_1,k_2)} (\conf) =
-    97,&667,663,944,563,885,279,694,955,400,689,334,\\
-    &503,676,436,493,107,200,000,000,000,000,000 > 2^{225}.
-\end{align*}
-
-There is no possibility of traversing this number of values.
-
-Now let us assume that one of the passwords generated with $\conf$ and $(k_1, k_2)$ has been compromised, for example due to a security leak on a website it was used to log into. Denote this leaked password by $h$. The attacker knows that there are exactly $\#^\cap (\conf)$ different key pairs that generate the pseudo-hash $h$. They can generate any number of these key pairs at leisure (by choosing the intermediate layer $\alpha$ between $\mc$ and $\s$). However, even if a key pair $(k'_1, k'_2)$ generates $h$, it need not generate any other pseudo-hash that was generated by the original key pair $(k_1,k_2)$, and the pseudo-hash $h$ gives no preference to any of these pairs. Therefore, the attacker still needs to identify the original key pair among the potential ones, of which there is
-\[
-  \#^\cap (\conf) = 15,511,210,043,330,985,984,000,000 > 2^{83}.
-\]
-Traversing half of this number of key pairs would take about
-\[
-  24,576,029 > 10^7
-\]
-years. It is, of course, almost infinitely better than brute-forcing the final pseudo-hash (it won't even take a single age of the Universe), but it is still pretty much impossible. However, if this is an issue, one can always use a password with, say, $30$ symbols instead of $25$, and its security properties will be considerably stronger.
-
-\subsection{Multiple Known Pseudo-hashes}
-
-Now, suppose that multiple pseudo-hashes $h_1, h_2, ..., h_n$ have been made available to the adversary, all produced with the same choice-shuffle key pair $(k_1, k_2)$ and different public keys $p_1, p_2, ..., p_n$ which are also known. Denote the number $\#^\mc (\conf)$ by $N$. Essentially, the adversary needs to solve for $(k_1, k_2)$ the following system of equations:
-\begin{align*}
-  h_1 &= \h(\conf, \li^N (k_1 + p_1), k_2),\\
-  h_2 &= \h(\conf, \li^N (k_1 + p_2), k_2),\\
-  &\vdots\\
-  h_n &= \h(\conf, \li^N (k_1 + p_n), k_2).
-\end{align*}
-
-Due to the argument shift function $T$, the pseudo-hash function is highly non-linear and cannot be described as an algebraic transformation of its inputs. Hence there is no way (as to our knowledge) to narrow down the space of possible solutions of the above system without simply traversing $\#^\cap (\conf)$ different key pairs and checking whether they produce all the given pseudo-hashes.
-
-In other words, we have seen that \texttt{pshash} is resistant to various brute-force attacks and dictionary attacks.
-
-\subsection{Supply Chain Attacks}
-
-Being a standalone original algorithm, \texttt{pshash} is very resistant to supply chain attacks. However, this also means \texttt{pshash} does not protect from phishing and keyloggers, being completely unaware of them. Hence, \texttt{pshash} should be used with care, as it is only responsible for producing a password, and not for how it is used afterwards.
 
 \section{The Implementation} \label{impl}
 
@@ -602,150 +474,39 @@ The primary implementation is a CLI program running in the console. It was desig
 
 The general invocation of \texttt{pshash} is \verb|$ pshash PUBLIC CHOICE SHUFFLE|, providing the public key and the choice-shuffle private key-pair. To avoid passing secrets directly as command-line arguments, the user may omit any of the three arguments and provide them via \texttt{stdin}. In addition, the program has many flags and options, all of which can be viewed by invoking \verb|$ pshash --help|. We will expand on some of the most important features below. Note that some of the details may differ depending on the version of \texttt{pshash}. Here we consider version \texttt{0.1.23.0}.
 
-\subsection{Simplified Key Input and Generation} \label{input}
+\subsection{Key Input and Generation}
 
-One of the biggest disadvantages of \texttt{pshash} is the size of the private keys. For the source configuration given in Section \ref{security}, the maximum relevant choice key is on the order of $2^{142}$ and the maximum shuffle key on the order of $2^{83}$. Such long numbers are possible to remember using mnemonics, but they still take a lot of effort to commit to memory, and the cost of forgetting even a single digit is the permanent loss of all passwords derived from this key-pair. Additionally, even coming up with such big numbers is hard for a human to do. One would inevitably think of numbers relevant in their life, which makes them vulnerable to attacks through social analysis.
+\subsection{Specifying the Source Configuration}
 
-These problems are solved in the implementation of \texttt{pshash} as follows:
-
-\begin{itemize}
-  \item The program can generate random keys via invoking \verb|$ pshash --gen-keys|. The keys are automatically selected from the range corresponding to the source configuration in use (see Subsection \ref{conf} for more information on how they are specified). This ensures that the generated keys are uniformly distributed in the relevant range, and allows the passwords generated by these keys to enjoy the security properties discussed in Section \ref{security}.
-
-  \item The program supports alternative input methods for the keys.
-    For example, it can evaluate arithmetic expressions involving
-    addition, multiplication, and exponentiation. Instead of
-    \texttt{52046849220153179918678225216} one may type \texttt{8234 *
-    91234 \^{} 5} which is much easier to remember. Of course, if this
-    input method becomes mainstream, a brute-force attack on such
-    passwords will be much easier, since it will be enough to check
-    all numbers of the form $a + b$, $a * b$, $a ^ b$ and some basic
-    combinations of these expressions, where $a,b < 100,000$. Hence
-    the arithmetic input method is not recommended.\\
-    As a safer alternative, the \texttt{pshash} implementation offers a ``mnemonic incantation system''. By selecting the 100 most used English 2-letter syllables, we associate each 2-digit number with a syllable. For example, \texttt{00} corresponds to \texttt{'or'}, \texttt{37} corresponds to \texttt{'mi'}, and \texttt{99} corresponds to \texttt{'je'}. We can then apply this map to whole numbers, so \texttt{993700} becomes \texttt{jemior}, which sounds like an English word and is much easier to remember. Given the source configuration described in Section \ref{security}, the average choice key will have about 7 three-syllable words in its mnemonic incantation, while the average shuffle key will have about 4 words. An example would be
-    \begin{align*}
-      5925758263543757867984307717119455838590518 \ &\longleftrightarrow \ \mathtt{usjusu\ sodilo\ hiwewa\ quzihi\ agfefe\ riposo\ tobius\ li}\\
-      14597701819718601692712560 \ &\longleftrightarrow \ \mathtt{rebifu\ unpuja\ litule\ jufela\ tu}
-    \end{align*}
-    Remembering these incantations still requires effort, of course,
-    but it is feasible (and gets progressively easier with practice), and the nature of \texttt{pshash} is such that the security properties of passwords rely directly on the amount of entropy in the keys.\\
-    To generate an incantation, the user may invoke \verb|$ pshash --gen-spell|. They will be prompted for the numeric key (which can be typed as an arithmetic expression), after which the incantation will be printed as output. The \verb|$ pshash --gen-keys| command will also automatically print corresponding incantations.\\
-\end{itemize}
-
-Apart from remembering the keys, the user will have to input these keys quite frequently, since they are never stored physically. It can become very inconvenient to precisely type about 70 characters each time one needs to generate a password. To combat this problem, the primary \texttt{pshash} implementation offers the \verb|--loop| and \verb|--clip| flags. Executing \verb|$ pshash --loop| will prompt the user for the two \textit{private} keys and bring them to an interactive prompt, where different public keys can be supplied. On demand, \texttt{pshash} will take a public key and produce a pseudo-hash using it and the two pre-supplied private keys. This way, the user only need to type in the private keys once. Additionally, the user may pass \verb|--clip| (together with \verb|--loop|, or inside the interactive prompt) to immediately copy the resulting pseudo-hashes to the system clipboard. This flag relies on external programs (\texttt{clip.exe} on Windows, \texttt{xclip}/\texttt{wl-copy} on Linux), so the user must make sure to install them, otherwise \texttt{pshash} will return an error upon trying to pass the \verb|--clip| flag.
+\subsection{Configuration Files}
 
 \subsection{Error Messages}
 
-The \texttt{pshash} implementation supports a state-of-the-art error message system. Whenever the algorithm fails at any step, a helpful error message with a stack trace will be printed. For example, \verb|$ pshash asd asd asd| will produce
-
-\begin{verbatim}
-ERROR:
-|_Computing pseudo-hash:
-  |_Reading the *choice* key:
-  | |_Both arithmetic and mnemonic read methods failed:
-  |   |_FAILED TO READ "*asd*" AS *integer*.
-  |   |_UNKNOWN MNEMONIC SYLLABLE: "*as*".
-  |_Reading the *shuffle* key:
-    |_Both arithmetic and mnemonic read methods failed:
-      |_FAILED TO READ "*asd*" AS *integer*.
-      |_UNKNOWN MNEMONIC SYLLABLE: "*as*".
-\end{verbatim}
-
-In shells supporting color codes, the error output can also be colored to highlight the relevant parts. Such a detailed error output is achieved via the concept of monadic data structures prevalent in functional programming languages. In essence, most functions in the \texttt{pshash} implementation source code may return either a value or an error object which keeps a trace of error messages. The error system makes \texttt{pshash} reliable in the sense that, if the program runs without errors, the user can be sure that all inputs were interpreted correctly and the resulting pseudo-hash can be safely used.
-
-\subsection{Key Retrieval}
-
-As mentioned before, if the final pseudo-hash $h$ and, say, the choice private key $k_1$ are given, one can solve the equation $h = \h(\conf, k_1, x)$ to find the shuffle key $k_2$ (modulo the spread of $\s$, of course). Similarly, the choice key (modulo the spread of $\mc$) can be retrieved from the shuffle key and the final pseudo-hash.
-
-Since this can be done, there is no reason why this functionality should not be included in the implementation of \texttt{pshash}. By invoking \verb|$ pshash -q KEYWORD|, where \verb|KEYWORD| is either \verb|public|, \verb|choice|, or \verb|shuffle|, the user will be prompted for the two remaining keys and the final pseudo-hash, after which the desired key will be printed to the console.
-
-This functionality is useful if the user forgets one key but not the other, and has access to one of the passwords produced with that key-pair. 
-
-Moreover, the \verb|--list| flag allows to print the first $N$ choice-shuffle key-pairs that produce a given pseudo-hash with a given public key.
-
-\subsection{Specifying the Source Configuration} \label{conf}
-
-The source configuration $\conf$ is not given to \texttt{pshash} as a direct argument, but optionally specified with one of the \verb|-k|, \verb|-n|, and \verb|-c| flags. See \verb|$ pshash --help| for more details.
-
-Since different websites have different password requirements, the implementation of \texttt{pshash} provides many built-in source configuration templates. The default is the one given in Section \ref{security}, and it will be used if no other is specified. The default configuration produces passwords that are accepted by most websites, but for rare cases there are purely alphanumeric templates of different sizes, as well as pin code templates.
-
-Additionally, the user can write a \emph{configuration file} which specifies source configurations for different public keys. This file can then be read from a standard location if the \verb|--impure| flag is passed to \texttt{pshash}. Note that the default behavior of \texttt{pshash} is to ignore all configuration files, to ensure that the program functions deterministically and gives the same outputs on any machine. The \verb|-f PATH| can also be passed, which automatically implies \verb|--impure| and will cause \texttt{pshash} to read the configuration file from \verb|PATH|. For details on the configuration file format, see \verb|$ pshash --help|.
+\subsection{Exposed Pipeline Stages}
 
 \subsection{Replacing Passwords}
 
-If one of the passwords produced by \texttt{pshash} is compromised, the safest option is to create a new random key-pair and change all passwords. However, this is obviously inconvenient. For this reason, the \texttt{pshash} implementation provides a ``public key patch'' mechanism. Patches can be specified with the \verb|-p| flag, as in \verb|$ pshash PUBLIC -p N|. This will shift all characters in \verb|PUBLIC| by \verb|N| modulo $128$, and then use the ``patched'' public key as usual.
-
-We readily see that \verb|$ pshash PUBLIC -p 0| is equivalent to \verb|$ pshash PUBLIC|, and that different patches produce different final pseudo-hashes, as long as \verb|N| is between $0$ and $128$.
-
-This way, a user who needs a new password for, say, \verb|spotify|, can invoke \verb|$ pshash spotify -p 1| instead of\\ \verb|$ pshash spotify|. In order not to keep all patch values in their head, the user may also save them in the configuration file.
-
 \subsection{Shortening Keys}%
-The relevant length of the private keys depends on the source configuration. For the default configuration given in Section \ref{security}, the range of the choice key is about $2^{142}$, while the range of the shuffle key is about $2^{83}$. However, for smaller configurations the relevant key size is also much smaller. For example, the configuration which produces 6-digit pin codes only requires choice keys in the range from $0$ to $151200$ (the spread of the merge-choice function) and shuffle keys in range from $0$ to $720$ (the spread of the shuffle function). This is because the resulting passwords (6-digit number sequences) have very little entropy, so the keys also need not have much entropy.
 
-Let $\conf$ be a source configuration, and let $\conf'$ be another, smaller configuration (for instance, $\conf$ may be as defined in Section \ref{security}, resulting in 25-letter pseudo-hashes, while $\conf'$ selects a 6-digit pin code, resulting only in 6-letter hashes). $(k_1, k_2)$ be a pair of private keys where $k_1 \in \left(\#^\mc (\conf)\right)$ and $k_2 \in \left(\#^\s (\conf)\right)$. From the periodicity of the function $\h(\conf', -, -)$ with respect to both arguments, we see that
+The relevant length of the secret key depends on the source configuration. For the default configuration given in Section \ref{security}, the range of the secret key is about $2^{142}$. However, for smaller configurations the relevant key size is also much smaller. For example, the configuration which produces 6-digit pin codes only requires secret keys in the range from $0$ to $151200$ (the spread of the merge-choice function). This is because the resulting passwords (6-digit number sequences) have very little entropy, so the keys also need not have much entropy.
+
+Let $\conf$ be a source configuration, and let $\conf'$ be another, smaller configuration (for instance, $\conf$ may be as defined in Section \ref{security}, resulting in 25-letter passwords, while $\conf'$ selects a 6-digit pin code). Consider $k \in \left(\#^\mc (\conf)\right)$. From the periodicity of the function $\h(\conf', -, -)$ with respect to both arguments, we see that
 \[
-  \h(\conf', k_1, k_2) = \h(\conf', k'_1, k'_2),
+  \h(\conf', p, k) = \h(\conf', p, k'),
 \]
-where $k'_1 = \li^{\#^\mc (\conf')} k_1$ and $k'_2 = \li^{\#^\s (\conf')}k_2$. The key-pair $(k'_1, k'_2)$ is thus equivalent to $(k_1, k_2)$ for $\conf'$, but may be much easier to remember. The primary \texttt{pshash} implementation includes the \verb|--gen-mod| operation, which prompts for two private keys and reduces them modulo the used source configuration. For example, \verb|$ pshash -k mediumpin --gen-mod| will reduce
+where $k' = \li^{\#^\mc (\conf')} k$. The key $k'$ is thus equivalent to $k$ for $\conf'$, but may be much easier to remember. The primary \texttt{pshash} implementation includes the \verb|--gen-mod| operation, which prompts for a secret key and reduces it modulo the used source configuration. For example, \verb|$ pshash -k mediumpin --gen-mod| will reduce
 \begin{align*}
   3945833357794975306816070866530177716272967 \ &\longrightarrow \ 14567\\
-  9720291686847129543734580 \ &\longrightarrow \ 660
 \end{align*}
-And when generating 6-digit pin codes, the user may now simply supply $14567$ and $660$.
+And when generating 6-digit pin codes, the user may now simply supply $14567$.
 
 \subsection{File Encryption}
 
-Recall that the $\s(-, k)$ function from Subsection \ref{subv} can shuffle any ordered list of distinct elements, given a key $k$. This allows us to transform the \texttt{pshash} algorithm into a simple block cipher (\cite{serious}, page 93). For a number of rounds $r$ and two private keys $k_1, k_2$, we define a permutation by
-\[
-  \varphi = (\s(-, k_2) \circ \s(-, k_1))^r,
-\]
-Applying this permutation to the list $[0, 1, 2, ..., 63]$, we receive a permuted list $[n_0, n_1, ..., n_{63}]$. Now, given a plaintext 64-byte block $P = [P_0, P_1, ..., P_{63}]$, we obtain the corresponding ciphertext block by shuffling its bytes according to the permutation:
-\[
-  C = e_\varphi (P) = [P_{n_0}, P_{n_1}, ..., P_{n_{63}}].
-\]
-To decrypt $C$, it suffices to invert the permutation $\varphi$ and repeat the same procedure, i.e. $P = e_{\varphi^{-1}} (C)$.
-
-As before, the security of this cipher does not correspond to the conventional notion. Given a ciphertext block $C$, one can easily generate a pair of keys and a plaintext block that will produce $C$ under the above procedure (for example, one can take $k_1 = k_2 = 0$ and calculate the corresponding plaintext). However, there is no information in $C$ about the \emph{particular} key-pair and plaintext that were used, and the amount of possible options is equal to
-\[
-  \spr{\s([0,...,63], -)} = 64! \approx 2^{295},
-\]
-which is simply the number of all permutations on $64$ elements.
-
-Now, to encrypt/decrypt byte streams of length other than 64, we run our block cipher in (a slightly modified) counter mode (\cite{serious}, page 118). In particular, let a plaintext $P$ of arbitrary size be given, along with two keys $k_1, k_2$. We calculate the permutation $\varphi$ based on $k_1, k_2$, and we also generate a random 64-byte block $IV$. Now, we build a sequence $(B_i)_{i = 0}^\infty$ of 64-byte blocks as follows:
-\begin{itemize}
-  \item We set $B_0$ to $e_\varphi (IV \oplus DS)$, where $DS$ is a fixed random 64-byte block generated beforehand and hard-coded in the executable;
-  \item If $B_i$ is computed, we set $B_{i+1} = e_\varphi (B_i \oplus DS)$.
-\end{itemize}
-Now, to encrypt $P$, we simply concatenate $(B_i)_{i = 0}^\infty$ into a stream of bytes $B$ and then XOR it with $P$, prepending the initial value $IV$ for decryption:
-\[
-  C = e(P) = IV \parallel (P \oplus B).
-\]
-To decrypt a ciphertext $C$, we first extract the $IV$ from its first 64 bytes, yielding a shorter ciphertext $C'$, and then build the same sequence of 64-byte blocks as during encryption. Finally, we compute
-\[
-  P = d(C) = C' \oplus B.
-\]
-
-This simple cipher is included in \texttt{pshash}'s primary
-implementation. By invoking \verb|$ pshash -e FILE|, the user will be
-prompted for the destination \verb|OUT|, as well as two keys, after
-which the contents of \verb|FILE| will be encrypted and written to \verb|OUT|. The program can read from \texttt{stdin} and write to \texttt{stdout} if \verb|FILE| is \verb|"stdin"| or \verb|OUT| is \verb|"stdout"|. Of course, both keys can be specified as arithmetic expressions or mnemonic incantations.
-
 \subsection{Other implementations}
-
-The \texttt{pshash} algorithm is implemented (at least in its skeleton form) in other languages and deployed on other platforms:
-
-\begin{itemize}
-  \item In \textbf{C}, using the GNU Multiple Precision Arithmetic library \cite{gmp}. This serves as a faster bare-bones implementation of \texttt{pshash} (since Haskell is often very slow), and also facilitates the in-development \texttt{pshash} desktop app \cite{pshash-gui-src};
-
-  \item In \textbf{JavaScript}, to facilitate the \texttt{pshash} web interface \cite{pshash}. This is a very important deployment location since it allows users to generate passwords from any machine that has internet access, without installing anything locally. The web interface is a static HTML page hosted via GitHub Pages, with no server-side interaction. The passwords are generated by JavaScript on the client side and can then be either displayed or copied to the clipboard;
-
-  \item In \textbf{Kotlin} for the \texttt{pshash} Android application \cite{pshash-app-src}.
-\end{itemize}
-
-All these implementations support the additional key input methods described in Subsection \ref{input}.
 
 \section{Conclusion}
 
-We have presented the \texttt{pshash} password generation algorithm that differs from its closest analogues by its simplicity and originality. \texttt{pshash} provides little user convenience, since the secrets that need to be remembered by the user are big in size. This problem is partly mitigated in the implementation of \texttt{pshash} with two alternative key input methods. In exchange the algorithm is completely stateless, as well as very portable and minimalistic. The implementation has many other features as well, but it provides no integration with the browser or any external program, for the sake of independence, but at the cost of convenience. Finally, other implementations of \texttt{pshash} are available, which makes the algorithm accessible from any platform and on third-party machines.
+We have presented the \texttt{pshash} password generation algorithm that differs from its closest analogues by its simplicity and standalone property. \texttt{pshash} provides little user convenience, since the secrets that need to be remembered by the user are big in size. This problem is partly mitigated by the use of mnemonic incantations. In exchange the algorithm is completely stateless, as well as very portable and minimalistic. The implementation has many other features as well, but it provides no integration with the browser or any external program, for the sake of independence, but at the cost of convenience. Finally, other implementations of \texttt{pshash} are available, which makes the algorithm accessible from any platform and on third-party machines.
 
 \bibliographystyle{abbrv}
 \bibliography{main}

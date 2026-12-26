@@ -7,55 +7,50 @@ Warning--to sort, need author or key in 1password
 Warning--to sort, need author or key in google
 Warning--to sort, need author or key in firefox
 Warning--to sort, need author or key in pshash-src
-Warning--to sort, need author or key in gmp
-Warning--to sort, need author or key in pshash-gui-src
-Warning--to sort, need author or key in pshash
-Warning--to sort, need author or key in pshash-app-src
 Warning--empty booktitle in large
 Warning--empty booktitle in gasti
-Warning--empty booktitle in conv
 Warning--empty booktitle in mirkovic
 Warning--empty booktitle in again
 Warning--empty journal in ross
-You've used 17 entries,
+You've used 12 entries,
             2118 wiz_defined-function locations,
-            573 strings with 5999 characters,
-and the built_in function-call counts, 5144 in all, are:
-= -- 479
-> -- 219
-< -- 5
-+ -- 94
-- -- 74
-* -- 309
-:= -- 751
-add.period$ -- 47
-call.type$ -- 17
-change.case$ -- 87
+            557 strings with 5510 characters,
+and the built_in function-call counts, 4040 in all, are:
+= -- 374
+> -- 197
+< -- 4
++ -- 82
+- -- 68
+* -- 260
+:= -- 618
+add.period$ -- 36
+call.type$ -- 12
+change.case$ -- 69
 chr.to.int$ -- 0
-cite$ -- 31
-duplicate$ -- 209
-empty$ -- 468
-format.name$ -- 74
-if$ -- 1151
+cite$ -- 21
+duplicate$ -- 159
+empty$ -- 337
+format.name$ -- 68
+if$ -- 883
 int.to.chr$ -- 0
-int.to.str$ -- 17
-missing$ -- 10
-newline$ -- 83
-num.names$ -- 18
-pop$ -- 161
+int.to.str$ -- 12
+missing$ -- 9
+newline$ -- 62
+num.names$ -- 16
+pop$ -- 119
 preamble$ -- 1
-purify$ -- 71
+purify$ -- 58
 quote$ -- 0
-skip$ -- 175
+skip$ -- 123
 stack$ -- 0
-substring$ -- 246
-swap$ -- 57
-text.length$ -- 5
+substring$ -- 192
+swap$ -- 43
+text.length$ -- 4
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 66
-warning$ -- 14
-while$ -- 30
-width$ -- 19
-write$ -- 156
-(There were 14 warnings)
+type$ -- 46
+warning$ -- 9
+while$ -- 26
+width$ -- 14
+write$ -- 118
+(There were 9 warnings)

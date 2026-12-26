@@ -18,9 +18,9 @@ int generate_password (
     mpz_mod(p, p, range);
     mpz_new(k); check_clear_return(read_secret_key(k, secret_str), range, p, k);
     mpz_patch(k, range, patch);
-    mpz_new(k_enc); check_clear_return(encrypt_number(k_enc, range, p, k, 0), range, p, k, k_enc);
-    choose_and_merge(to, config, k_enc);
-    mpz_erase_batch(range, p, k, k_enc, NULL);
+    mpz_new(sel_key); check_clear_return(encrypt_number(sel_key, range, p, k, 0), range, p, k, sel_key);
+    choose_and_merge(to, config, sel_key);
+    mpz_erase_batch(range, p, k, sel_key, NULL);
 
     return 0;
 }
@@ -32,13 +32,13 @@ int retrieve_public_key (
     unsigned long patch,
     configuration* config
 ) {
-    mpz_new(k_enc); check_clear_return(unchoose_and_merge(k_enc, config, pwd_str), k_enc);
+    mpz_new(sel_key); check_clear_return(unchoose_and_merge(sel_key, config, pwd_str), sel_key);
     mpz_new(range); key_range(range, config);
-    mpz_new(k); check_clear_return(read_secret_key(k, secret_str), k_enc, range, k);
+    mpz_new(k); check_clear_return(read_secret_key(k, secret_str), sel_key, range, k);
     mpz_patch(k, range, patch);
-    mpz_new(p); check_clear_return(encrypt_number(p, range, k_enc, k, 1), k_enc, range, k, p);
+    mpz_new(p); check_clear_return(encrypt_number(p, range, sel_key, k, 1), sel_key, range, k, p);
     show_public_key(to, p);
-    mpz_erase_batch(k_enc, range, k, p, NULL);
+    mpz_erase_batch(sel_key, range, k, p, NULL);
 
     return 0;
 }

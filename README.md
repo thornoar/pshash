@@ -9,9 +9,9 @@ In its main mode of operation, the program accepts three arguments:
 
 The inputs $p$ and $k$ are parsed as arbitrary-precision integers and reduced modulo $N$, where $N$ is the number of all possible distinct passwords derivable from $\mathfrak{L}$. The public and secret keys are parsed differently. For details, see the [key parsing section](##key-parsing).
 
-Then the keys $p$ and $k$ are used to produce $k' = E(p, k)$, where $E : [N] \times [N] \to [N]$ is a format-preserving block cipher constructed using a generalized Feistel scheme, using the BLAKE2b keyed hash function as a PRF.
+Then the keys $p$ and $k$ are used to produce the _selection key_ $k' = E(p, k)$, where $E : [N] \times [N] \to [N]$ is a format-preserving block cipher constructed using a generalized Feistel scheme, using the BLAKE2b keyed hash function as a PRF.
 
-Finally, the number $k'$ is used to select a password $h$ from the currently used source configuration: $h = \mathcal{MC}(\mathfrak{L}, k')$, where $\mathcal{MC}$ is a decoding function that makes a password selection based on a key in $[N]$. The program then returns the string $h$.
+Finally, the selection key $k'$ is used to select a password $h$ from the currently used source configuration: $h = \mathcal{MC}(\mathfrak{L}, k')$, where $\mathcal{MC}$ is a decoding function that makes a password selection based on a key in $[N]$. The program then returns the string $h$.
 
 Apart from this main function, `pshash` offers auxiliary services. In particular, the program exposes every link in the above execution chain as a separate function. It can also encrypt files using the above construction in counter mode. See `pshash --help` for more details.
 

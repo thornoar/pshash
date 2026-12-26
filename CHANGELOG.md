@@ -2,9 +2,8 @@
 
 ## 1.0.0
 
-* A complete change in behavior
-* Only one private key is used now
 * A complete rewrite in C
+* Only one private key is used now
 
 ## 0.1.23.2
 
