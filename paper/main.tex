@@ -493,7 +493,7 @@ The user can specify the source configuration in two ways. First, there is the \
   \item \verb|pin| --- an 4-digit pin code;
 \end{itemize}
 
-
+Alternatively, the user may specify a custom configuration by passing \verb|-n L,U,S,D|, where \verb|L|, \verb|U|, \verb|S|, \verb|D| are integers representing the number of [l]ower-case, [u]pper-case characters, [s]pecial symbols, and [d]igits to be used in the password.
 
 \subsection{Key Input and Generation}
 
@@ -502,6 +502,8 @@ The \pshash implementation features the \verb|--gen-key| flag which uniformly se
 Additionally, it is often tedious to input the long secret key multiple times on the same machine to produce different passwords. To alleviate this inconvenience, our implementation features the \verb|--loop| flag that causes the program to prompt for the user's secret key and enter a REPL loop. In that loop, any other functionality of \verb|pshash| can be used, and the secret key will be automatically supplied to that functionality (if it requires it).
 
 \subsection{Secret Key Patching}
+
+
 
 \subsection{Configuration Files}
 
