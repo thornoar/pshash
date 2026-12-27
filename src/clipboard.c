@@ -27,35 +27,94 @@ int set_clipboard (const char* str) {
 }
 
 #else
-#include <fcntl.h>
+#include <errno.h>
+#include <stdbool.h>
+#include <signal.h>
+#include <string.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
-int set_clipboard (char* str) {
+int set_clipboard (const char* str) {
     const char* wayland_display = getenv("WAYLAND_DISPLAY");
-    if (wayland_display == NULL || *wayland_display == '\0') {
+    const char* x11_display = getenv("DISPLAY");
+
+    const char* progname;
+    char* const* argv;
+    char* const wl_argv[] = { "wl-copy", NULL };
+    char* const xclip_argv[] = { "xclip", "-selection", "clipboard", NULL };
+
+    if (wayland_display != NULL && *wayland_display != '\0') {
+        progname = "wl-copy";
+        argv = wl_argv;
+    } else if (x11_display != NULL && *x11_display != '\0') {
+        progname = "xclip";
+        argv = xclip_argv;
+    } else {
         return CLIPBOARD_LINUX_UNSUPPORTED;
     }
 
-    char* const argv[] = { "wl-copy", "--", str, NULL };
-    const char* progname = argv[0];
+    int pipefd[2];
+    if (pipe(pipefd) != 0) {
+        return FORK_FAILURE;
+    }
 
-    int child_pid = fork();
+    pid_t child_pid = fork();
     if (child_pid < 0) {
+        close(pipefd[0]);
+        close(pipefd[1]);
         return FORK_FAILURE;
     }
     if (child_pid == 0) {
-        if (execvp(progname, argv) < 0) exit(CLIPBOARD_EXEC_FAILURE);
+        close(pipefd[1]);
+        if (dup2(pipefd[0], STDIN_FILENO) < 0) {
+            _exit(CLIPBOARD_EXEC_FAILURE);
+        }
+        close(pipefd[0]);
+        execvp(progname, argv);
+        _exit(CLIPBOARD_EXEC_FAILURE);
     }
+
+    close(pipefd[0]);
+
+    struct sigaction old_sa, ign_sa;
+    memset(&ign_sa, 0, sizeof ign_sa);
+    ign_sa.sa_handler = SIG_IGN;
+    sigemptyset(&ign_sa.sa_mask);
+    int sigpipe_ignored = (sigaction(SIGPIPE, &ign_sa, &old_sa) == 0);
+
+    size_t len = strlen(str);
+    size_t off = 0;
+    bool write_failed = false;
+    while (off < len) {
+        ssize_t n = write(pipefd[1], str + off, len - off);
+        if (n < 0) {
+            if (errno == EINTR) { continue; }
+            write_failed = true;
+            break;
+        }
+        off += (size_t)n;
+    }
+    close(pipefd[1]);
+
+    if (sigpipe_ignored) {
+        sigaction(SIGPIPE, &old_sa, NULL);
+    }
+
     int status;
-    waitpid(child_pid, &status, 0);
-    if (WIFEXITED(status) && WEXITSTATUS(status) == 0) {
-        return 0;
-    } else {
+    while (waitpid(child_pid, &status, 0) < 0) {
+        if (errno != EINTR) {
+            copy_errbuf(errmsg, progname);
+            return CLIPBOARD_EXEC_FAILURE;
+        }
+    }
+
+    if (write_failed || !WIFEXITED(status) || WEXITSTATUS(status) != 0) {
         copy_errbuf(errmsg, progname);
         return CLIPBOARD_EXEC_FAILURE;
     }
+
+    return 0;
 }
 
 #endif

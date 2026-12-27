@@ -78,7 +78,7 @@ int print_error (error_code errcode, bool last, bool force_full) {
             msg = " \e[33m|\e[0m Failed to read from standard input.";
             break;
         case CLIPBOARD_LINUX_UNSUPPORTED:
-            msg = " \e[33m|\e[0m Clipboard copying on Linux is only supported for Wayland.";
+            msg = " \e[33m|\e[0m Clipboard copying on Linux requires Wayland (`wl-copy`) or X11 (`xclip`).";
             break;
         case FORK_FAILURE:
             msg = " \e[33m|\e[0m Failed to fork the main process.";

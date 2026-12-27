@@ -226,7 +226,7 @@ int dispatch () {
     } else if (mode == SELECT) {
         int res = 0;
         char buf[MAX_SRC_SIZE];
-        select_password(buf, args[0], config);
+        check_return(select_password(buf, args[0], config));
         if (plain_opt) { res = output(buf); }
         else {
             char sym_distr[MAX_DISTR_SIZE];
