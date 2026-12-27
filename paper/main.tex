@@ -65,6 +65,7 @@
 \newcommand{\mc}{\mathcal{MC}}
 \newcommand{\h}{\mathcal{H}}
 \newcommand{\s}{\mathcal{S}}
+\newcommand{\pshash}{\texttt{pshash}}
 
 \binoppenalty=10000
 \relpenalty=10000
@@ -75,7 +76,7 @@
 
 \textbf{Abstract:}
 The traditional model of password management has been failing for the past 25-30 years, with the growth in the number of passwords an average user needs to remember.
-To combat this problem, various password management software systems have been introduced. Each of them makes a certain trade-off between convenience and security. We introduce \texttt{pshash} --- a
+To combat this problem, various password management software systems have been introduced. Each of them makes a certain trade-off between convenience and security. We introduce \pshash --- a
 deterministic ``on-the-fly'' password generation algorithm based on
 selecting characters from predefined sources. The selection of
 characters and their order are derived from
@@ -108,19 +109,19 @@ In our time, the average computer user has more than 40 different accounts which
   In addition, existing solutions are still more complicated than they could be, and they often require users to provide their identity, a requirement that should not be necessary.
 \end{itemize}
 
-In this paper, we describe a new ``on-the-fly'' password generation scheme \texttt{pshash} that differs from its alternatives in two important ways:
+In this paper, we describe a new ``on-the-fly'' password generation scheme \pshash that differs from its alternatives in two important ways:
 
 \begin{itemize}
-  \item \texttt{pshash} is extremely minimalistic, which makes it very portable and easy to implement on any platform and in any programming language that supports arbitrary-precision arithmetic (see Section \ref{impl} for a discussion of \texttt{pshash}'s implementation).
+  \item \pshash is extremely minimalistic, which makes it very portable and easy to implement on any platform and in any programming language that supports arbitrary-precision arithmetic (see Section \ref{impl} for a discussion of \pshash's implementation).
 
   \item The program is standalone and detached from any external service or browser. This eliminates a class of attacks that rely on the interface between different pieces of software.
 \end{itemize}
 
-The above benefits come at the cost of convenience, which means that \texttt{pshash} is probably ill-suited for mass adoption. However, it fits perfectly for technically educated users who do not mind memorizing a 40+ digit number.
+The above benefits come at the cost of convenience, which means that \pshash is probably ill-suited for mass adoption. However, it fits perfectly for technically educated users who do not mind memorizing a 40+ digit number.
 
 \section{The Algorithm Specification} \label{spec}
 
-In this section, we give a full description of the \texttt{pshash} algorithm. The algorithm is a pure function that takes as input three values:
+In this section, we give a full description of the \pshash algorithm. The algorithm is a pure function that takes as input three values:
 
 \begin{itemize}
   \item The name (or any other distinct identifier, for that matter) of the website for which a password is required, called the \emph{public keystring} and denoted $s_p$;
@@ -158,7 +159,7 @@ Consider a function $f$ of many arguments $a_0, a_2, ..., a_{n-1}$. Then with th
 
 \subsubsection{Enumerating List Selections}
 
-% The purpose of the public key $p$ is solely to allow the user to generate different passwords with the same set of private keys. Therefore, it need not be an integral part of the core \texttt{pshash} algorithm. In this and the following subsections we will build the function $\h(\conf, k_1, k_2)$ which accepts a source configuration and two private keys to produce a pseudo-hash, and the public key will be introduced later.\\
+% The purpose of the public key $p$ is solely to allow the user to generate different passwords with the same set of private keys. Therefore, it need not be an integral part of the core \pshash algorithm. In this and the following subsections we will build the function $\h(\conf, k_1, k_2)$ which accepts a source configuration and two private keys to produce a pseudo-hash, and the public key will be introduced later.\\
 
 \begin{definition}[First-order choice function]
   \label{c1ek}
@@ -468,17 +469,51 @@ In other words, the merged choice function selects $N$ lists from the configurat
 
 \section{The Implementation} \label{impl}
 
-For the primary implementation of the $\h(-, -, -)$ function, we have chosen the Haskell programming language. This choice is natural because the \texttt{pshash} algorithm does not involve any mutation and hence fits perfectly into the functional paradigm. Additionally, implementing it in a statically typed functional language ensures a degree of reliability due to a powerful type system and the inability to mutate values. Haskell also has a mature package ecosystem and first-class support for arbitrary-precision integers, which is necessary for computing the spreads of the functions involved in our algorithm.
+The primary implementation of \pshash is written in C, mainly for the sake of convenience, as it involves many low-level operations with bytes of data, and portability, as we can include the implementation of the BLAKE2b hash function directly in the project.
 
 The primary implementation is a CLI program running in the console. It was designed without any GUI in order to make it more lightweight and portable, as well as faster. It is fully open-source, with source code available on GitHub \cite{pshash-src}, together with installation instructions.
 
-The general invocation of \texttt{pshash} is \verb|$ pshash PUBLIC CHOICE SHUFFLE|, providing the public key and the choice-shuffle private key-pair. To avoid passing secrets directly as command-line arguments, the user may omit any of the three arguments and provide them via \texttt{stdin}. In addition, the program has many flags and options, all of which can be viewed by invoking \verb|$ pshash --help|. We will expand on some of the most important features below. Note that some of the details may differ depending on the version of \texttt{pshash}. Here we consider version \texttt{0.1.23.0}.
-
-\subsection{Key Input and Generation}
+The general invocation of \pshash is \verb|$ pshash PUBLIC SECRET|, providing the public key and the secret key, yielding a password. To avoid passing secrets directly as command-line arguments, the user may omit any of the two arguments and give them via \texttt{stdin}. In addition, the program has many flags and options, all of which can be viewed by invoking \verb|$ pshash --help|. We will expand on some of the most important features below. Note that some of the details may differ depending on the version of \pshash. Here we consider version \texttt{1.0.0}.
 
 \subsection{Specifying the Source Configuration}
 
+There are four available sources: lower-case characters, upper-case characters, 12 special symbols, and 10 digits.
+
+The user can specify the source configuration in two ways. First, there is the \verb|-k KEYWORD| flag which selects one from a predefined list of configurations. The possible values of \verb|KEYWORD| are
+
+\begin{itemize}
+  \item \verb|max| --- a 74-letter password containing all available symbols;
+  \item \verb|long| --- 8 upper-case and 8 lower-case letters, 5 special characters, 4 digits;
+  \item \verb|medium| --- 5 symbols from each source;
+  \item \verb|short| --- 4 symbols from each source;
+  \item \verb|anlong| --- 7 upper-case and 7 lower-case characters, 7 digits (\verb|an| from ``alpha-numeric'');
+  \item \verb|anshort| --- 4 upper-case and 4 lower-case characters, 4 digits;
+  \item \verb|longpin| --- an 8-digit pin code;
+  \item \verb|mediumpin| --- an 6-digit pin code;
+  \item \verb|pin| --- an 4-digit pin code;
+\end{itemize}
+
+
+
+\subsection{Key Input and Generation}
+
+The \pshash implementation features the \verb|--gen-key| flag which uniformly selects a secret key in the range of the specified source configuration, printing it in numeric and mnemonic form.
+
+Additionally, it is often tedious to input the long secret key multiple times on the same machine to produce different passwords. To alleviate this inconvenience, our implementation features the \verb|--loop| flag that causes the program to prompt for the user's secret key and enter a REPL loop. In that loop, any other functionality of \verb|pshash| can be used, and the secret key will be automatically supplied to that functionality (if it requires it).
+
+\subsection{Secret Key Patching}
+
 \subsection{Configuration Files}
+
+Different websites require different source configurations. To avoid keeping them all in one's head, the user may write a configuration file. Each line of this file has to be of the form
+
+\begin{verbatim}
+PUBLIC_1, PUBLIC_2, ... PUBLIC_n : ARGS
+\end{verbatim}
+
+Here, \verb|PUBLIC_i| are valid public keystrings, and \verb|ARGS| are valid \pshash arguments. When the user invokes the program in its default mode of operation, it searches for a configuration file in prescribed locations, and, if it finds one, it tries to match the given public key with any line in the configuration file. Upon a successful match, the corresponding \verb|ARGS| are parsed and used to alter the behavior of \pshash. For example, the user may write \verb|phone : -k mediumpin -p 10| as \verb|ARGS|, in which case the password for the public key \verb|phone| will be a 6-digit pin code, patched with the number 10. The user may specify the path to the configuration file directly, with the \verb|-f PATH| flag.
+
+Blank lines are ignored, as well as lines starting with \verb|#|.
 
 \subsection{Error Messages}
 
@@ -494,7 +529,7 @@ Let $\conf$ be a source configuration, and let $\conf'$ be another, smaller conf
 \[
   \h(\conf', p, k) = \h(\conf', p, k'),
 \]
-where $k' = \li^{\#^\mc (\conf')} k$. The key $k'$ is thus equivalent to $k$ for $\conf'$, but may be much easier to remember. The primary \texttt{pshash} implementation includes the \verb|--gen-mod| operation, which prompts for a secret key and reduces it modulo the used source configuration. For example, \verb|$ pshash -k mediumpin --gen-mod| will reduce
+where $k' = \li^{\#^\mc (\conf')} k$. The key $k'$ is thus equivalent to $k$ for $\conf'$, but may be much easier to remember. The primary \pshash implementation includes the \verb|--gen-mod| operation, which prompts for a secret key and reduces it modulo the used source configuration. For example, \verb|$ pshash -k mediumpin --gen-mod| will reduce
 \begin{align*}
   3945833357794975306816070866530177716272967 \ &\longrightarrow \ 14567\\
 \end{align*}
@@ -506,7 +541,7 @@ And when generating 6-digit pin codes, the user may now simply supply $14567$.
 
 \section{Conclusion}
 
-We have presented the \texttt{pshash} password generation algorithm that differs from its closest analogues by its simplicity and standalone property. \texttt{pshash} provides little user convenience, since the secrets that need to be remembered by the user are big in size. This problem is partly mitigated by the use of mnemonic incantations. In exchange the algorithm is completely stateless, as well as very portable and minimalistic. The implementation has many other features as well, but it provides no integration with the browser or any external program, for the sake of independence, but at the cost of convenience. Finally, other implementations of \texttt{pshash} are available, which makes the algorithm accessible from any platform and on third-party machines.
+We have presented the \pshash password generation algorithm that differs from its closest analogues by its simplicity and standalone property. \pshash provides little user convenience, since the secrets that need to be remembered by the user are big in size. This problem is partly mitigated by the use of mnemonic incantations. In exchange the algorithm is completely stateless, as well as very portable and minimalistic. The implementation has many other features as well, but it provides no integration with the browser or any external program, for the sake of independence, but at the cost of convenience. Finally, other implementations of \pshash are available, which makes the algorithm accessible from any platform and on third-party machines.
 
 \bibliographystyle{abbrv}
 \bibliography{main}
