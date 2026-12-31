@@ -294,12 +294,6 @@ int dispatch () {
         res = print_public_key(p, range, mode == PARSE_PUBLIC_STRING);
         mpz_erase_batch(p, range, NULL);
         return res;
-    } else if (mode == ENCRYPT || mode == DECRYPT) {
-        int res = 0;
-        mpz_new(k); res = read_secret_key(k, args[2]);
-        if (res == 0) res = encrypt_file(args[1], args[0], k, mode == DECRYPT);
-        mpz_erase(k);
-        return res;
     } else if (mode == BLAKE2_HASH) {
         byte hash[DIGEST_BYTESIZE];
         check_return(blake2b(hash, DIGEST_BYTESIZE, args[0], strlen(args[0]), NULL, 0));

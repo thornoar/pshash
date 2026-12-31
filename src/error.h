@@ -55,16 +55,6 @@ typedef enum error_code {
     FORK_FAILURE,
     NESTED_LOOP,
     ENC_KEY_TOO_BIG,
-    ENC_FILE_OPEN_ERROR,
-    ENC_NONCE_READ_FAILURE,
-    ENC_WRITE_FAILURE,
-    ENC_READ_FAILURE,
-    ENC_CLOSE_FAILURE,
-    ENC_AUTH_FAILURE,
-    ENC_TAG_MISMATCH,
-    ENC_TMP_PATH_ALLOC_FAILURE,
-    ENC_TMP_FILE_CREATE_FAILURE,
-    ENC_TMP_FILE_RENAME_FAILURE,
 } error_code;
 
 // Return PRINT_FAILURE from the calling function if a printf-family call fails.

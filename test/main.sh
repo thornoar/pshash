@@ -41,7 +41,7 @@ test_number=1
 width="50"
 
 function compare {
-    printf "Test \033[34m#%02d: \033[0m%-${width}.${width}s\033[34m -- \033[0m" "$test_number" "$1"
+    printf "Test \033[34m#%03d: \033[0m%-${width}.${width}s\033[34m -- \033[0m" "$test_number" "$1"
     output="$(eval "$1")"
     if [[ "$output" == "$2" ]]; then
         printf "\033[1;32mPASSED\033[0m\n"
@@ -327,31 +327,31 @@ unsel_out="$("$cmd" --pure --unselect '2^bT1#n4vG*3%RhkW!FzQJyNs')"
 unsel_mnem="$(sed -n 's/ mnemonic incantation : //p' <<< "$unsel_out")"
 compare "$cmd --pure --gen-mod --plain '$unsel_mnem'" '4200831855402484555778730845506250524371055'
 
-# --encrypt and --decrypt are inverses (with numeric and mnemonic secrets)
-printf '%s\n' \
-    'The pshash hash-based password generator.' \
-    'File encryption uses BLAKE2b in counter mode with a random 64-byte nonce.' \
-    '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ' \
-    > "$tmpdir/plain.txt"
-file_key_out="$("$cmd" --pure --gen-key)"
-file_key="$(sed -n 's/ result numeric value : //p' <<< "$file_key_out")"
-file_key_mnem="$(sed -n 's/ mnemonic incantation : //p' <<< "$file_key_out")"
-compare "$cmd --pure --encrypt '$tmpdir/plain.txt' '$tmpdir/cipher.bin' $file_key && $cmd --pure --decrypt '$tmpdir/cipher.bin' '$tmpdir/dec.txt' $file_key && cmp -s '$tmpdir/plain.txt' '$tmpdir/dec.txt' && echo ok" 'ok'
-compare "$cmd --pure --decrypt '$tmpdir/cipher.bin' '$tmpdir/dec_mnem.txt' '$file_key_mnem' && cmp -s '$tmpdir/plain.txt' '$tmpdir/dec_mnem.txt' && echo ok" 'ok'
-compare "expr \"\$(wc -c < '$tmpdir/cipher.bin')\" - \"\$(wc -c < '$tmpdir/plain.txt')\"" '96'
-# Empty files round-trip with just nonce + tag
-: > "$tmpdir/empty.txt"
-empty_key="$("$cmd" --pure --gen-key --plain)"
-compare "$cmd --pure --encrypt '$tmpdir/empty.txt' '$tmpdir/empty.bin' $empty_key && $cmd --pure --decrypt '$tmpdir/empty.bin' '$tmpdir/empty_dec.txt' $empty_key && cmp -s '$tmpdir/empty.txt' '$tmpdir/empty_dec.txt' && echo ok" 'ok'
-compare "wc -c < '$tmpdir/empty.bin'" '96'
-# stdin/stdout round-trip
-stdin_key="$("$cmd" --pure --gen-key --plain)"
-compare "cat '$tmpdir/plain.txt' | $cmd --pure --encrypt stdin '$tmpdir/cipher_stdin.bin' $stdin_key && $cmd --pure --decrypt '$tmpdir/cipher_stdin.bin' stdout $stdin_key | cmp -s - '$tmpdir/plain.txt' && echo ok" 'ok'
-compare "cat '$tmpdir/cipher.bin' | $cmd --pure --decrypt stdin '$tmpdir/dec_stdin.txt' $file_key && cmp -s '$tmpdir/plain.txt' '$tmpdir/dec_stdin.txt' && echo ok" 'ok'
-# In-place encryption and decryption
-cp "$tmpdir/plain.txt" "$tmpdir/inplace.txt"
-inplace_key="$("$cmd" --pure --gen-key --plain)"
-compare "$cmd --pure --encrypt '$tmpdir/inplace.txt' '$tmpdir/inplace.txt' $inplace_key && $cmd --pure --decrypt '$tmpdir/inplace.txt' '$tmpdir/inplace.txt' $inplace_key && cmp -s '$tmpdir/plain.txt' '$tmpdir/inplace.txt' && echo ok" 'ok'
+# # --encrypt and --decrypt are inverses (with numeric and mnemonic secrets)
+# printf '%s\n' \
+#     'The pshash hash-based password generator.' \
+#     'File encryption uses BLAKE2b in counter mode with a random 64-byte nonce.' \
+#     '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ' \
+#     > "$tmpdir/plain.txt"
+# file_key_out="$("$cmd" --pure --gen-key)"
+# file_key="$(sed -n 's/ result numeric value : //p' <<< "$file_key_out")"
+# file_key_mnem="$(sed -n 's/ mnemonic incantation : //p' <<< "$file_key_out")"
+# compare "$cmd --pure --encrypt '$tmpdir/plain.txt' '$tmpdir/cipher.bin' $file_key && $cmd --pure --decrypt '$tmpdir/cipher.bin' '$tmpdir/dec.txt' $file_key && cmp -s '$tmpdir/plain.txt' '$tmpdir/dec.txt' && echo ok" 'ok'
+# compare "$cmd --pure --decrypt '$tmpdir/cipher.bin' '$tmpdir/dec_mnem.txt' '$file_key_mnem' && cmp -s '$tmpdir/plain.txt' '$tmpdir/dec_mnem.txt' && echo ok" 'ok'
+# compare "expr \"\$(wc -c < '$tmpdir/cipher.bin')\" - \"\$(wc -c < '$tmpdir/plain.txt')\"" '96'
+# # Empty files round-trip with just nonce + tag
+# : > "$tmpdir/empty.txt"
+# empty_key="$("$cmd" --pure --gen-key --plain)"
+# compare "$cmd --pure --encrypt '$tmpdir/empty.txt' '$tmpdir/empty.bin' $empty_key && $cmd --pure --decrypt '$tmpdir/empty.bin' '$tmpdir/empty_dec.txt' $empty_key && cmp -s '$tmpdir/empty.txt' '$tmpdir/empty_dec.txt' && echo ok" 'ok'
+# compare "wc -c < '$tmpdir/empty.bin'" '96'
+# # stdin/stdout round-trip
+# stdin_key="$("$cmd" --pure --gen-key --plain)"
+# compare "cat '$tmpdir/plain.txt' | $cmd --pure --encrypt stdin '$tmpdir/cipher_stdin.bin' $stdin_key && $cmd --pure --decrypt '$tmpdir/cipher_stdin.bin' stdout $stdin_key | cmp -s - '$tmpdir/plain.txt' && echo ok" 'ok'
+# compare "cat '$tmpdir/cipher.bin' | $cmd --pure --decrypt stdin '$tmpdir/dec_stdin.txt' $file_key && cmp -s '$tmpdir/plain.txt' '$tmpdir/dec_stdin.txt' && echo ok" 'ok'
+# # In-place encryption and decryption
+# cp "$tmpdir/plain.txt" "$tmpdir/inplace.txt"
+# inplace_key="$("$cmd" --pure --gen-key --plain)"
+# compare "$cmd --pure --encrypt '$tmpdir/inplace.txt' '$tmpdir/inplace.txt' $inplace_key && $cmd --pure --decrypt '$tmpdir/inplace.txt' '$tmpdir/inplace.txt' $inplace_key && cmp -s '$tmpdir/plain.txt' '$tmpdir/inplace.txt' && echo ok" 'ok'
 
 # Positional arguments may also be read from stdin; switches support --no- prefixes
 compare "printf '$key1\n' | $cmd --pure --plain asdfg" 'Zmt+MLV41nHfq9i=P7$&hS@Rr'

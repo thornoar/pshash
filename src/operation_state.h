@@ -28,8 +28,8 @@ typedef enum operation_mode {
     GEN_MOD,
     PARSE_PUBLIC_STRING,
     GEN_PUBLIC_STRING,
-    ENCRYPT,
-    DECRYPT,
+    // ENCRYPT,
+    // DECRYPT,
     SELECT,
     UNSELECT,
     ENCRYPT_NUMBER,
@@ -55,7 +55,7 @@ void cleanup_state ();
 
 extern char args[MAX_POS_ARG_COUNT][MAX_ARG_LEN+1];
 // extern num_t num_args;
-extern const num_t arg_count[18];
+extern const num_t arg_count[16];
 
 extern char output_buffer[OUTPUT_MAX_LEN];
 

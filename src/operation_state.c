@@ -7,8 +7,8 @@
 
 char args[MAX_POS_ARG_COUNT][MAX_ARG_LEN+1] = {};
 num_t num_args = 0;
-const num_t arg_count[18] =
-    {2, 2, 0, 0, 0, 0, 1, 0, 1, 1, 1, 3, 3, 1, 1, 2, 2, 1};
+const num_t arg_count[16] =
+    {2, 2, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 2, 2, 1};
 
 char output_buffer[OUTPUT_MAX_LEN];
 
@@ -77,7 +77,6 @@ const char* usage_msg =
 "              [ --gen-key | --gen-mod | --select | --unselect ]\n"
 "              [ --parse-string | --gen-string ]\n"
 "              [ --blake2 | --enc-num | --dec-num ]\n"
-"              [ --encrypt | --decrypt ]\n"
 "              [ --gen-password | --get-public ]\n"
 "              [ --(no-)ask-repeat | --(no-)show | --(no-)plain ]\n"
 "              [ --(no-)pure | --(no-)clip ]\n"
@@ -190,20 +189,6 @@ const char* help_msg =
 "  --dec-num        The inverse of --enc-num: decrypt a number with\n"
 "                   the user's secret key. Same input and output rules\n"
 "                   apply.\n"
-"\n"
-"  --encrypt        Encrypt a file with the user's secret key. This\n"
-"                   mode accepts three arguments:\n"
-"                   * the input filename containing the plaintext;\n"
-"                   * the output filename where the ciphertext is to\n"
-"                     be written; and\n"
-"                   * the secret key.\n"
-"                   If the input filenam is `stdin`, the plaintext is\n"
-"                   read from standard input. If the output filename\n"
-"                   is `stdout`, the ciphertext is written to standard\n"
-"                   output.\n"
-"\n"
-"  --decrypt        The inverse of --encrypt: decrypt a file with the\n"
-"                   user's secret key. Same input/output rules apply.\n"
 "\n"
 "  --gen-password   Generate a password with a public key and the\n"
 "                   user's secret key. This mode accepts two\n"
@@ -330,8 +315,6 @@ bool supports_secret () {
         case GEN_MOD:
         case ENCRYPT_NUMBER:
         case DECRYPT_NUMBER:
-        case ENCRYPT:
-        case DECRYPT:
             return true;
         case PRINT_HELP:
         case PRINT_VERSION:

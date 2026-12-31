@@ -93,10 +93,6 @@ static int read_arg (char* to, num_t argidx, operation_mode mode) {
         case DECRYPT_NUMBER:
             if (argidx == 1) secret = true;
             break;
-        case ENCRYPT:
-        case DECRYPT:
-            if (argidx == 2) secret = true;
-            break;
         case GEN_MOD:
         case SELECT:
         case UNSELECT:
@@ -148,14 +144,6 @@ static int read_arg (char* to, num_t argidx, operation_mode mode) {
                 default: break;
             }
             break;
-        case ENCRYPT:
-        case DECRYPT:
-            switch (argidx) {
-                case 0: prompt = "INPUT FILE: "; break;
-                case 1: prompt = "OUTPUT FILE: "; break;
-                case 2: prompt = "SECRET KEY: "; break;
-                default: break;
-            }
         case PRINT_HELP:
         case PRINT_VERSION:
         case PRINT_STATS:
@@ -225,8 +213,6 @@ static int parse_args_internal (int argc, char** argv, bool ovr, bool skip_secre
                 if (!strcmp(cur_arg, "dec-num")) { set(0, ovr, mode, DECRYPT_NUMBER); continue; }
                 if (!strcmp(cur_arg, "get-public")) { set(0, ovr, mode, GET_PUBLIC); continue; }
 
-                if (!strcmp(cur_arg, "encrypt")) { set(0, ovr, mode, ENCRYPT); continue; }
-                if (!strcmp(cur_arg, "decrypt")) { set(0, ovr, mode, DECRYPT); continue; }
                 bool new_opt_val = true;
                 if (strlen(cur_arg) >= 3 && *cur_arg == 'n' && *(cur_arg+1) == 'o' && *(cur_arg+2) == '-') {
                     cur_arg += 3;

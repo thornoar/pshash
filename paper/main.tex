@@ -503,7 +503,11 @@ Additionally, it is often tedious to input the long secret key multiple times on
 
 \subsection{Secret Key Patching}
 
-
+Suppose a password for public string $s_p$ gets leaked or otherwise exposed.
+The user must have a way to replace this single password without changing their secret key.
+Our implementation handles this with the \verb|-p NUM| flag, which allows the user to offset the secret key with a non-negative integer modulo the current source configuration, before the secret key is used to encrypt the public key.
+For instance, if the user's secret key is $k = 600$, then with \verb|-p 12| this value is shifted by $12$, and so the public key is encrypted with $612$.
+In other words, this feature allows the user to change their secret key for just one particular password.
 
 \subsection{Configuration Files}
 
@@ -519,9 +523,20 @@ Blank lines are ignored, as well as lines starting with \verb|#|.
 
 \subsection{Error Messages}
 
+The \pshash implementation is written extremely defensively, such that a successful run of the program guarantees the absence of any errors or ambiguities throughout the entire chain of execution.
+Any failures during that chain (usually having to do with malformed input) are flagged with a specific error code and reported to the console. For example, running \verb|$ pshash INVALID 45| will print
+\begin{verbatim}
+ Error:
+ | Could not parse the following public keystring:
+ |> `INVALID`
+ | Unrecognized character: `I`. Available characters:
+ |> "%abcdefghijklmnopqrstuvwxyz.-/@#0123456789"
+\end{verbatim}
+and return with a non-zero exit code. Error messages are printed for invalid public and secret keys, unrecognized command-line options, unreadable configuration files, et cetera.
+
 \subsection{Exposed Pipeline Stages}
 
-\subsection{Replacing Passwords}
+The \pshash core algorithm consists of 4 components: public key parsing, secret key parsing, key encryption, and password selection. All of these functions (and their inverses) are available individually, through the \verb|--parse-string|/\verb|--gen-string|, \verb|--gen-mod|, \verb|--enc-num|/\verb|--dec-num|, and \verb|--select|/\verb|--unselect| command-line options.
 
 \subsection{Shortening Keys}%
 
@@ -538,6 +553,8 @@ where $k' = \li^{\#^\mc (\conf')} k$. The key $k'$ is thus equivalent to $k$ for
 And when generating 6-digit pin codes, the user may now simply supply $14567$.
 
 \subsection{File Encryption}
+
+It is useful to be able to encrypt files with one's secret key.
 
 \subsection{Other implementations}
 

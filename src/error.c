@@ -45,8 +45,6 @@ static char* mode_name (operation_mode mode) {
         case ENCRYPT_NUMBER: return "number encryption";
         case DECRYPT_NUMBER: return "number decryption";
         case GET_PUBLIC: return "public key retrieval";
-        case ENCRYPT: return "file encryption";
-        case DECRYPT: return "file decryption";
     }
 
     return "unhandled";
@@ -260,79 +258,11 @@ int print_error (error_code errcode, bool last, bool force_full) {
                 " \e[33m|>\e[0m %s",
             errmsg, erraux);
             break;
-        case ENC_FILE_OPEN_ERROR:
-            sprintf(msgbuf,
-                " \e[33m|\e[0m Could not open file for encryption/decryption:\n"
-                " \e[33m|>\e[0m `%s`\n"
-                " \e[33m|>\e[0m %s",
-            errmsg, erraux);
-            break;
-        case ENC_WRITE_FAILURE:
-            sprintf(msgbuf,
-                " \e[33m|\e[0m While writing bytes to the following file:\n"
-                " \e[33m|>\e[0m `%s`",
-            errmsg);
-            break;
-        case ENC_READ_FAILURE:
-            sprintf(msgbuf,
-                " \e[33m|\e[0m While reading bytes from the following file:\n"
-                " \e[33m|>\e[0m `%s`\n"
-                " \e[33m|>\e[0m `%s`",
-            errmsg, erraux);
-            break;
-        case ENC_CLOSE_FAILURE:
-            sprintf(msgbuf,
-                " \e[33m|\e[0m Failed to close the following file:\n"
-                " \e[33m|>\e[0m `%s`\n"
-                " \e[33m|>\e[0m `%s`",
-            errmsg, erraux);
-            break;
         case CONFIG_FILE_READ_FAILURE:
             sprintf(msgbuf,
                 " \e[33m|\e[0m Failed while reading configuration file:\n"
                 " \e[33m|>\e[0m `%s`",
             errmsg);
-            break;
-        case ENC_NONCE_READ_FAILURE:
-            sprintf(msgbuf,
-                " \e[33m|\e[0m Failed to read nonce while decrypting this file:"
-                " \e[33m|>\e[0m `%s`\n"
-                " \e[33m|\e[0m The file must be at least %d bytes long.",
-            errmsg, BLOCK_BYTESIZE + MAC_BYTESIZE);
-            break;
-        case ENC_AUTH_FAILURE:
-            sprintf(msgbuf,
-                " \e[33m|\e[0m Failed to authenticate this file:\n"
-                " \e[33m|>\e[0m `%s`\n"
-                " \e[33m|\e[0m The file is too short or its tag could not be read.",
-            errmsg);
-            break;
-        case ENC_TAG_MISMATCH:
-            sprintf(msgbuf,
-                " \e[33m|\e[0m Authentication tag mismatch for this file:\n"
-                " \e[33m|>\e[0m `%s`\n"
-                " \e[33m|\e[0m The file is altered, or the secret key is wrong.",
-            errmsg);
-            break;
-        case ENC_TMP_PATH_ALLOC_FAILURE:
-            sprintf(msgbuf,
-                " \e[33m|\e[0m Failed to allocate a temporary filename for this file:\n"
-                " \e[33m|>\e[0m `%s`",
-            errmsg);
-            break;
-        case ENC_TMP_FILE_CREATE_FAILURE:
-            sprintf(msgbuf,
-                " \e[33m|\e[0m Failed to create a temporary file for this output:\n"
-                " \e[33m|>\e[0m `%s`\n"
-                " \e[33m|>\e[0m %s",
-            errmsg, erraux);
-            break;
-        case ENC_TMP_FILE_RENAME_FAILURE:
-            sprintf(msgbuf,
-                " \e[33m|\e[0m Failed to move the temporary file into place:\n"
-                " \e[33m|>\e[0m `%s`\n"
-                " \e[33m|>\e[0m %s",
-            errmsg, erraux);
             break;
         case CONFIG_FILE_FORMAT_ERROR:
             sprintf(msgbuf,
