@@ -65,7 +65,7 @@
 \newcommand{\mc}{\mathcal{MC}}
 \newcommand{\h}{\mathcal{H}}
 \newcommand{\s}{\mathcal{S}}
-\newcommand{\pshash}{\texttt{pshash}}
+\newcommand{\pshash}{\texttt{pshash}\ }
 \newcommand{\cmd}[1]{\texttt{#1}}
 
 \binoppenalty=10000
@@ -124,6 +124,13 @@ In this section, we give a full description of the \pshash algorithm. The algori
 \end{itemize}
 
 The function returns a string of characters which the user can then type into the password box on the website in question. Here is a diagram of the full operation pipeline:
+
+\begin{figure}[h]
+  \begin{center}
+    \includegraphics{figures/core.pdf}
+  \end{center}
+  \caption{A diagram illustrating the composition of the $\h$ function}
+\end{figure}
 
 \subsection{Password Selection}
 
@@ -547,9 +554,9 @@ Different websites require different source configurations. To avoid keeping the
 PUBLIC_1, PUBLIC_2, ... PUBLIC_n : ARGS
 \end{verbatim}
 
-Here, \cmd{PUBLIC_i} are valid public keystrings, and \cmd{ARGS} are valid \pshash arguments. When the user invokes the program in its default mode of operation, it searches for a configuration file in prescribed locations, and, if it finds one, it tries to match the given public key with any line in the configuration file. Upon a successful match, the corresponding \cmd{ARGS} are parsed and used to alter the behavior of \pshash. For example, the user may write \cmd{phone : -k mediumpin -p 10} as \cmd{ARGS}, in which case the password for the public key \cmd{phone} will be a 6-digit pin code, patched with the number 10. The user may specify the path to the configuration file directly, with the \cmd{-f PATH} flag.
+Here, \cmd{PUBLIC\_i} are valid public keystrings, and \cmd{ARGS} are valid \pshash arguments. When the user invokes the program in its default mode of operation, it searches for a configuration file in prescribed locations, and, if it finds one, it tries to match the given public key with any line in the configuration file. Upon a successful match, the corresponding \cmd{ARGS} are parsed and used to alter the behavior of \pshash. For example, the user may write \cmd{phone : -k mediumpin -p 10} as \cmd{ARGS}, in which case the password for the public key \cmd{phone} will be a 6-digit pin code, patched with the number 10. The user may specify the path to the configuration file directly, with the \cmd{-f PATH} flag.
 
-Blank lines are ignored, as well as lines starting with \cmd{#}.
+Blank lines are ignored, as well as lines starting with the \cmd{\#} character.
 
 \subsection{Error Messages}
 
