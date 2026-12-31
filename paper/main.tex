@@ -115,7 +115,7 @@ The above benefits come at the cost of convenience, which means that \pshash is 
 
 \section{The Algorithm Specification}
 
-In this section, we give a full description of the \pshash algorithm. The algorithm is a pure function that takes as input three values:
+In this section, we give a full description of the \pshash algorithm. The algorithm is a pure function (denoted by $\h$) that takes as input three values:
 
 \begin{itemize}
   \item The name (or any other distinct identifier, for that matter) of the website for which a password is required, called the \emph{public keystring} and denoted $s_p$;
@@ -131,6 +131,8 @@ The function returns a string of characters which the user can then type into th
   \end{center}
   \caption{A diagram illustrating the composition of the $\h$ function}
 \end{figure}
+
+So, in symbols, we have $\h(\conf, s_p, s_k) = \mc(\conf, E(\#\conf, R_p (s_p), R_k (s_k)))$. We will now describe the four functions $R_p$, $R_k$, $E$, $\mc$.
 
 \subsection{Password Selection}
 
