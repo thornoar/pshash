@@ -12,45 +12,45 @@ Warning--empty booktitle in gasti
 Warning--empty booktitle in mirkovic
 Warning--empty booktitle in again
 Warning--empty journal in ross
-You've used 12 entries,
+You've used 13 entries,
             2118 wiz_defined-function locations,
-            557 strings with 5510 characters,
-and the built_in function-call counts, 4040 in all, are:
-= -- 374
-> -- 197
+            562 strings with 5631 characters,
+and the built_in function-call counts, 4284 in all, are:
+= -- 397
+> -- 210
 < -- 4
-+ -- 82
-- -- 68
-* -- 260
-:= -- 618
-add.period$ -- 36
-call.type$ -- 12
-change.case$ -- 69
++ -- 87
+- -- 72
+* -- 270
+:= -- 659
+add.period$ -- 39
+call.type$ -- 13
+change.case$ -- 74
 chr.to.int$ -- 0
-cite$ -- 21
-duplicate$ -- 159
-empty$ -- 337
-format.name$ -- 68
-if$ -- 883
+cite$ -- 22
+duplicate$ -- 166
+empty$ -- 359
+format.name$ -- 72
+if$ -- 936
 int.to.chr$ -- 0
-int.to.str$ -- 12
+int.to.str$ -- 13
 missing$ -- 9
-newline$ -- 62
-num.names$ -- 16
-pop$ -- 119
+newline$ -- 67
+num.names$ -- 18
+pop$ -- 128
 preamble$ -- 1
-purify$ -- 58
+purify$ -- 62
 quote$ -- 0
-skip$ -- 123
+skip$ -- 131
 stack$ -- 0
-substring$ -- 192
-swap$ -- 43
+substring$ -- 197
+swap$ -- 44
 text.length$ -- 4
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 46
+type$ -- 50
 warning$ -- 9
-while$ -- 26
-width$ -- 14
-write$ -- 118
+while$ -- 28
+width$ -- 15
+write$ -- 128
 (There were 9 warnings)

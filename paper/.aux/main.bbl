@@ -25,6 +25,11 @@ J.~Aumasson.
   Modern Encryption}.
 \newblock No Starch Press, 2024.
 
+\bibitem{rogaway}
+J.~Black and P.~Rogaway.
+\newblock Ciphers with arbitrary finite domains.
+\newblock Cryptology {ePrint} Archive, Paper 2001/012, 2001.
+
 \bibitem{large}
 D.~Florencio and C.~Herley.
 \newblock A large-scale study of web password habits.

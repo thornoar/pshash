@@ -66,6 +66,7 @@
 \newcommand{\h}{\mathcal{H}}
 \newcommand{\s}{\mathcal{S}}
 \newcommand{\pshash}{\texttt{pshash}}
+\newcommand{\cmd}[1]{\texttt{#1}}
 
 \binoppenalty=10000
 \relpenalty=10000
@@ -80,13 +81,6 @@ To combat this problem, various password management software systems have been i
 deterministic ``on-the-fly'' password generation algorithm based on
 selecting characters from predefined sources. The selection of
 characters and their order are derived from
-% two secret numbers (the
-% ``choice private key'' and ``shuffle private key'') provided by the
-% user, and the resulting character string can be used as a password.
-% Our algorithm differs from its alternatives in that it sacrifices a
-% great deal of convenience (the user is required to memorize a
-% relatively large amount of entropy to achieve good security), but at
-% this cost it can be extremely minimal, stateless, portable and self-sufficient, reducing the amount of attack surfaces. Implementations of our algorithm also provide methods to more easily remember the private keys, namely arithmetic expressions and mnemonic incantations. The main implementation is written in the Haskell language which fits perfectly for this purpose, practically making the program bug-free by means of strong typing and immutability.
 two numbers: one \textit{public key} (which comes from the name of the website), and one \textit{secret key} which is kept private by the user.
 The public key is encrypted with the secret key to yield the \textit{selection key} which is then used to select the password string.
 Our algorithm differs from its alternatives in that it sacrifices a great deal of convenience (the user is required to memorize about 142 bits of entropy, under the standard configuration, to achieve good security), but at this cost it can be extremely minimal, stateless, portable and self-sufficient, reducing the amount of attack surfaces.
@@ -95,7 +89,7 @@ Implementations of our algorithm also provide a method to more easily remember t
 \textbf{Keywords:}
 Passwords, Authentication, Combinatorics, Set Functions, Injectivity
 
-\section{Introduction} \label{intro}
+\section{Introduction}
 
 In our time, the average computer user has more than 40 different accounts which require usernames and passwords \cite{mirkovic}. Overall, we can distinguish between three methods of managing them, in increasing levels of security and decreasing levels of convenience:
 
@@ -119,7 +113,7 @@ In this paper, we describe a new ``on-the-fly'' password generation scheme \psha
 
 The above benefits come at the cost of convenience, which means that \pshash is probably ill-suited for mass adoption. However, it fits perfectly for technically educated users who do not mind memorizing a 40+ digit number.
 
-\section{The Algorithm Specification} \label{spec}
+\section{The Algorithm Specification}
 
 In this section, we give a full description of the \pshash algorithm. The algorithm is a pure function that takes as input three values:
 
@@ -130,8 +124,6 @@ In this section, we give a full description of the \pshash algorithm. The algori
 \end{itemize}
 
 The function returns a string of characters which the user can then type into the password box on the website in question. Here is a diagram of the full operation pipeline:
-
-
 
 \subsection{Password Selection}
 
@@ -159,10 +151,7 @@ Consider a function $f$ of many arguments $a_0, a_2, ..., a_{n-1}$. Then with th
 
 \subsubsection{Enumerating List Selections}
 
-% The purpose of the public key $p$ is solely to allow the user to generate different passwords with the same set of private keys. Therefore, it need not be an integral part of the core \pshash algorithm. In this and the following subsections we will build the function $\h(\conf, k_1, k_2)$ which accepts a source configuration and two private keys to produce a pseudo-hash, and the public key will be introduced later.\\
-
 \begin{definition}[First-order choice function]
-  \label{c1ek}
   Let $E$ be a source, $k \in \N_0$. The \emph{choice function of order 1} is defined for $E$ and $k$ as the following one-element list:
   \[
     \cc^1 (E,k) = \left[ E : \li^{|E|}k \right].
@@ -233,35 +222,6 @@ The above result is especially valuable considering the fact that there are exac
 \]
 and therefore a periodic function with a spread of exactly $\rf{n}{m} =: \#^m (E)$.
 
-% These properties make the choice function a password decoding map. Suppose that the source $E$ is composed from lower-case and upper-case characters, as well as special symbols and digits:
-% \[
-%   E = 
-%   \text{\texttt{"qwertyuiopasdfghjklzxcvbnmQWERTYUIOPASDFGHJKLZXCVBNM0123456789!@\#\$\%"}}
-% \]
-%
-% The choice function gives us a way to enumerate all possible ways to select a sub-list from $E$.
-% % What is more, these selections can be made more ``random'' and unpredictable by means of complicating the argument shift function $T$. For example, we may set $T(\li^n k)$ to the ASCII value of the character $E : \li^n k$. This way, each chosen character will influence the choice of the next, making the function non-linear and unpredictable, preventing it from following any algebraic laws.
-% Here is a little input-output table for the choice function of order 10 with the specified source:
-%
-% \begin{center}
-% \renewcommand{\arraystretch}{1.5}
-% \begin{tabular}{c|c}
-%   input & output\\
-%   \hline
-%   123 & \texttt{4wqertyuio}\\
-%   \hline
-%   124 & \texttt{52NgJfZIk7}\\
-%   \hline
-%   125 & \texttt{63MfHs9\$Da}\\
-%   \hline
-%   126 & \texttt{740VbDo6@u}\\
-%   \hline
-%   127 & \texttt{851Br469\$S}\\
-% \end{tabular}
-% \end{center}
-%
-% There is, however, a serious problem. This selection method does not guarantee that the chosen 10 symbols will contain lower-case and upper-case characters, as well as digits and special symbols, all at the same time. Since the choice function is bijective, there is a key that produces the combination \texttt{"djaktpsnei"}, which will not be accepted as a password in many places, because it contains only one category of symbols.
-
 \subsubsection{Elevating the Choice Function}
 
 To ensure that a certain number of each character category is included in the selected string, we next extend the choice function to work with multiple sources.\\
@@ -286,13 +246,6 @@ In other words, the elevated choice function is a ``mapping'' of the choice func
 where $E_i$, $n_i$, and $m_i$ compose the configuration $\conf$. In fact, due to the rule of product in combinatorics, we see that the expression in (\ref{elspr}) directly corresponds to the number of possible multiselections from $\conf$, or $\#^{\elv} (\conf)$ for short. Therefore, $\elv(\conf, -)$ is bijective on the interval $\left( \#^{\elv} (\conf) \right)$ and periodic with period $\#^{\elv} (\conf)$.
 
 This solves the problem of lacking symbol categories --- now we can separate upper-case letters, lower-case letters, numbers, etc., into different sources and apply the elevated choice function, specifying the number of symbols from each source. However, these symbols can additionally be mixed together, and the elevated choice function provides no way of doing so.
-
-% \begin{itemize}
-%   \item The result of the elevated choice function will be something like \texttt{"amwYXT28@!"}, which is not a bad password, but it would be nice to be able to shuffle the individual selections between each other instead of lining them up one after another.
-%   \item Despite the fact that the argument shift function makes the password selection chaotic, the function is a bijection, which means that it can be reversed. With sufficient knowledge of the algorithm, an attacker can write an inverse algorithm that retrieves the private key from the resulting password. The way to solve this problem is to make the choice function artificially non-injective, or non-collision-free, in a controlled way. In such case, many different keys will produce the same password, and it will be impossible to know which one of them is the correct one. This violates the common non-collision property of hash functions, but it is necessary given the nature of the function we are building.
-% \end{itemize}
-%
-% We will solve one problem at a time.
 
 \subsubsection{The Merge Function}
 
@@ -359,7 +312,6 @@ however, stronger than that.\\
 The merge function takes two lists and combines them together in one, in such a way that the order of elements in each of the two lists is not disturbed. For example, the merge of $[1,2,3]$ and $[a,b,c]$ with a certain key could be $[1,a,b,2,c,3]$. We will now derive some properties of $\m^2$. If $s_1$ and $s_2$ are as defined above, we immediately see that $\m^2(\alpha, \beta, -)$ is periodic with period $s_1 + s_2$, since it depends only on $k' = \li^{(s_1 + s_2)}k$. Hence, $\spr{\m^2 (\alpha, \beta, -)} \leq s_1 + s_2$. Moreover, we have the following result:\\
 
 \begin{proposition}
-  \label{m2inj}
   If $\alpha$ and $\beta$ are non-empty non-intersecting lists, the function $\m^2(\alpha, \beta, -)$ is injective on the interval $(s_1 + s_2)$, where $s_1, s_2$ are as given in Definition \ref{m2def}.
 \end{proposition}
 \begin{proof}
@@ -428,7 +380,7 @@ Now we will expand the merge function to an arbitrary number of lists.\\
   so the function $\m^N(\overline{\alpha}, -)$ is periodic with period $mn$, which means that its spread is equal to $mn$, as desired.
 \end{proof}
 
-\subsubsection{Merging the Multiselection} \label{mergemult}
+\subsubsection{Merging the Multiselection}
 
 \begin{definition}
   Let $\conf$ be a source configuration of pairs $(E_i, m_i)$ for $i \in (N)$, and let $k$ be a non-negative integer. We define the \emph{merged choice function} corresponding to $\conf$, as follows:
@@ -457,15 +409,89 @@ In other words, the merged choice function selects $N$ lists from the configurat
   where $n = \spr{\elv(\conf, -)},\ m = \spr{\m^N (\overline{\alpha}, -)}$. This means that $\mc(\conf, -)$ is periodic with period $m n$, and the inequality in (\ref{sprmc}) is in fact an equality.
 \end{proof}
 
-% It can once again be shown using combinatorics, that the final expression in (\ref{sprmc}) is, in fact, the total number of ways to choose a multiselection from $\conf$ and merge it (the reader should not hesitate to check this). Therefore, we conclude that the function $\m(\conf, -)$ is bijective on the interval from zero to its spread, and therefore periodic with the period of its spread.
+We will denote the number $\spr{\mc(\conf, -)}$ by $\# \conf$.
 
-\subsection{Key Encryption} \label{enc}
+\subsection{Key Encryption}
 
-\subsection{Public Key Parsing} \label{pub_parse}
+Now that we are able to select passwords from source configurations, our task is to produce a suitable key with which to select.
+This selection key must be such that its knowledge does not reveal the secret key $k$. Our solution to this is to construct the \emph{number encryption function} $E$ which takes three arguments:
+\begin{itemize}
+  \item an integer number $R > 0$, called the \emph{range};
+  \item the \emph{plaintext number} $m \in (R)$; 
+  \item the \emph{key number} $k \in (R)$.
+\end{itemize}
+
+The function returns a number $E(R, m, k) \in (R)$, encrypting $m$ with key $k$. In other words, this is a format-preserving block cipher operating on the domain $(R)$.
+
+To construct it, we utilize the generalized Feistel network approach described in \cite{rogaway}, with cycle walking to ensure the result lies in the proper domain. We use the BLAKE2b hash function as a PRF. By $PRF(M, K)$ we will denote the 64-byte BLAKE2b digest of $M$ with key $K$. Here is a description of the algorithm computing $E(R, m, k)$:
+\begin{enumerate}
+  \item Receive inputs $R$, $m$, and $k$;
+  \item Pad the range $R$ and key $k$ to 64-byte blocks, yielding $B_R$ and $B_k$;
+  \item Derive 32 64-byte round keys $K_0, \dots, K_{31}$ as follows:
+    \begin{align*}
+      K_0 &= PRF(B_R, B_k),\\
+      K_1 &= PRF(B_R \parallel K_0, B_k),\\
+      K_2 &= PRF(B_R \parallel K_0 \parallel K_1, B_k),\\
+      &\vdots\\
+      K_{31} &= PRF(B_R \parallel K_0 \parallel \dots \parallel K_{30}, B_k).
+    \end{align*}
+    This way, the key $B_k$ cannot be computed from any round key $K_i$, and any round key $K_i$ cannot be retrieved from any other round key $K_j$;
+  \item Compute $a = \lfloor \sqrt{R} \rfloor + 1$;
+  \item Split the message number $m$ into $l$ and $r$ such that $m = r \cdot a + l$;
+  \item Run a Feistel scheme for $i = 0, 1, \dots, 31$:
+    \begin{itemize}
+      \item Pad $r$ to a 64-byte block, $B_r$;
+      \item Set $l = l + PRF(B_r, K_i)\ \ (\mathrm{mod}\ R)$;
+      \item Swap the values of $l$ and $r$.
+    \end{itemize}
+  \item Repeat step 6 until $l$ and $r$ are such that $r \cdot a + l \in (R)$;
+  \item Return $r \cdot a + l$.
+\end{enumerate}
+
+We can now use this cipher to derive the selection key: $k' = E(\#\conf, p, k)$, where $p$ and $k$ are the numeric values of the public and secret key, respectively. This selection key $k'$ is then used to produce the password: $h = \mc(\conf, k')$.
+
+\subsection{Public Key Parsing}
+
+The public key is a representation of the website for which a password is required. Therefore, it should be parsed from a string that allows characters used in the names of most websites. We allow the following 42 characters to be used in the public keystring $s_p$:
+\begin{center}
+  \ttfamily
+  \%\ a\ b\ c\ d\ e\ f\ g\ h\ i\ j\ k\ l\ m\ n\ o\ p\ q\ r\ s\ t\ u\ v\ w\ x\ y\ z\ .\ -\ /\ @\ \#\ 0\ 1\ 2\ 3\ 4\ 5\ 6\ 7\ 8\ 9
+\end{center}
+
+Any string comprised from these characters can be regarded as a number in base 42. This number is taken to be the value of the public key $p$. The least digit is \texttt{\%}, while the greatest is \texttt{9}. In a public keystring, the first character is the most significant digit. This means that leading \texttt{\%} characters have no effect on parsing: the string \cmd{"\%\%\%abc123"} will be parsed exactly the same as \cmd{"abc123"}. The empty string is parsed as $0$.
 
 \subsection{Secret Key Parsing} \label{sec_parse}
 
-\section{Security Properties} \label{security}
+The secret key is parsed quite differently. Given a secret keystring $s_k$, there are two ways it can be parsed as a number by \pshash:
+\begin{itemize}
+  \item Directly as a number in base $10$, if $s_k$ only contains decimal digits;
+  \item As a so-called \emph{mnemonic incantation:} \pshash specifies 256 common English 2-letter combinations (digrams):
+    \begin{center}
+    \ttfamily
+    "ly", "re", "ti", "li", "le", "te", "ra", "de", "ri", "la", "ca", "na", "se", "ta", "ma", "ve" \\
+    "in", "ne", "ro", "di", "si", "mi", "lo", "ce", "ni", "to", "un", "me", "ty", "mo", "co", "ge" \\
+    "pe", "sa", "pa", "po", "no", "ry", "ga", "tu", "he", "ci", "ho", "so", "vi", "fi", "va", "bi" \\
+    "be", "cu", "pi", "ha", "da", "ba", "do", "su", "bo", "hi", "ke", "gi", "lu", "en", "ex", "an" \\
+    "mu", "im", "go", "fe", "wa", "fa", "pu", "hy", "al", "fo", "ac", "vo", "du", "bu", "as", "cy" \\
+    "ad", "ru", "ka", "ar", "gy", "dy", "ny", "ki", "fu", "wi", "ju", "nu", "sy", "ab", "hu", "au" \\
+    "gu", "wo", "py", "ob", "xi", "at", "by", "ze", "ky", "es", "my", "ap", "ja", "em", "fy", "up" \\
+    "af", "or", "ir", "am", "jo", "we", "za", "ef", "zi", "xa", "op", "ko", "el", "il", "oc", "zo" \\
+    "of", "eu", "os", "je", "xe", "ae", "ag", "zy", "ea", "xo", "er", "is", "ed", "vy", "ec", "on" \\
+    "io", "ur", "et", "ji", "xy", "ig", "ai", "yo", "vu", "xu", "ya", "ku", "om", "ul", "zu", "yu" \\
+    "ol", "ou", "um", "og", "ot", "oa", "wy", "eg", "ei", "ep", "ox", "ut", "ye", "oe", "aw", "id" \\
+    "ow", "oo", "oi", "us", "ok", "qu", "ah", "eo", "qa", "it", "ee", "if", "qi", "ax", "ic", "od" \\
+    "ug", "ak", "az", "eb", "ia", "iz", "oz", "uk", "aa", "av", "eh", "ey", "ib", "ip", "uz", "wu" \\
+    "yp", "ud", "yi", "ay", "ez", "iq", "uc", "yb", "ii", "iv", "ix", "oh", "uh", "yd", "yr", "yt" \\
+    "bk", "cf", "ch", "cl", "cm", "cs", "ct", "fr", "gr", "hf", "jr", "ks", "mg", "ms", "mt", "pd" \\
+    "pl", "pm", "pr", "pt", "rd", "sq", "st", "tb", "db", "kw", "br", "bl", "cd", "cr", "dr", "fm"
+    \end{center}
+
+    A string consisting of these digrams can be read as a number in base 256, with each digram representing one digit. In the list above, the digrams are given from low to high, i.e. \texttt{"ly"} is treated as $0$, while \texttt{"fm"} is treated as $255$. Importantly, when parsing the public keystring as a mnemonic, the first digram is the \emph{least} significant, not the most significant. The reason why mnemonic incantations are supported is that such an incantation is much easier to remember than a raw integer.
+\end{itemize}
+
+We have thus described all four functions in the core algorithm: $R_p$, $R_k$, $E$, and $\mc$.
+
+\section{Security Properties} \label{secure}
 
 \section{The Implementation} \label{impl}
 
@@ -473,40 +499,44 @@ The primary implementation of \pshash is written in C, mainly for the sake of co
 
 The primary implementation is a CLI program running in the console. It was designed without any GUI in order to make it more lightweight and portable, as well as faster. It is fully open-source, with source code available on GitHub \cite{pshash-src}, together with installation instructions.
 
-The general invocation of \pshash is \verb|$ pshash PUBLIC SECRET|, providing the public key and the secret key, yielding a password. To avoid passing secrets directly as command-line arguments, the user may omit any of the two arguments and give them via \texttt{stdin}. In addition, the program has many flags and options, all of which can be viewed by invoking \verb|$ pshash --help|. We will expand on some of the most important features below. Note that some of the details may differ depending on the version of \pshash. Here we consider version \texttt{1.0.0}.
+The general invocation of \pshash is \cmd{\$ pshash PUBLIC SECRET}, providing the public key and the secret key, yielding a password.
+To avoid passing secrets directly as command-line arguments, the user may omit any of the two arguments and give them via \texttt{stdin}.
+In addition, the program has many flags and options, all of which can be viewed by invoking \cmd{\$ pshash --help}.
+We will expand on some of the most important features below.
+Note that some of the details may differ depending on the version of \pshash. Here we consider version \texttt{1.0.0}.
 
 \subsection{Specifying the Source Configuration}
 
 There are four available sources: lower-case characters, upper-case characters, 12 special symbols, and 10 digits.
 
-The user can specify the source configuration in two ways. First, there is the \verb|-k KEYWORD| flag which selects one from a predefined list of configurations. The possible values of \verb|KEYWORD| are
+The user can specify the source configuration in two ways. First, there is the \cmd{-k KEYWORD} flag which selects one from a predefined list of configurations. The possible values of \cmd{KEYWORD} are
 
 \begin{itemize}
-  \item \verb|max| --- a 74-letter password containing all available symbols;
-  \item \verb|long| --- 8 upper-case and 8 lower-case letters, 5 special characters, 4 digits;
-  \item \verb|medium| --- 5 symbols from each source;
-  \item \verb|short| --- 4 symbols from each source;
-  \item \verb|anlong| --- 7 upper-case and 7 lower-case characters, 7 digits (\verb|an| from ``alpha-numeric'');
-  \item \verb|anshort| --- 4 upper-case and 4 lower-case characters, 4 digits;
-  \item \verb|longpin| --- an 8-digit pin code;
-  \item \verb|mediumpin| --- an 6-digit pin code;
-  \item \verb|pin| --- an 4-digit pin code;
+  \item \cmd{max} --- a 74-letter password containing all available symbols;
+  \item \cmd{long} --- 8 upper-case and 8 lower-case letters, 5 special characters, 4 digits;
+  \item \cmd{medium} --- 5 symbols from each source;
+  \item \cmd{short} --- 4 symbols from each source;
+  \item \cmd{anlong} --- 7 upper-case and 7 lower-case characters, 7 digits (\cmd{an} from ``alpha-numeric'');
+  \item \cmd{anshort} --- 4 upper-case and 4 lower-case characters, 4 digits;
+  \item \cmd{longpin} --- an 8-digit pin code;
+  \item \cmd{mediumpin} --- an 6-digit pin code;
+  \item \cmd{pin} --- an 4-digit pin code;
 \end{itemize}
 
-Alternatively, the user may specify a custom configuration by passing \verb|-n L,U,S,D|, where \verb|L|, \verb|U|, \verb|S|, \verb|D| are integers representing the number of [l]ower-case, [u]pper-case characters, [s]pecial symbols, and [d]igits to be used in the password.
+Alternatively, the user may specify a custom configuration by passing \cmd{-n L,U,S,D}, where \cmd{L}, \cmd{U}, \cmd{S}, \cmd{D} are integers representing the number of [l]ower-case, [u]pper-case characters, [s]pecial symbols, and [d]igits to be used in the password.
 
 \subsection{Key Input and Generation}
 
-The \pshash implementation features the \verb|--gen-key| flag which uniformly selects a secret key in the range of the specified source configuration, printing it in numeric and mnemonic form.
+The \pshash implementation features the \cmd{--gen-key} flag which uniformly selects a secret key in the range of the specified source configuration, printing it in numeric and mnemonic form.
 
-Additionally, it is often tedious to input the long secret key multiple times on the same machine to produce different passwords. To alleviate this inconvenience, our implementation features the \verb|--loop| flag that causes the program to prompt for the user's secret key and enter a REPL loop. In that loop, any other functionality of \verb|pshash| can be used, and the secret key will be automatically supplied to that functionality (if it requires it).
+Additionally, it is often tedious to input the long secret key multiple times on the same machine to produce different passwords. To alleviate this inconvenience, our implementation features the \cmd{--loop} flag that causes the program to prompt for the user's secret key and enter a REPL loop. In that loop, any other functionality of \pshash can be used, and the secret key will be automatically supplied to that functionality (if it requires it).
 
 \subsection{Secret Key Patching}
 
 Suppose a password for public string $s_p$ gets leaked or otherwise exposed.
 The user must have a way to replace this single password without changing their secret key.
-Our implementation handles this with the \verb|-p NUM| flag, which allows the user to offset the secret key with a non-negative integer modulo the current source configuration, before the secret key is used to encrypt the public key.
-For instance, if the user's secret key is $k = 600$, then with \verb|-p 12| this value is shifted by $12$, and so the public key is encrypted with $612$.
+Our implementation handles this with the \cmd{-p NUM} flag, which allows the user to offset the secret key with a non-negative integer modulo the current source configuration, before the secret key is used to encrypt the public key.
+For instance, if the user's secret key is $k = 600$, then with \cmd{-p 12} this value is shifted by $12$, and so the public key is encrypted with $612$.
 In other words, this feature allows the user to change their secret key for just one particular password.
 
 \subsection{Configuration Files}
@@ -517,14 +547,14 @@ Different websites require different source configurations. To avoid keeping the
 PUBLIC_1, PUBLIC_2, ... PUBLIC_n : ARGS
 \end{verbatim}
 
-Here, \verb|PUBLIC_i| are valid public keystrings, and \verb|ARGS| are valid \pshash arguments. When the user invokes the program in its default mode of operation, it searches for a configuration file in prescribed locations, and, if it finds one, it tries to match the given public key with any line in the configuration file. Upon a successful match, the corresponding \verb|ARGS| are parsed and used to alter the behavior of \pshash. For example, the user may write \verb|phone : -k mediumpin -p 10| as \verb|ARGS|, in which case the password for the public key \verb|phone| will be a 6-digit pin code, patched with the number 10. The user may specify the path to the configuration file directly, with the \verb|-f PATH| flag.
+Here, \cmd{PUBLIC_i} are valid public keystrings, and \cmd{ARGS} are valid \pshash arguments. When the user invokes the program in its default mode of operation, it searches for a configuration file in prescribed locations, and, if it finds one, it tries to match the given public key with any line in the configuration file. Upon a successful match, the corresponding \cmd{ARGS} are parsed and used to alter the behavior of \pshash. For example, the user may write \cmd{phone : -k mediumpin -p 10} as \cmd{ARGS}, in which case the password for the public key \cmd{phone} will be a 6-digit pin code, patched with the number 10. The user may specify the path to the configuration file directly, with the \cmd{-f PATH} flag.
 
-Blank lines are ignored, as well as lines starting with \verb|#|.
+Blank lines are ignored, as well as lines starting with \cmd{#}.
 
 \subsection{Error Messages}
 
 The \pshash implementation is written extremely defensively, such that a successful run of the program guarantees the absence of any errors or ambiguities throughout the entire chain of execution.
-Any failures during that chain (usually having to do with malformed input) are flagged with a specific error code and reported to the console. For example, running \verb|$ pshash INVALID 45| will print
+Any failures during that chain (usually having to do with malformed input) are flagged with a specific error code and reported to the console. For example, running \cmd{\$ pshash INVALID 45} will print
 \begin{verbatim}
  Error:
  | Could not parse the following public keystring:
@@ -536,27 +566,26 @@ and return with a non-zero exit code. Error messages are printed for invalid pub
 
 \subsection{Exposed Pipeline Stages}
 
-The \pshash core algorithm consists of 4 components: public key parsing, secret key parsing, key encryption, and password selection. All of these functions (and their inverses) are available individually, through the \verb|--parse-string|/\verb|--gen-string|, \verb|--gen-mod|, \verb|--enc-num|/\verb|--dec-num|, and \verb|--select|/\verb|--unselect| command-line options.
+The \pshash core algorithm consists of 4 components: public key parsing, secret key parsing, key encryption, and password selection. All of these functions (and their inverses) are available individually, through the \cmd{--parse-string}/\cmd{--gen-string}, \cmd{--gen-mod}, \cmd{--enc-num}/\cmd{--dec-num}, and \cmd{--select}/\cmd{--unselect} command-line options.
 
-\subsection{Shortening Keys}%
+\subsection{Shortening Keys}
 
-The relevant length of the secret key depends on the source configuration. For the default configuration given in Section \ref{security}, the range of the secret key is about $2^{142}$. However, for smaller configurations the relevant key size is also much smaller. For example, the configuration which produces 6-digit pin codes only requires secret keys in the range from $0$ to $151200$ (the spread of the merge-choice function). This is because the resulting passwords (6-digit number sequences) have very little entropy, so the keys also need not have much entropy.
+The relevant length of the secret key depends on the source configuration. For the default configuration given in Section \ref{secure}, the range of the secret key is about $2^{142}$. However, for smaller configurations the relevant key size is also much smaller. For example, the configuration which produces 6-digit pin codes only requires secret keys in the range from $0$ to $151200$ (the spread of the merge-choice function). This is because the resulting passwords (6-digit number sequences) have very little entropy, so the keys also need not have much entropy.
 
-Let $\conf$ be a source configuration, and let $\conf'$ be another, smaller configuration (for instance, $\conf$ may be as defined in Section \ref{security}, resulting in 25-letter passwords, while $\conf'$ selects a 6-digit pin code). Consider $k \in \left(\#^\mc (\conf)\right)$. From the periodicity of the function $\h(\conf', -, -)$ with respect to both arguments, we see that
+Let $\conf$ be a source configuration, and let $\conf'$ be another, smaller configuration (for instance, $\conf$ may be as defined in Section \ref{secure}, resulting in 25-letter passwords, while $\conf'$ selects a 6-digit pin code). Consider $k \in \left(\#^\mc (\conf)\right)$. From the periodicity of the function $\h(\conf', -, -)$ with respect to both arguments, we see that
 \[
   \h(\conf', p, k) = \h(\conf', p, k'),
 \]
-where $k' = \li^{\#^\mc (\conf')} k$. The key $k'$ is thus equivalent to $k$ for $\conf'$, but may be much easier to remember. The primary \pshash implementation includes the \verb|--gen-mod| operation, which prompts for a secret key and reduces it modulo the used source configuration. For example, \verb|$ pshash -k mediumpin --gen-mod| will reduce
+where $k' = \li^{\#^\mc (\conf')} k$. The key $k'$ is thus equivalent to $k$ for $\conf'$, but may be much easier to remember. The primary \pshash implementation includes the \cmd{--gen-mod} operation, which prompts for a secret key and reduces it modulo the used source configuration. For example, \cmd{\$ pshash -k mediumpin --gen-mod} will reduce
 \begin{align*}
   3945833357794975306816070866530177716272967 \ &\longrightarrow \ 14567\\
 \end{align*}
 And when generating 6-digit pin codes, the user may now simply supply $14567$.
 
-\subsection{File Encryption}
-
-It is useful to be able to encrypt files with one's secret key.
-
 \subsection{Other implementations}
+
+For the sake of better availability, the \pshash core algorithm is also implemented in JavaScript and hosted at \url{https://thornoar.github.io/pshash-web/app}.
+This way, passwords can be generated from anywhere with any machine with a browser and internet connection.
 
 \section{Conclusion}
 
