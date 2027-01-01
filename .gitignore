@@ -6,11 +6,10 @@
 /app/Main.hi
 /app/Main.o
 /.hie
-/documentation/paper/.aux
 /large-files
 /test.enc
 /pshash.eventlog*
 /pshash.hp
 /target
 /src/app
-/*.blg
+/paper/.aux
