@@ -67,6 +67,8 @@
 \newcommand{\s}{\mathcal{S}}
 \newcommand{\pshash}{\texttt{pshash}\ }
 \newcommand{\cmd}[1]{\texttt{#1}}
+\newcommand{\pgg}{$\mathrm{PGG}_N$}
+\newcommand{\kgg}{$\mathrm{KGG}_N$}
 
 \binoppenalty=10000
 \relpenalty=10000
@@ -502,12 +504,14 @@ We have thus described all four functions in the core algorithm: $R_p$, $R_k$, $
 
 \section{Security Properties} \label{secure}
 
-Imagine the following game between Abigail the attacker and Daniel the defender:
+Let $N \in \N$. Imagine the following \emph{password-guessing game}, denoted \pgg, between Abigail the attacker and Daniel the defender:
 
-\begin{itemize}
-  \item Daniel chooses a source configuration $\conf$ and a random secret key $k \in (\#\conf$). He also chooses a number $N < \#\conf$.
-  \item Abigail receives the configuration $\conf$ and the number $N$. She chooses a list of $N$ pairs $(\conf_i, p_i)$, where $p_i \in (\#\conf_i)$ and receives a list of passwords $h_i = \mc(\conf_i, E(p_i, k))$.
-\end{itemize}
+\begin{enumerate}
+  \item Daniel chooses a source configuration $\conf$ and a random secret keystring $s_k$ with $R_k (s_k) \in (\#\conf)$. He gives Abigail the source configuration $\conf$.
+  \item Abigail chooses a list of $N$ pairs $\left(\conf^{(i)}, s_p^{(i)}\right)$, where $R_p \left(s_p^{(i)}\right) \in \left(\#\conf^{(i)}\right)$, and receives a list of passwords\\ $h^{(i)} = \h\left(\conf^{(i)}, s_p^{(i)}, s_k\right)$.
+  \item Abigail chooses a public keystring $s_p$ such that $s_p \ne s_p^{(i)}$ for any $i \in (N)$.
+  
+\end{enumerate}
 
 \section{The Implementation} \label{impl}
 
